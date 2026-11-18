@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-11-18
+
+### Fixes and Maintenance
+
+- Document local statistical, testcross, and tetrad color assignments in
+  [REPO_COLOR_PALETTE.md](REPO_COLOR_PALETTE.md), with source values for reproduction.
+- Synchronized shared style guides, tests, and repository support files from the starter template.
 ## 2026-11-04
 
 ### Additions and New Features
