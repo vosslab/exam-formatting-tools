@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compose a 20-point print quiz from BPQ tetrads and cytogenetics."""
+"""Compose a print quiz from BPQ tetrads and cytogenetics."""
 
 # Standard Library
 import argparse
@@ -27,6 +27,8 @@ import ef_tools.text_utils
 
 
 TETRAD_CLASS_COLORS = {'PD': '#935D00', 'TT': '#A719DB', 'NPD': '#007A00'}
+TETRAD_CLASS_LABELS = {'PD': 'Parental ditype (PD)', 'NPD': 'Nonparental ditype (NPD)',
+	'TT': 'Tetratype (TT)'}
 
 
 #============================================
@@ -56,7 +58,23 @@ def mc(stem: str, choices: list, correct: str, explanation: str = '') -> tuple:
 	key = ef_tools.text_utils.choice_visible_text(correct)
 	if explanation:
 		key += f' ({explanation})'
-	return question, ('ABCDE'[choices.index(correct)], key)
+	return question, [('ABCDE'[choices.index(correct)], key)]
+
+
+#============================================
+def tetrad_matching(stem: str, classes: list) -> tuple:
+	"""Match each numbered tetrad set to a class in the shared answer bank."""
+	choices = list(TETRAD_CLASS_LABELS)
+	random.shuffle(choices)
+	prompts = [f'Set {number}' for number in range(1, len(classes) + 1)]
+	question = {
+		'statement': [{'text': stem}],
+		'prompts_list': prompts,
+		'choices_list': [color_tetrad_classes(TETRAD_CLASS_LABELS[kind]) for kind in choices],
+	}
+	keys = [('ABC'[choices.index(kind)], f'{prompt} – {TETRAD_CLASS_LABELS[kind]}')
+		for prompt, kind in zip(prompts, classes)]
+	return question, keys
 
 
 #============================================
@@ -113,9 +131,10 @@ def tetrad_figure(counts: dict, genes: str, colors: tuple) -> dict:
 
 #============================================
 def table(counts: dict, labels: dict) -> dict:
-	"""Keep the rows in the same order as the numbered questions reference."""
+	"""Keep the numbered rows in display order and show their total at the bottom."""
 	rows = [[str(number), *(labels[spore] for spore in tetrad), f'{count:,}']
 		for number, (tetrad, count) in enumerate(counts.items(), 1)]
+	rows.append(['<b>TOTAL</b>', '', '', '', '', f'<b>{sum(counts.values()):,}</b>'])
 	block = {'table': {'columns': ['Set', 'Spore 1', 'Spore 2', 'Spore 3', 'Spore 4', 'Tetrads'],
 		'rows': rows}}
 	return block
@@ -142,23 +161,18 @@ def two_gene_section(gene_map: object, linkage: object) -> tuple:
 	rows = list(zip(by_class, ('PD', 'TT', 'NPD')))
 	random.shuffle(rows)
 	counts = {tetrad: by_class[tetrad] for tetrad, _ in rows}
-	classes = ', '.join(kind for _, kind in rows)
-	class_choices = [', '.join(order) for order in itertools.permutations(('PD', 'TT', 'NPD'))]
-	class_choices.remove(classes)
+	classification = tetrad_matching('Match each tetrad set to its class.', [kind for _, kind in rows])
 	opened = f'Two haploid yeast strains, {parental}, were crossed.'
 	setup = [{'text': opened}, tetrad_figure(counts, genes, colors), table(counts, labels),
-		{'text': f'Use the table of {total:,} tetrads for questions 1&ndash;3. '
-			'Circle one answer per question.'}]
-	independent = 'The similar PD and NPD counts support independent assortment.'
+		{'text': f'Use the table of {total:,} tetrads for questions 1&ndash;5. '
+			'Circle one answer for each multiple-choice question.'}]
+	linkage_choices = [ef_tools.bbq_html.clean_inline_html(choice) for choice in linkage.get_choices()]
+	unlinked = linkage_choices[1]  # BPQ uses the second choice for its unlinked model.
 	recombinant = calculation(tt, npd, total, '%', weight=1)
 	questions = [
-		mc('How are sets 1, 2, and 3 classified, in that order?',
-			random.sample(class_choices, 3) + [classes], classes, 'compare each spore set to the parents'),
-		mc(f'What do the counts suggest about the relationship between genes {gene_labels[0]} '
-			f'and {gene_labels[1]}?', [
-				independent, 'The similar PD and NPD counts support tight linkage.',
-				'The size of the TT class establishes linkage.',
-				'Independent assortment requires exactly equal PD and NPD counts.'], independent,
+		classification,
+		mc(f'Using the table above, determine the linkage between genes {gene_labels[0]} '
+			f'and {gene_labels[1]}.', linkage_choices, unlinked,
 			f'PD = {pd:,}, NPD = {npd:,}'),
 		mc('Which calculation gives the percentage of recombinant spores?', [
 			recombinant, calculation(tt, pd, total, '%', weight=1),
@@ -167,8 +181,8 @@ def two_gene_section(gene_map: object, linkage: object) -> tuple:
 			'count two recombinant spores per TT and four per NPD'),
 		mc('In a different cross, two crossovers occur between linked genes and both involve '
 			'the same two chromatids. What class of tetrad results?',
-			['Parental ditype (PD)', 'Nonparental ditype (NPD)', 'Tetratype (TT)'],
-			'Parental ditype (PD)', 'the second exchange restores the parental allele combinations'),
+			list(TETRAD_CLASS_LABELS.values()), TETRAD_CLASS_LABELS['PD'],
+			'the second exchange restores the parental allele combinations'),
 	]
 	return setup, questions
 
@@ -193,7 +207,7 @@ def ordered_ascus_question(ordered: object) -> tuple:
 	choices = [ef_tools.bbq_html.clean_inline_html(choice) for choice in item.choices_list]
 	question = {'statement': statement, 'choices': choices}
 	answer = ('ABCDE'[item.answer_index], ef_tools.text_utils.choice_visible_text(choices[item.answer_index]))
-	return question, answer
+	return question, [answer]
 
 
 #============================================
@@ -227,33 +241,30 @@ def three_gene_section(gene_map: object, tetrad: object, solver: object) -> tupl
 		f'tetrads. The loci are written in {", ".join(gene_labels.values())} order. '
 		'A plus sign marks a wild-type allele.'}, tetrad_figure(counts, genes, colors),
 		table(counts, labels),
-		{'text': f'Use the table of {total:,} tetrads for questions 6&ndash;12.'},
+		{'text': f'Use the table of {total:,} tetrads for questions 8&ndash;19.'},
 		{'text': color_tetrad_classes('<b>Distance Formula:</b> Map distance (cM) = '
 			'(&frac12; &times; TT + 3 &times; NPD) &divide; total tetrads &times; 100.')}]
-	row_number, row = random.choice([(number, row) for number, row in enumerate(counts, 1)
-		if not tetrad.is_ditype(row)])
-	classes = []
-	for indices in itertools.combinations(range(3), 2):
-		projected = solver.get_pair_genotypes_from_tetrad(row, indices)
-		kind, alleles = solver.classify_pair_tetrad(projected)
-		parental = solver.get_pair_genotypes_from_tetrad(parental_row, indices)
-		classes.append('TT' if kind == 'tetratype' else 'PD' if set(alleles) == set(parental) else 'NPD')
 	pairs = list(details)
 	pair_labels = {pair: '&ndash;'.join(gene_labels[gene] for gene in pair) for pair in pairs}
-	labeled_pairs = list(pair_labels.values())
 	pair = random.choice(pairs)
+	indices = tuple(genes.upper().index(gene) for gene in pair)
+	parental = set(solver.get_pair_genotypes_from_tetrad(parental_row, indices))
+	classes = []
+	for row in counts:
+		projected = solver.get_pair_genotypes_from_tetrad(row, indices)
+		kind, alleles = solver.classify_pair_tetrad(projected)
+		if kind == 'tetratype':
+			classes.append('TT')
+		else:
+			classes.append('PD' if set(alleles) == parental else 'NPD')
 	tallies = details[pair]
 	support = f'{tallies["pd"]:,} PD tetrads and {tallies["npd"]:,} NPD tetrads'
-	class_choices = sorted({', '.join(pattern) for ditype in ('PD', 'NPD')
-		for pattern in itertools.permutations((ditype, 'TT', 'TT'))})
-	correct_classes = ', '.join(classes)
-	class_choices.remove(correct_classes)
 	questions = [
 		mc('Which pair of genotypes most likely came from the two haploid parents?',
 			list(parents.values()), parents[parental_row],
 			f'set {list(counts).index(parental_row) + 1} is the largest class'),
-		mc(f'How is set {row_number} classified for {", ".join(labeled_pairs[:-1])}, and {labeled_pairs[-1]}, '
-			'in that order?', random.sample(class_choices, 3) + [correct_classes], correct_classes),
+		tetrad_matching(f'Match each tetrad set to its class for genes {gene_labels[pair[0]]} '
+			f'and {gene_labels[pair[1]]} only. You may use a choice more than once.', classes),
 		mc(f'Which comparison provides evidence for linkage between genes {gene_labels[pair[0]]} '
 			f'and {gene_labels[pair[1]]}?', [
 			support, f'{tallies["tt"]:,} TT tetrads and {tallies["npd"]:,} NPD tetrads',
@@ -355,7 +366,7 @@ def chromosome_questions(aneuploidy: object, bank_path: pathlib.Path) -> list:
 		mc('During meiosis in a human cell, one nondisjunction event affects one chromosome pair. '
 			f'The four products contain {gametes} chromosomes. What failed to separate?',
 			separation.copy(), separation[0 if division == 'I' else 1]),
-		mc(f'A {count}-chromosome product from question 19 fuses with a normal gamete. '
+		mc(f'A {count}-chromosome product from question 26 fuses with a normal gamete. '
 			'What is the resulting zygote\'s chromosome count and type of aneuploidy?', [
 				'45 chromosomes, trisomy', '46 chromosomes, monosomy',
 				'47 chromosomes, trisomy', '45 chromosomes, monosomy'], outcome),
@@ -387,16 +398,17 @@ def build_quiz(date: str) -> tuple:
 	sections = []
 	keys = []
 	for title, setup, questions in (
-			('Questions 1&ndash;5: Two-gene and ordered tetrads', two_setup, two_questions),
-			('Questions 6&ndash;12: Three-gene tetrad mapping', three_setup, three_questions),
-			('Questions 13&ndash;20: Karyotypes and aneuploidy', [], chromosomes)):
+			('Questions 1&ndash;7: Two-gene and ordered tetrads', two_setup, two_questions),
+			('Questions 8&ndash;19: Three-gene tetrad mapping', three_setup, three_questions),
+			('Questions 20&ndash;27: Karyotypes and aneuploidy', [], chromosomes)):
 		section = {'chapter': title, 'questions': [question for question, _ in questions]}
 		if setup:
 			section['setup'] = setup
 		sections.append(section)
-		keys.extend(answer for _, answer in questions)
-	if ef_tools.question_utils.count_total_points(sections) != 20 or len(keys) != 20:
-		raise ValueError('Genetics Quiz 4 requires 20 one-point questions')
+		for question, answers in questions:
+			if len(answers) != ef_tools.question_utils.question_span(question):
+				raise ValueError('Each numbered answer row needs one key entry')
+			keys.extend(answers)
 	quiz = {'title': 'Genetics Quiz 4', 'date': date, 'document_type': 'quiz',
 		'scoring_sections': len(sections), 'sections': sections}
 	return quiz, keys
@@ -446,10 +458,12 @@ def main() -> None:
 	output.parent.mkdir(parents=True, exist_ok=True)
 	save_figures(quiz, media_dir)
 	ef_tools.exam_yaml_writer.write_exam_yaml(quiz, str(output))
+	points = ef_tools.question_utils.count_total_points(quiz['sections'])
 	answers = '\n'.join(f'{number:2d}. {letter}. {answer}' for number, (letter, answer) in enumerate(keys, 1))
 	with key.open('w') as handle:
 		handle.write(f'Genetics Quiz 4 - Instructor key\n{args.date:%B} {args.date.day}, {args.date:%Y}\n\n'
-			f'One point per question, 20 points total.\n\n{answers}\n')
+			f'Half a point per match and one point per multiple-choice question. '
+			f'{points:g} points total across {len(keys)} numbered rows.\n\n{answers}\n')
 
 
 if __name__ == '__main__':

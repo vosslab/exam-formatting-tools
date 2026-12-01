@@ -2,6 +2,15 @@
 
 ## 2026-12-01
 
+### Behavior or Interface Changes
+
+- Convert Genetics Quiz 4's first question to three tetrad-class matches. Renumber the
+  quiz and instructor key to 22 answer rows worth 20.5 points.
+- Use BPQ's five styled answer choices for the two-gene linkage question in Genetics Quiz 4.
+- Show the total tetrad count at the bottom of both unordered tetrad tables in Genetics Quiz 4.
+- Match all six three-gene tetrad sets to their classes for one named gene pair. Genetics
+  Quiz 4 now has 27 answer rows worth 22.5 points.
+
 ### Fixes and Maintenance
 
 - Give Quiz 4's configured Biology Problems and QTI Package Maker checkouts priority over
