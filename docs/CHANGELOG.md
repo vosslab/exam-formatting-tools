@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-30
+
+### Additions and New Features
+
+- Add a 20-point Genetics Quiz 4 builder that draws shared two- and three-gene tetrad
+  datasets, ordered asci, and whole-chromosome karyotypes from BPQ. Use its chromosome shape
+  bank and derive calculation choices and the instructor key from each draw.
+
+### Developer Tests and Notes
+
+- Verify 200 fresh Quiz 4 draws against the displayed counts and inspect the three-page PDF.
+  Use a local QTI Package Maker source checkout for BPQ's color-wheel data.
+
 ## 2026-11-18
 
 ### Fixes and Maintenance
