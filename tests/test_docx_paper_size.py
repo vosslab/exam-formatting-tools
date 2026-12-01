@@ -26,4 +26,3 @@ def test_document_paper_size(tmp_path: object, paper_size: str,
 	styles = ef_tools.style_loader.load_styles()
 	assert document.styles['Normal'].font.size.pt == styles['sizes']['normal']
 	assert document.styles['Normal'].font.name == styles['fonts']['primary']
-	assert 'width' not in styles['page']

@@ -61,7 +61,8 @@ def test_task_csv_aliases_reach_exam_yaml_and_docx(
 	}), encoding='utf-8')
 	lines = {
 		'yaml_match_to_bbq.py': 'MAT\t<p>Match the terms.</p>\tFirst prompt\tFirst answer\tSecond prompt\tSecond answer',
-		'yaml_which_one_mc_to_bbq.py': 'MC\t<p>Which statement is correct?</p>\tCorrect choice\tCorrect\tOther choice\tIncorrect',
+		'yaml_which_one_mc_to_bbq.py': (
+			'MC\t<p>Which statement is correct?</p>\tCorrect choice\tCorrect\tOther choice\tIncorrect'),
 	}
 	def fake_generate_question(task: dict, pythonpath: str, reject_fn: object,
 			math_renderer: object = None) -> tuple:

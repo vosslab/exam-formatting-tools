@@ -63,13 +63,6 @@ def test_element_to_inline_html_preserves_strong_text_color() -> None:
 
 
 #============================================
-def test_clean_choice_html_removes_letter_prefix() -> None:
-	"""Test exported choice letter cleanup."""
-	result = html_to_exam_yaml.clean_choice_html("A. <b>metal ion</b>")
-	assert result == "<b>metal ion</b>"
-
-
-#============================================
 def test_parse_question_with_text_choices() -> None:
 	"""Test a small cleaned question parses into statement and choices."""
 	html_text = """
@@ -169,8 +162,10 @@ def test_parse_matching_block_emits_prompts_and_choices_lists() -> None:
 	<span style="white-space:nowrap">B. Second option</span>
 	</div>
 	<div>
-	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span><strong>Term 1</strong></div>
-	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span><strong>Term 2</strong></div>
+	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span>
+	<strong>Term 1</strong></div>
+	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span>
+	<strong>Term 2</strong></div>
 	</div>
 	</div>
 	</li>
@@ -283,55 +278,6 @@ def test_is_matching_block_rejects_styled_hint_legend() -> None:
 	assert "prompts_list" not in result
 	# Order-independent: both choice texts present, nothing extra leaked.
 	assert set(result["choices"]) >= {"proteins", "nucleic acids"}
-
-
-#============================================
-def test_matching_marker_xpath_requires_border() -> None:
-	"""A bare display:inline-block empty span must not classify as a marker.
-
-	Locks the tightened MATCHING_PROMPT_MARKER_XPATH boundary directly:
-	the marker must carry both `border` styling and empty content.
-	"""
-	wrapper = lxml.html.fromstring(
-		"<div>"
-		"<span style=\"white-space:nowrap\">A. only choice</span>"
-		"<span style=\"display:inline-block; width:30px;\"></span>"
-		"</div>"
-	)
-	# is_matching_block requires both a choice span AND a marker;
-	# without `border` styling the inline-block span is not a marker,
-	# so the whole div fails to classify.
-	assert html_to_exam_yaml.is_matching_block(wrapper) is False
-
-
-#============================================
-def test_real_matching_question_still_yields_lists() -> None:
-	"""A realistic matching block (bordered empty marker) still classifies."""
-	# Marker styling matches the real cleaned HTML at
-	# Final_Exam/Cleaned_Final_Exam_2A.html:59 et al.
-	html_text = """
-	<div class="takeQuestionDiv">
-	<li>
-	<p>Match each bond to a type.</p>
-	<div>
-	<div>
-	<span style="white-space:nowrap">A. ionic</span>
-	<span style="white-space:nowrap">B. covalent</span>
-	</div>
-	<div>
-	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span><strong>Na-Cl</strong></div>
-	<div><span style="display:inline-block; width:30px; height:22px; border:2px solid #333;"></span><strong>C-C</strong></div>
-	</div>
-	</div>
-	</li>
-	</div>
-	"""
-	question_div = lxml.html.fromstring(html_text)
-	result = html_to_exam_yaml.parse_question("Final_Exam/source.html", question_div)
-	# Order-independent: both lettered options reach choices_list.
-	assert set(result["choices_list"]) >= {"ionic", "covalent"}
-	assert any("Na-Cl" in p for p in result["prompts_list"])
-	assert any("C-C" in p for p in result["prompts_list"])
 
 
 #============================================

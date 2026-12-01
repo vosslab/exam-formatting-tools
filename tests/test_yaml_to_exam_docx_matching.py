@@ -5,7 +5,6 @@ synthetic YAML structure through build_document and inspecting the output.
 """
 
 import pytest
-import yaml
 import docx
 
 import yaml_to_exam_docx
@@ -236,19 +235,6 @@ def test_matching_question_advances_counter_by_prompt_span(tmp_path: object) -> 
 	assert 'Q1-3.' in body_text
 	# next question after the 3-prompt span must be numbered 4
 	assert '4. A regular MC question.' in body_text
-
-
-#============================================
-def test_yaml_safe_load_round_trip_matches_synthetic(tmp_path: object) -> None:
-	"""Round-trip the synthetic exam_data through YAML to catch shape regressions."""
-	exam_data = _matching_yaml()
-	yaml_path = tmp_path / "exam.yaml"
-	yaml_path.write_text(yaml.safe_dump(exam_data, sort_keys=False), encoding='utf-8')
-	loaded = yaml.safe_load(yaml_path.read_text(encoding='utf-8'))
-	question = loaded['sections'][0]['questions'][0]
-	assert 'prompts_list' in question
-	assert 'choices_list' in question
-	assert 'matching_terms' not in question
 
 
 #============================================

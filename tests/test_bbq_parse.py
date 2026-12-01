@@ -19,7 +19,9 @@ FIB_PLUS_LINE = (
 	"FIB_PLUS\t<p>f222</p><p>Distance [AB] and order [order].</p>"
 	"\tAB\t12\t\torder\tabc\tcba\t"
 )
-GEL_TABLE = "<table><tr><td bgcolor='#E0E0E0' style='border: 1px solid gray;'>gel</td></tr><tr><td>lane</td></tr></table>"
+GEL_TABLE = (
+	"<table><tr><td bgcolor='#E0E0E0' style='border: 1px solid gray;'>gel</td></tr>"
+	"<tr><td>lane</td></tr></table>")
 
 
 #============================================

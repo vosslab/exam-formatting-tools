@@ -48,7 +48,7 @@ def test_invalid_partition_is_rejected(splits: list, message: str) -> None:
 		split_matching_yaml.split_bank(bank, splits)
 
 
-def test_cli_refreshes_generated_files(tmp_path, monkeypatch) -> None:
+def test_cli_refreshes_generated_files(tmp_path: object, monkeypatch: object) -> None:
 	(tmp_path / 'source.yml').write_text('items to match per question: 1\nmatching pairs:\n  a: [A]\n')
 	mapping = tmp_path / 'split.json'
 	mapping.write_text('{"source":"source.yml","splits":[{"output":"a.yml","pairs":["a"]}]}')

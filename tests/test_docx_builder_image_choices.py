@@ -53,31 +53,6 @@ def test_add_image_choices_tabbed_emits_no_tables(tmp_path: object) -> None:
 
 
 #============================================
-def test_add_image_choices_tabbed_uses_choices_n_style(tmp_path: object) -> None:
-	"""Image-choice paragraphs must use a Choices N style; that style's tab
-	stops drive column alignment. Adding paragraph-level tab stops on top
-	of style-level stops causes Word to see two close-but-not-equal stops
-	per column and image columns visibly drift -- so this test pins the
-	style assignment and rejects redundant paragraph-level stops."""
-	image_paths = _write_pngs(tmp_path, 4)
-	choices = [{"text": "", "image": path} for path in image_paths]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
-	)
-	# image paragraph is the last one (or second-to-last when alt text is
-	# emitted); both should use Choices 4 with style-level tab stops
-	for paragraph in doc.paragraphs[-3:]:
-		if paragraph.style.name == "Choices 4":
-			# style-level tab stops exist
-			style_stops = list(paragraph.style.paragraph_format.tab_stops)
-			assert len(style_stops) > 0
-			# paragraph-level stops are NOT duplicated on top of style stops
-			para_stops = list(paragraph.paragraph_format.tab_stops)
-			assert len(para_stops) == 0
-
-
-#============================================
 def test_add_image_choices_tabbed_inlines_one_image_per_choice(tmp_path: object) -> None:
 	"""Each choice with an image must produce one inline image in the doc."""
 	image_paths = _write_pngs(tmp_path, 3)
@@ -225,13 +200,6 @@ def test_image_choice_max_width_per_cols_clamps_5col(tmp_path: object) -> None:
 
 
 #============================================
-def test_image_choice_max_width_per_cols_4col_differs_from_5col() -> None:
-	"""The dict must give 4-col rows more horizontal budget than 5-col."""
-	caps = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS
-	assert caps[2] > caps[3] > caps[4] > caps[5]
-
-
-#============================================
 def test_zero_inline_image_margins_sets_dist_attrs_to_zero(tmp_path: object) -> None:
 	"""Every inline image emitted by add_image_choices_tabbed must have
 	distT/distB/distL/distR set to '0' on its <wp:inline> element. The
@@ -310,29 +278,6 @@ def test_long_image_captions_stack_to_preserve_choice_mapping(tmp_path: object) 
 	assert all(
 		paragraph.style.name == 'Choices 2'
 		for paragraph in doc.paragraphs)
-
-
-#============================================
-def test_fit_picture_kwargs_picks_height_when_height_binds(tmp_path: object) -> None:
-	"""When the source image is taller than wide and max_height is the
-	tighter bound, fit_picture_kwargs must return height= (not width=)
-	so aspect ratio is preserved without overflowing the height box."""
-	# write a 10x40 PNG (4x taller than wide) so height-scale binds
-	import PIL.Image
-	tall_png = tmp_path / "tall.png"
-	PIL.Image.new("RGB", (10, 40), color="white").save(tall_png)
-	kwargs = ef_tools.docx_images.FitSizer(1.0, 1.0).kwargs(str(tall_png))
-	assert "height" in kwargs and "width" not in kwargs
-
-
-#============================================
-def test_fit_picture_kwargs_picks_width_when_width_binds(tmp_path: object) -> None:
-	"""Wide source image with width as the tighter bound: width= wins."""
-	import PIL.Image
-	wide_png = tmp_path / "wide.png"
-	PIL.Image.new("RGB", (40, 10), color="white").save(wide_png)
-	kwargs = ef_tools.docx_images.FitSizer(1.0, 1.0).kwargs(str(wide_png))
-	assert "width" in kwargs and "height" not in kwargs
 
 
 #============================================

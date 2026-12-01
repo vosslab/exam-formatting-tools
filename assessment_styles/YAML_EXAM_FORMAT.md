@@ -80,6 +80,8 @@ Supported statement blocks are `{text: ...}`, `{image: ...}`, and
 source drawing table for the optional `--native-tables` DOCX path while the
 `image` remains its faithful SVG or PNG representation. Structured data tables use a
 `table` block and render at their position in the statement.
+An image block without `html_table` can specify a positive `width_inches` to
+reduce its printed width while preserving its aspect ratio.
 
 HTML entities are supported for special characters: `&Delta;`, `&alpha;`, `&beta;`, `&deg;`, `&prime;`, `&rarr;`, `&micro;`.
 

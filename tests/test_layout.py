@@ -8,9 +8,7 @@ import ef_tools.style_loader
 
 #============================================
 @pytest.mark.parametrize('widths,expected', [
-	([40] * 5, (5, 5)),
 	([110] * 5, (3, 3)),
-	([200] * 5, (1, 1)),
 	([125] * 4, (2, 2)),
 	([300] * 2, (1, 1)),
 ])
@@ -38,10 +36,3 @@ def test_paper_width_and_gap_change_fit() -> None:
 	a4 = ef_tools.style_loader.for_paper_size(styles, 'a4')
 	assert ef_tools.layout.auto_layout_for_choices([248, 248], letter) == (2, 2)
 	assert ef_tools.layout.auto_layout_for_choices([248, 248], a4) == (1, 1)
-
-
-#============================================
-def test_choices_style_name_never_returns_choice() -> None:
-	"""Every legal tab_style maps to a concrete Choices N style."""
-	for tab_style in range(1, 6):
-		assert ef_tools.layout.choices_style_name(tab_style) != 'Choice'

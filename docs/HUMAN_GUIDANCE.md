@@ -14,6 +14,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Exams use ZipGrade: every answer bank has at most five choices, A through E.
 - Give root-level build scripts descriptive names and organize them by their purpose.
 - Prefer flat shell scripts for assessment generation. Put reusable complexity in common tools.
+- I handle Git and staging myself. Keep agent work focused on the requested files and checks.
 - My quizzes have a style and my exams have a style. Document those general conventions
   separately from the subject or individual assessment.
 - There are no calculators on quizzes or exams. Show the arithmetic and evaluated results
@@ -25,6 +26,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   prefer sensible fixed behavior for internal decisions.
 - Ground acceptance checks in actual requirements and known failures. Byte or pixel equality
   and arbitrary performance thresholds should not constrain useful improvements.
+  Use version gates only for demonstrated compatibility needs.
 - Treat permanent tests as liabilities as well as assets. Protect important, stable behavior;
   use ignored `tests/_temp/` checks for one-time proof and remove them when finished.
 
@@ -40,6 +42,8 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   requires ODT modification.
 - Reusable document formatting should live in named styles so I can change choice layouts manually.
   A 0.10-inch inset for choices is enough; use the genetics midterm for varied layout review.
+- I handle page boundaries in post-edits. Preserve the question content and formatting in the
+  build and let the document flow. I print duplex because ink is cheaper than paper.
 
 - Keep reusable guides generic: document stable conversion and editing workflows rather than a
   current quiz. Put assessment-specific recipes in their notes and dated results in the changelog.
@@ -51,3 +55,4 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Keep assessment files directly under `generated/`, using distinctive assessment filenames.
   Shared folders such as `generated/matching_sets/` are fine; avoid a folder per assessment
   or handout. Keep shell builders flat and let Python handle processing logic.
+- Rebuild generated outputs in place. Replace the previous generated files directly.

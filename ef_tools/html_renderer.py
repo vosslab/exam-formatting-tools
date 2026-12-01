@@ -308,7 +308,7 @@ class HtmlRenderer:
 
 	#============================================
 	def render(self, html: str, targets: dict[str, float | None],
-			base_url: str = '', label: str = 'HTML') -> dict[str, bytes]:
+			base_url: str = '', label: str = 'HTML', png_targets: tuple = ()) -> dict[str, bytes]:
 		"""Capture each selector at its intended printed resolution.
 
 		Args:
@@ -317,6 +317,7 @@ class HtmlRenderer:
 				A None width uses the shared table-image scale.
 			base_url: Source path or URL used to resolve relative resources.
 			label: Context included in actionable rendering failures.
+			png_targets: Selectors that need browser rasterization for print fidelity.
 
 		Returns:
 			SVG or fallback PNG bytes indexed by the requested selector.
@@ -331,7 +332,7 @@ class HtmlRenderer:
 			quality_issues = self._source_resolution_issues(measurement_page, targets, measurements)
 			for selector in targets:
 				try:
-					if self._canvas_only(measurement_page, selector):
+					if selector in png_targets or self._canvas_only(measurement_page, selector):
 						continue
 					if selector in quality_issues:
 						warnings.warn(

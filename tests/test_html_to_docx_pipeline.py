@@ -48,11 +48,15 @@ def test_html_media_color_and_order_reach_docx(tmp_path: object,
 		'Before <span style="color: #800080;">Metabolite X</span>.')
 	assert statement[1]['image'] == '../source/files/first.png'
 	assert statement[3]['image'] == '../source/files/second.png'
+	statement[1]['width_inches'] = 1.5
 
 	docx_path = output_dir / 'quiz.docx'
 	yaml_to_exam_docx.build_document(
 		exam_data, str(docx_path), base_dir=str(output_dir))
 	document = docx.Document(docx_path)
+	first_image, second_image = document.inline_shapes
+	assert first_image.width == docx.shared.Inches(1.5)
+	assert second_image.width > first_image.width
 	question_content = [
 		paragraph for paragraph in document.paragraphs
 		if ('Before' in paragraph.text or 'Between' in paragraph.text

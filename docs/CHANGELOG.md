@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-01
+
+### Fixes and Maintenance
+
+- Give Quiz 4's configured Biology Problems and QTI Package Maker checkouts priority over
+  site-packages so the generator can load QPM's color-wheel YAML.
+- Carry BPQ's colored ascus art, allele styling, and chromosome-shape labels into Quiz 4.
+  Keep the same locus colors in worksheet cells, gene references, and map choices.
+  Use the Playwright renderer for the ascus panels and capture the ordered asci as PNG
+  so their gradients survive LibreOffice export.
+- Restore BPQ's ordered-asci title, all six patterns, formula, prompt, and four worked
+  choices in Quiz 4. Remove the background block and let the DOCX flow for manual pagination.
+- Show the unordered-tetrad distance formula with the three-gene mapping table.
+- Match the size of the two- and three-gene ascus drawings and print Q5's octad table
+  at 60% of its former width using per-image widths in the generated YAML.
+- Let Quiz 4 rebuild in the same output directory, replacing the generated YAML,
+  media, key, DOCX, and PDF in place.
+- Synchronized shared style guides, tests, and repository support files from the starter template.
+
+### Developer Tests and Notes
+
+- Prune redundant and implementation-specific tests. Retain coverage for scoring,
+  format conversion, generated-file replacement, and printed image sizing.
+- Disable the unused pytest-asyncio plugin for this repository so pytest starts without
+  its event-loop configuration warning.
+
 ## 2026-11-30
 
 ### Additions and New Features

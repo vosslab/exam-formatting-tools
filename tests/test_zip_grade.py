@@ -387,10 +387,3 @@ def test_format_report_whole_exam_issue_has_no_q_label() -> None:
 	assert '(Q' not in report
 	assert '[ERROR]' in report
 	assert 'total' in report
-
-
-#============================================
-def test_format_report_empty_when_no_issues() -> None:
-	"""Clean exam returns empty string."""
-	report = ef_tools.zip_grade.format_report([])
-	assert report == ''

@@ -270,9 +270,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	ef_tools.docx_builder.add_first_page_heading(
 		doc, title, name_line, score_line, styles, document_type)
 
-	# One sizer for every renderer-produced drawing in the document. Sharing a
-	# single scale is what guarantees two drawings of equal HTML size print at
-	# equal DOCX size; each drawing's resolution comes from its own PNG.
+	# Preserved HTML table captures share a scale based on their recorded resolution.
 	drawing_sizer = ef_tools.docx_images.DrawingSizer(
 		styles['page']['table_image_scale'])
 	# Bounding boxes for ordinary images, which have no meaningful intrinsic
@@ -414,6 +412,8 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					paragraph = doc.add_paragraph()
 					paragraph.style = doc.styles['Normal']
 					statement_sizer = drawing_sizer if table_html else statement_fit
+					if 'width_inches' in block:
+						statement_sizer = statement_fit.narrowed(block['width_inches'])
 					ef_tools.docx_images.add_picture(
 						paragraph.add_run(), resolved_image_path,
 						**statement_sizer.kwargs(resolved_image_path))
