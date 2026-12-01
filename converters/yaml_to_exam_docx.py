@@ -28,6 +28,7 @@ import ef_tools.exam_defaults
 import ef_tools.question_utils
 import ef_tools.docx_images
 import ef_tools.docx_builder
+import ef_tools.docx_duplex
 import ef_tools.docx_choice_builder
 import ef_tools.docx_table_builder
 import ef_tools.statement_content
@@ -68,6 +69,10 @@ def parse_args() -> argparse.Namespace:
 	parser.add_argument(
 		'-b', '--page-break-sections', dest='page_break_sections', action='store_true',
 		help="Start each section after the first on a new page."
+	)
+	parser.add_argument(
+		'--duplex-cut', action='store_true',
+		help='For handouts with two questions per section, put one on each side of a center cut guide.'
 	)
 	parser.add_argument(
 		'--paper-size', dest='paper_size', choices=('letter', 'a4'), default='letter',
@@ -210,7 +215,8 @@ def resolve_choice_images(choices: list, base_dir: str) -> list:
 #============================================
 def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 		native_tables: bool = False, keep_questions_together: bool = False,
-		page_break_sections: bool = False, paper_size: str = 'letter', compact: bool = True) -> int:
+		page_break_sections: bool = False, paper_size: str = 'letter', compact: bool = True,
+		duplex_cut: bool = False) -> int:
 	"""Build a complete DOCX exam document from YAML data.
 
 	Creates all styles, page layout, headers, and body content.
@@ -226,6 +232,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 		keep_questions_together: Keep question blocks on one page when they fit.
 		page_break_sections: Start later sections on a new page.
 		paper_size: Use letter (default) or a4 page dimensions and horizontal positions.
+		duplex_cut: Place each handout section on a sheet side with two cut-apart halves.
 	"""
 	# enforce .docx extension
 	if not output_path.endswith('.docx'):
@@ -262,6 +269,8 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	title = exam_data.get('title', 'Exam')
 	name_line = exam_data.get('student_line', ef_tools.exam_defaults.DEFAULT_NAME_LINE)
 	sections = exam_data.get('sections', [])
+	if duplex_cut:
+		ef_tools.docx_duplex.validate_sections(document_type, sections)
 	total_points = exam_data.get('total_points', None)
 	if total_points is None:
 		total_points = ef_tools.question_utils.count_total_points(sections)
@@ -295,6 +304,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	# --- sections and questions ---
 	question_counter = 1
 	question_total = 0
+	question_starts = []
 	prev_element = 'chapter'
 	hide_single_handout_section = document_type == 'handout' and len(sections) == 1
 	for section_index, section_data in enumerate(sections):
@@ -340,6 +350,10 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				)
 			# New body blocks are inserted immediately before the final sectPr.
 			first_question_block = len(doc.element.body) - 1
+			if duplex_cut:
+				question_starts.append(first_question_block)
+				# Each cut half begins with the repeated handout title.
+				prev_element = 'chapter'
 			# get explicit number if provided, otherwise use counter
 			if 'number' in question:
 				question_counter = question['number']
@@ -470,15 +484,17 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 						doc, choices, tab_style, items_per_row,
 						sizer=choice_sizer, font_family=choice_font)
 					prev_element = 'choices'
-			if keep_questions_together:
+			if keep_questions_together or duplex_cut:
 				ef_tools.docx_builder.keep_question_together(doc, first_question_block)
 			# increment question counter
 			question_counter += question_span
-		if (section_index > 0 and page_break_sections
+		if (section_index > 0 and page_break_sections and not duplex_cut
 				and len(doc.paragraphs) > first_section_paragraph):
 			doc.paragraphs[first_section_paragraph].paragraph_format.page_break_before = True
 
 	# save document
+	if duplex_cut:
+		ef_tools.docx_duplex.apply_cut_layout(doc, question_starts)
 	ef_tools.docx_builder.remove_temporary_code_style(doc)
 	doc.save(output_path)
 	return question_total
@@ -510,7 +526,7 @@ def main() -> None:
 		exam_data, output_file, base_dir, native_tables=args.native_tables,
 		keep_questions_together=args.keep_questions_together,
 		page_break_sections=args.page_break_sections, paper_size=args.paper_size,
-		compact=args.compact)
+		compact=args.compact, duplex_cut=args.duplex_cut)
 	print(f"Exam DOCX written to {output_file} ({question_count} questions)")
 
 

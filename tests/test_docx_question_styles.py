@@ -104,3 +104,28 @@ def test_question_labels_are_boxed_and_question_text_uses_configured_emphasis(
 
 	prompt_para = next(para for para in doc.paragraphs if para.text.startswith("______ 13."))
 	assert all(run.style.name != "Question Number" for run in prompt_para.runs)
+
+
+#============================================
+def test_duplex_cut_keeps_standard_title_and_question_styles(tmp_path: object) -> None:
+	"""Each cut half keeps the usual title and numbered question formatting."""
+	sections = []
+	for number in (1, 2):
+		sections.append({'questions': [
+			{'number': number, 'statement': [{'text': f'Version {version}'}]}
+			for version in 'AB'
+		]})
+	exam = {'title': 'Duplex handout', 'document_type': 'handout', 'sections': sections}
+	output = tmp_path / 'duplex.docx'
+	yaml_to_exam_docx.build_document(exam, str(output), duplex_cut=True)
+
+	document = docx.Document(output)
+	assert len(document.tables) == 2
+	for number, table in enumerate(document.tables, 1):
+		for version, cell in zip('AB', table.column_cells(0), strict=True):
+			title, stem = cell.paragraphs
+			assert title.style.name == 'Heading 1'
+			assert title.text == 'Duplex handout'
+			assert stem.style.name == 'Question Follow'
+			assert stem.text == f'{number}. Version {version}'
+			assert stem.runs[0].style.name == 'Question Number'

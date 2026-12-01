@@ -2,6 +2,18 @@
 
 ## 2026-12-01
 
+### Additions and New Features
+
+- Generate two versions each of the Genetics Lecture 12 four-gene and six-gene
+  deletion mutant problems from BPQ FIB questions. Align the deletion map and
+  complementation table in each image, and match versions across a duplex US Letter
+  sheet with a center cut guide and separate instructor key.
+- Add `builders/build_lecture_12_deletion_mutant_handout.py` to regenerate the
+  duplex handout and instructor key from standard assessment YAML and BPQ images.
+- Use the shared YAML-to-DOCX converter and repository styles for the Lecture 12
+  handout. Add its cut-apart layout as an opt-in for handouts with two questions per
+  sheet side.
+
 ### Behavior or Interface Changes
 
 - Convert Genetics Quiz 4's first question to three tetrad-class matches. Renumber the

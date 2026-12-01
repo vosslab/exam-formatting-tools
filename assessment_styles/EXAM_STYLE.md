@@ -51,6 +51,12 @@ Preserve the generated YAML, media, and answer key when editing the document; re
 generators selects new random questions. See [USAGE.md](../docs/USAGE.md) for exact commands and
 [YAML_EXAM_FORMAT.md](YAML_EXAM_FORMAT.md) for data fields.
 
+For cut-apart duplex handouts, use `yaml_to_exam_docx.py --duplex-cut` with
+`document_type: handout` and one section per sheet side. Give each section two questions
+in top-to-bottom order and omit section headings and shared setup. The converter repeats
+the handout title and places a guide at the page midpoint. Review the PDF to confirm
+that both questions fit their halves.
+
 ## Shared DOCX formatting
 
 These settings apply to both exams and quizzes.
