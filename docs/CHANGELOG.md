@@ -13,8 +13,10 @@
 - Restore BPQ's ordered-asci title, all six patterns, formula, prompt, and four worked
   choices in Quiz 4. Remove the background block and let the DOCX flow for manual pagination.
 - Show the unordered-tetrad distance formula with the three-gene mapping table.
-- Match the size of the two- and three-gene ascus drawings and print Q5's octad table
-  at 60% of its former width using per-image widths in the generated YAML.
+- Match the size of the two- and three-gene ascus drawings using a per-image width
+  in the generated YAML.
+- Use BPQ's two-across layout for Q5's octad table. All six patterns and counts
+  fit in three data rows with one header and one total row.
 - Let Quiz 4 rebuild in the same output directory, replacing the generated YAML,
   media, key, DOCX, and PDF in place.
 - Synchronized shared style guides, tests, and repository support files from the starter template.

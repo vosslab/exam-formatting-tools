@@ -177,7 +177,7 @@ def two_gene_section(gene_map: object, linkage: object) -> tuple:
 def ordered_ascus_question(ordered: object) -> tuple:
 	"""Print BPQ's own Q5 statement, experimental counts, formula, and choices."""
 	for _ in range(100):
-		item = ordered.generate_question(5, 'mc', num_choices=4)
+		item = ordered.generate_question(5, 'mc', num_choices=4, two_across=True)
 		if item is not None:
 			break
 	else:
@@ -414,7 +414,7 @@ def save_figures(quiz: dict, media_dir: pathlib.Path) -> None:
 	source = ''.join(block['figure'] for block in figures.values())
 	width = ef_tools.style_loader.load_styles()['page']['image_max_width']
 	# Three and six 156px drawings with 12px gaps occupy 492px and 996px.
-	widths = {'two_gene_tetrads': round(width * 492 / 996, 2), 'ordered_asci': width * 0.6}
+	widths = {'two_gene_tetrads': round(width * 492 / 996, 2)}
 	targets = {f'#{name}': widths.get(name, width) for name in figures}
 	with ef_tools.html_renderer.HtmlRenderer() as renderer:
 		# LibreOffice distorts the ordered spores' layered CSS gradients in the SVG export.
