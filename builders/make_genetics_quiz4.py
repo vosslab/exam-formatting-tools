@@ -313,23 +313,14 @@ def chromosome_questions(aneuploidy: object, bank_path: pathlib.Path) -> list:
 	shape = random.choice(choices)
 	description = random.choice([text for text in shapes[shape] if 'letter' not in text])
 	shape_labels = bank['replacement_rules']
-	sex_extra = autosomal = None
-	for _ in range(1000):
-		_, (total, sex, change, chromosome) = aneuploidy.get_karyotype()
-		if change == '+' and len(sex) == 3:
-			sex_extra = f'{total},{"".join(sex)}'
-		if change == '+' and chromosome in ('13', '18', '21'):
-			autosomal = (total, ''.join(sex), chromosome)
-		if sex_extra and autosomal:
-			break
-	else:
-		raise ValueError('BPQ did not draw a common autosomal trisomy and a sex-chromosome trisomy')
-	total, sex, chromosome = autosomal
+	total = 47
+	extra_sex_complement = random.choice(('XXX', 'XXY', 'XYY'))
+	sex_extra = f'{total},{extra_sex_complement}'
+	chromosome, distinct_autosome = random.sample(aneuploidy.COMMON_AUTOSOMAL_TRISOMIES, 2)
 	sex_words = {'XX': color_span('two X chromosomes', '#99004D'),
 		'XY': color_span('one X and one Y chromosome', '#004D99')}
-	other = 'XY' if sex == 'XX' else 'XX'
+	sex, other = random.sample(tuple(sex_words), 2)
 	wanted = f'{total} chromosomes, {sex_words[sex]}, and three copies of chromosome {chromosome}'
-	distinct_autosome = random.choice(sorted({'13', '18', '21'} - {chromosome}))
 	half_set = random.choice((5, 6, 7, 8))
 	division = random.choice(('I', 'II'))
 	gametes = '22, 22, 24, and 24' if division == 'I' else '22, 23, 23, and 24'

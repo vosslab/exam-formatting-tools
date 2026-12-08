@@ -13,6 +13,11 @@
   The quiz has 14 numbered answers worth 11.5 points.
 - Build Genetics Quiz 5 in quiz mode and reserve ZipGrade validation for exams.
 
+### Fixes and Maintenance
+
+- Restore Genetics Quiz 4 builds after BPQ removed its karyotype sampler. Draw the same types
+  of trisomy examples directly and preserve the quiz questions and scoring.
+
 ## 2026-12-07
 
 ### Additions and New Features
