@@ -25,7 +25,7 @@ def main() -> None:
 	tasks = ef_tools.bbq_tasks.load_tasks('task_files/genetics_quiz5.csv', settings)
 	pythonpath = ef_tools.bbq_tasks.build_pythonpath(settings)
 	sections, answers, sources, skipped = converter.collect_questions(
-		tasks, pythonpath, converter.reject_exam, str(media_dir))
+		tasks, pythonpath, converter.reject_quiz, str(media_dir))
 	if skipped:
 		raise ValueError('Quiz 5 requires all BPQ tasks:\n' + '\n'.join(skipped))
 	answer_counts = [(answer['type'], len(answer['letters'])) for answer in answers]

@@ -11,7 +11,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Exam 1 covers Quiz 1, Quiz 2, and the genetics Tasks 1 website CSV. Avoid repeating
   overlapping question variants; use full pedigrees in place of autosomal-only pedigrees.
 - Prefer MATCH over WOMC versions of the same content.
-- Exams use ZipGrade: every answer bank has at most five choices, A through E.
+- Only exams use ZipGrade. Exam answer banks have at most five choices, A through E.
 - Give root-level build scripts descriptive names and organize them by their purpose.
 - Prefer flat shell scripts for assessment generation. Put reusable complexity in common tools.
 - I handle Git and staging myself. Keep agent work focused on the requested files and checks.
@@ -32,7 +32,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 
 - For all assignments, exams, and quizzes in all classes, each matching prompt counts as
   1/2 point (four matches = two points); each MC/MA question counts as one point.
-- Also track the number of questions as rows to fill in on ZipGrade, separately from
+- For exams, track the number of ZipGrade answer rows separately from
   points. My ZipGrade form has only 100 question bubble rows.
 - I prefer to keep point values out of headings for assignments, exams, and quizzes.
 - Human Guidance is for durable, reusable preferences, not one-off task instructions.

@@ -10,7 +10,6 @@ STAGE_DIR="$(mktemp -d _temp/genetics_quiz5.XXXXXX)"
 trap 'rm -rf -- "$STAGE_DIR"' EXIT
 
 TMPDIR="$PWD/$STAGE_DIR" python3 builders/make_genetics_quiz5.py -o "$STAGE_DIR/genetics_quiz5.yaml"
-python3 converters/validate_zip_grade_yaml.py -i "$STAGE_DIR/genetics_quiz5.yaml"
 python3 converters/yaml_to_exam_docx.py -i "$STAGE_DIR/genetics_quiz5.yaml" \
 	-o "$STAGE_DIR/genetics_quiz5.docx" --keep-questions-together
 

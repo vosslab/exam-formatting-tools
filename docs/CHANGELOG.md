@@ -6,10 +6,12 @@
 
 - Draw chromosome staining bands and standard-width centromeres in the reference and all four
   choices for Genetics Quiz 5 Q1. Use 22 staining segments in a submetacentric shape and two
-  Choices 2 rows. Define Giemsa staining before the reference chromosome.
+  Choices 2 rows. Define Giemsa staining before the reference chromosome and show four grayscale
+  staining intensities.
 - Apply the existing question `layout` override to image choice rows in DOCX output.
 - Use all five colored chromosome-shape labels in a matching block on Genetics Quiz 5.
-  The quiz has 14 ZipGrade answer rows worth 11.5 points.
+  The quiz has 14 numbered answers worth 11.5 points.
+- Build Genetics Quiz 5 in quiz mode and reserve ZipGrade validation for exams.
 
 ## 2026-12-07
 
