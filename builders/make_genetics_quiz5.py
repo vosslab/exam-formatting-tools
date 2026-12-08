@@ -29,8 +29,9 @@ def main() -> None:
 	if skipped:
 		raise ValueError('Quiz 5 requires all BPQ tasks:\n' + '\n'.join(skipped))
 	answer_counts = [(answer['type'], len(answer['letters'])) for answer in answers]
-	if answer_counts != [('MC', 1)] * 9 + [('MA', 2)]:
-		raise ValueError('Quiz 5 requires nine single-answer questions and a two-answer final question')
+	if answer_counts != [('MC', 1), ('MAT', 5)] + [('MC', 1)] * 7 + [('MA', 2)]:
+		raise ValueError('Quiz 5 requires a five-prompt matching block in slot 2, '
+			'eight single-answer questions, and a two-answer final question')
 
 	quiz = {
 		'title': 'Genetics Quiz 5',

@@ -213,7 +213,7 @@ def _add_wide_image_choices_stacked(doc: docx.Document, choices: list,
 #============================================
 def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		sizer: object, wide_sizer: object = None,
-		wide_image_min_aspect: float = None) -> None:
+		wide_image_min_aspect: float = None, columns: int | None = None) -> None:
 	"""Add image-based choices in a horizontal tab-stop layout.
 
 	Letter prefix and image render on the same line for each column.
@@ -231,15 +231,20 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		wide_sizer: Sizer used when every choice is a wide strip and the row
 			is stacked at page width instead.
 		wide_image_min_aspect: Aspect-ratio threshold for the wide-strip path.
+		columns: Explicit choices per row from the question layout, if set.
 	"""
-	if (wide_sizer is not None and wide_image_min_aspect is not None
-			and choices
+	if not choices:
+		return
+	if columns == 1:
+		_add_wide_image_choices_stacked(doc, choices, wide_sizer or sizer)
+		return
+	if (columns is None and wide_sizer is not None and wide_image_min_aspect is not None
 			and all(ef_tools.docx_images.is_wide_image_choice(
 					choice, wide_image_min_aspect)
 				for choice in choices)):
 		_add_wide_image_choices_stacked(doc, choices, wide_sizer)
 		return
-	if choices and _captioned_choices_need_stacking(choices):
+	if _captioned_choices_need_stacking(choices):
 		_add_captioned_image_choices_stacked(
 			doc, choices,
 			sizer.narrowed(
@@ -247,13 +252,13 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		return
 	# clamp column count to the legal Choices 2..5 range so the
 	# resolved style is always concrete (never the abstract Choice base)
-	num_cols = len(choices)
+	num_cols = columns or len(choices)
 	# A fixed-scale drawing cannot be squeezed into a column, so for drawings
 	# the per-column budget is a fit test rather than a cap. A row too wide for
 	# its columns stacks one per line, which keeps every drawing at the shared
 	# scale instead of giving each one its own. A fitted image always fits,
 	# because it is scaled into whatever column it gets.
-	if choices and not sizer.fits_columns(choices, num_cols):
+	if not sizer.fits_columns(choices, num_cols):
 		_add_wide_image_choices_stacked(doc, choices, sizer)
 		return
 	style_columns = max(2, min(num_cols, 5))
@@ -265,12 +270,14 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		num_cols, ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[5])
 	column_sizer = sizer.narrowed(per_cols_cap)
 
-	# Single combined paragraph: (A)<img> \t (B)<img> \t (C)<img> \t ...
-	# Letter and image render side-by-side at each tab stop. Inherits
-	# left_indent from the Choices N style so image-choice rows align
-	# vertically with text-only Choices rows above/below them. Tab stops
-	# in assessment_styles/exam_styles.yaml -> layout_tab_stops are measured
-	# from the first label's origin so inter-column gaps render evenly.
+	# Match the text-choice rows by inheriting the named style's indent and tab stops.
+	for start in range(0, len(choices), num_cols):
+		_add_image_choice_row(doc, choices[start:start + num_cols], style_name, column_sizer, start)
+
+
+#============================================
+def _add_image_choice_row(doc: docx.Document, choices: list, style_name: str,
+		column_sizer: object, start: int) -> None:
 	combined_para = doc.add_paragraph()
 	combined_para.style = doc.styles[style_name]
 	# unify height across the row: a fitted sizer reports the smallest height
@@ -282,7 +289,7 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 	for index, choice in enumerate(choices):
 		if index > 0:
 			combined_para.add_run("\t")
-		letter = chr(ord('A') + index)
+		letter = chr(ord('A') + start + index)
 		image_path = ef_tools.layout.choice_image(choice)
 		# Image-bearing choices: bold "(A)" sits on the same line as the
 		# image, no trailing space. Text-only choices: bold "(A) " plus

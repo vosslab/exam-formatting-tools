@@ -445,6 +445,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					wide_sizer=pick_sizer(
 						choices_list, drawing_sizer, choice_strip_fit),
 					wide_image_min_aspect=choice_strip_min_aspect,
+					columns=question.get('layout'),
 				)
 				prev_element = 'choices'
 			elif choices_list:
@@ -475,6 +476,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 						wide_sizer=pick_sizer(
 							choices, drawing_sizer, choice_strip_fit),
 						wide_image_min_aspect=choice_strip_min_aspect,
+						columns=question.get('layout'),
 					)
 					prev_element = 'choices'
 				else:

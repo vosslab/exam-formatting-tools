@@ -54,7 +54,7 @@ Each question object represents a single exam item.
 | `choices` | list of strings or choice objects | no | -- | Answer choices (plain text, no letter prefixes), optionally with image paths |
 | `prompts_list` | list of strings or choice objects | no | -- | Numbered matching prompts; each consumes one question number and renders as `______ N.`; a `{text, image}` object puts a drawing (DNA strip, pedigree) beside the blank |
 | `choices_list` | list of strings or choice objects | no | -- | Lettered matching choices rendered as `(A) (B) (C) ...` below the prompts; image objects use the tabbed image-choice layout |
-| `layout` | integer | no | auto | Choices column layout: 3, 4, or 5 |
+| `layout` | integer | no | auto | Choices per row, from 1 to 5 |
 | `choice_font` | string | no | inherited | Optional font-family override for text-only `choices` or `choices_list` paragraphs; for example, `IBM Plex Sans Condensed` |
 
 ### Statement text
@@ -190,6 +190,8 @@ remain readable. With `--native-tables`, a choice set whose entries all carry
 unsupported tables retain the captured image. Browser-positioned drawing tables
 and `colgroup`-based layout tables are intentionally unsupported because their
 meaning depends on rendered geometry rather than a logical cell grid.
+An explicit `layout` sets the number of tabbed image choices per row when the
+drawings and their captions fit.
 Structured data tables use a `{table: ...}` statement block and render as real
 Word tables at that point in the statement.
 

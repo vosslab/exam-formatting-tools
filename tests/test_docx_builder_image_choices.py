@@ -7,6 +7,7 @@ import docx.shared
 import docx.oxml.ns
 import pytest
 
+import converters.yaml_to_exam_docx
 import ef_tools.docx_builder
 import ef_tools.docx_choice_builder
 import ef_tools.docx_images
@@ -62,6 +63,23 @@ def test_add_image_choices_tabbed_inlines_one_image_per_choice(tmp_path: object)
 		doc, choices, ef_tools.docx_images.FitSizer(1.0),
 	)
 	assert len(doc.inline_shapes) == 3
+
+
+#============================================
+def test_image_question_layout_override_uses_two_choice_rows(tmp_path: object) -> None:
+	image_paths = _write_pngs(tmp_path, 4)
+	exam = {'sections': [{'questions': [{
+		'statement': [{'text': 'Which diagram matches?'}],
+		'choices': [{'image': path} for path in image_paths],
+		'layout': 2,
+	}]}]}
+	output = tmp_path / 'two_columns.docx'
+	converters.yaml_to_exam_docx.build_document(exam, str(output))
+	doc = docx.Document(output)
+	rows = [paragraph.text for paragraph in doc.paragraphs
+		if paragraph.style.name == 'Choices 2']
+	assert rows == ['(A)\t(B)', '(C)\t(D)']
+	assert len(doc.inline_shapes) == 4
 
 
 #============================================
