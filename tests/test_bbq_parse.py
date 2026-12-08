@@ -57,6 +57,19 @@ def test_mc_and_ma_letters_point_at_correct_choices() -> None:
 
 
 #============================================
+def test_bbq_image_choice_captions_keep_their_text_after_label_removal() -> None:
+	line = (
+		f"MA\t<p>Choose two products.</p>\t<div>A. {GEL_TABLE}<div>One copy</div></div>\tCorrect"
+		f"\t<div>B. {GEL_TABLE}<div>Two copies</div></div>\tIncorrect"
+		f"\t<div>C. {GEL_TABLE}<div>Three copies</div></div>\tCorrect"
+	)
+	record = ef_tools.bbq_parse.parse_bbq_line(line)
+	assert [choice['text'] for choice in record['question']['choices']] == [
+		'One copy', 'Two copies', 'Three copies']
+	assert record['answer']['letters'] == ['A', 'C']
+
+
+#============================================
 def test_matching_and_ordering_keys_survive_choice_shuffle() -> None:
 	matching = ef_tools.bbq_parse.parse_bbq_line(MAT_LINE)
 	question = matching['question']

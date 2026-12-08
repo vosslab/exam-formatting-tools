@@ -73,7 +73,7 @@ def test_wide_image_choices_stack_at_readable_width(tmp_path: object) -> None:
 		path = tmp_path / f"strip_{index}.png"
 		PIL.Image.new("RGB", (1400, 80), color="white").save(path)
 		image_paths.append(str(path))
-	choices = [{"text": "", "image": path} for path in image_paths]
+	choices = [{"text": "Repeat count", "image": path} for path in image_paths]
 	doc = _make_styled_doc()
 	before = len(doc.paragraphs)
 	ef_tools.docx_choice_builder.add_image_choices_tabbed(
@@ -83,6 +83,8 @@ def test_wide_image_choices_stack_at_readable_width(tmp_path: object) -> None:
 	)
 	assert len(doc.paragraphs) - before == 4
 	assert len(doc.inline_shapes) == 4
+	assert doc.paragraphs[before].text.count("(A)") == 1
+	assert "Repeat count" in doc.paragraphs[before].text
 	# 1400:80 at a 5.6in width is substantially larger than the old
 	# 4-column cap; the test locks the layout decision, not a renderer pixel.
 	assert all(shape.width.inches > 5.0 for shape in doc.inline_shapes)

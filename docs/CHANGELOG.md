@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-07
+
+### Additions and New Features
+
+- Build Genetics Quiz 5 from Biology Problems generators. Draw seven fresh karyotype and
+  aneuploidy review questions, two deletion mutant maps, and one unequal crossing-over problem.
+  Produce ten ZipGrade answer rows, a separate instructor key, editable DOCX, and print PDF.
+
+### Fixes and Maintenance
+
+- Fall back to browser PNGs when LibreOffice would distort filtered SVG masks. Crop blank margins
+  from grouped table captures and print a single letter beside each captioned crossover choice.
+
 ## 2026-12-01
 
 ### Additions and New Features

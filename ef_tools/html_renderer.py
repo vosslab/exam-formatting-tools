@@ -361,7 +361,8 @@ class HtmlRenderer:
 				for selector in group_targets:
 					locator = capture_page.locator(selector)
 					png_bytes = locator.screenshot(type='png')
-					crop_table = locator.evaluate('(element) => element.tagName === "TABLE"')
+					crop_table = locator.evaluate(
+						'(element) => element.matches("table") || Boolean(element.querySelector("table"))')
 					rendered[selector] = _stamp_png(png_bytes, dpi, crop_table)
 			finally:
 				capture_context.close()
@@ -399,6 +400,8 @@ class HtmlRenderer:
 				subprocess.run([converter, '-svg', str(pdf_path), str(svg_path)],
 					check=True, capture_output=True, timeout=30)
 				root = ef_tools.svg_media.svg_root(svg_path.read_bytes())
+				if root.xpath('.//svg:mask//*[@filter]', namespaces={'svg': ef_tools.svg_media.SVG_NAMESPACE}):
+					raise ValueError('LibreOffice distorts filtered masks in PDF export')
 				# PDF paper sizes are rounded; keep the measured CSS dimensions
 				# and clip that rounding instead of changing the drawing's scale.
 				root.set('width', f'{width}px')

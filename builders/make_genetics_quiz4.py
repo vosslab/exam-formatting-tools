@@ -72,7 +72,7 @@ def tetrad_matching(stem: str, classes: list) -> tuple:
 		'prompts_list': prompts,
 		'choices_list': [color_tetrad_classes(TETRAD_CLASS_LABELS[kind]) for kind in choices],
 	}
-	keys = [('ABC'[choices.index(kind)], f'{prompt} – {TETRAD_CLASS_LABELS[kind]}')
+	keys = [('ABC'[choices.index(kind)], f'{prompt} - {TETRAD_CLASS_LABELS[kind]}')
 		for prompt, kind in zip(prompts, classes)]
 	return question, keys
 

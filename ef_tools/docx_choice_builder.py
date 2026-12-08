@@ -194,27 +194,20 @@ def _add_wide_image_choices_stacked(doc: docx.Document, choices: list,
 	for index, choice in enumerate(choices):
 		para = doc.add_paragraph()
 		para.style = doc.styles[style_name]
-		meaningful_alt = _is_meaningful_alt(choice)
 		letter = chr(ord('A') + index)
 		prefix = para.add_run(f"({letter})")
 		prefix.style = 'Choice Label'
 		image_path = ef_tools.layout.choice_image(choice)
+		choice_text = ef_tools.layout.choice_text(choice)
+		if choice_text and (not image_path or _is_meaningful_alt(choice)):
+			para.add_run(' ')
+			ef_tools.docx_builder.add_rich_text_runs(para, choice_text)
+			if image_path:
+				para.add_run().add_break()
 		if image_path:
 			image_run = para.add_run()
 			ef_tools.docx_images.place_inline_picture(
 				image_run, image_path, sizer.kwargs(image_path))
-		else:
-			choice_text = ef_tools.layout.choice_text(choice)
-			if choice_text:
-				para.add_run(' ')
-				ef_tools.docx_builder.add_rich_text_runs(para, choice_text)
-		if meaningful_alt:
-			caption = doc.add_paragraph()
-			caption.style = doc.styles[style_name]
-			caption_prefix = caption.add_run(f"({letter}) ")
-			caption_prefix.style = 'Choice Label'
-			ef_tools.docx_builder.add_rich_text_runs(
-				caption, ef_tools.layout.choice_text(choice))
 
 
 #============================================

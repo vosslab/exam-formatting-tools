@@ -108,6 +108,10 @@ def _parse_mc(parts: list, rendered_images: dict, question_code: str,
 	choices, choice_tables = _clean_choice_fields(
 		parts[2::2], rendered_images, f"question {question_code} choice",
 		math_renderer)
+	# The BBQ writer may prepend a letter to a drawing caption. DOCX adds its own.
+	for letter, choice in zip(LETTERS, choices):
+		if isinstance(choice, dict):
+			choice['text'] = re.sub(rf'^{letter}\.(?:\s+|$)', '', choice['text'])
 	statuses = parts[3::2]
 	letters = [LETTERS[i] for i, status in enumerate(statuses) if _is_correct(status)]
 	question = {'choices': choices}
