@@ -80,17 +80,15 @@ def image_pixel_size(image_path: str) -> tuple:
 
 
 #============================================
-def drawing_resolution(image_path: str) -> float:
+def drawing_resolution(image_path: str, default_dpi: float | None = None) -> float:
 	"""Return 96 CSS px/in for SVG or the recorded density of a PNG drawing.
 
-	For PNG the value comes from its pHYs chunk, which the renderer writes. There
-	is deliberately no configured fallback: a fallback is what let the DOCX side
-	believe 96 px/in while the renderer produced 192, which reported every
-	drawing at twice its size and left each one clamped to a different scale.
-	Reading the file removes that whole class of drift.
+	Raster captures carry the renderer's physical density. Ordinary raster
+	images without a density can use the caller's pixel-to-inch conversion.
 
 	Args:
 		image_path: Path to the rendered PNG.
+		default_dpi: Pixel density for an ordinary image with no recorded DPI.
 
 	Returns:
 		Horizontal resolution in pixels per inch.
@@ -104,6 +102,8 @@ def drawing_resolution(image_path: str) -> float:
 		recorded = img.info.get('dpi')
 	# PIL reports dpi as an (x, y) pair; the renderer writes them equal.
 	if recorded is None or not recorded[0]:
+		if default_dpi is not None:
+			return default_dpi
 		raise ValueError(
 			f"rendered drawing declares no resolution: {image_path}. "
 			"Regenerate it with the HTML-to-image converter.")

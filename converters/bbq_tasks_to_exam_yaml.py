@@ -39,7 +39,7 @@ DEFAULT_SETTINGS_FILE = os.path.join(
 def parse_args() -> argparse.Namespace:
 	"""Parse command-line arguments."""
 	parser = argparse.ArgumentParser(
-		description="Generate exam YAML with one question per bptools task"
+		description="Generate exam YAML from a list of bptools tasks"
 	)
 	parser.add_argument(
 		'-i', '--input', dest='input_file', required=True,
@@ -109,7 +109,7 @@ def chapter_label(topic: str) -> str:
 #============================================
 def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir: str,
 		handout: bool = False) -> tuple:
-	"""Generate one question per task.
+	"""Generate single questions or shared-setup groups in task order.
 
 	Returns:
 		(sections, answers, sources, skipped): exam YAML sections grouped by
@@ -123,31 +123,45 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 	with ef_tools.html_renderer.HtmlRenderer() as renderer:
 		for index, task in enumerate(tasks, start=1):
 			print(f"[{index}/{len(tasks)}] {task['label']}", file=sys.stderr)
-			if handout:
-				record, reason = ef_tools.bbq_tasks.generate_question(
-					task, pythonpath, reject_fn, math_renderer=renderer, handout=True)
+			group_size = task.get('group_size')
+			if group_size:
+				records = ef_tools.bbq_tasks.generate_group(
+					task, pythonpath, reject_fn, renderer, handout=handout)
 			else:
+				kwargs = {'handout': True} if handout else {}
 				record, reason = ef_tools.bbq_tasks.generate_question(
-					task, pythonpath, reject_fn, math_renderer=renderer)
-			if record is None:
-				skipped.append(reason)
-				continue
-			if task.get('choice_font'):
-				record['question']['choice_font'] = task['choice_font']
-			if 'layout' in task:
-				record['question']['layout'] = task['layout']
-			ef_tools.bbq_parse.render_record_tables(
-				record, renderer, media_dir, record['answer']['code'])
-			# a new chapter section starts whenever the topic changes
-			if task['topic'] != current_topic:
-				current_topic = task['topic']
+					task, pythonpath, reject_fn, math_renderer=renderer, **kwargs)
+				if record is None:
+					skipped.append(reason)
+					continue
+				records = [record]
+			new_topic = task['topic'] != current_topic
+			if new_topic or not sections or group_size or 'setup' in sections[-1]:
 				section = {'questions': []}
-				if current_topic:
-					section = {'chapter': chapter_label(current_topic), 'questions': []}
+				if new_topic and task['topic']:
+					section['chapter'] = chapter_label(task['topic'])
 				sections.append(section)
-			sections[-1]['questions'].append(record['question'])
-			answers.append(record['answer'])
-			sources.append(task['label'])
+				current_topic = task['topic']
+			for record in records:
+				question = record['question']
+				for field in ('choice_font', 'layout'):
+					if field in task:
+						question[field] = task[field]
+				ef_tools.bbq_parse.render_record_tables(
+					record, renderer, media_dir, record['answer']['code'])
+			if group_size:
+				first = records[0]['question']
+				setup, stem = first['statement'][:-1], first['statement'][-1:]
+				if not setup or 'image' not in setup[-1] or not stem[0].get('text'):
+					raise ValueError(f"{task['label']}: group setup must end with a visual before the first stem")
+				start = ef_tools.question_utils.count_total_questions(sections) + 1
+				stop = start + sum(ef_tools.question_utils.question_span(r['question']) for r in records) - 1
+				sections[-1]['setup'] = [{'text': f'<strong>Questions {start}&ndash;{stop}</strong>'}, *setup]
+				first['statement'] = stem
+			for record in records:
+				sections[-1]['questions'].append(record['question'])
+				answers.append(record['answer'])
+				sources.append(task['label'])
 	return sections, answers, sources, skipped
 
 

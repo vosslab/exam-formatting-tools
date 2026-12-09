@@ -59,7 +59,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   A 0.10-inch inset for choices is enough; use the genetics midterm for varied layout review.
 - Use two-column `Choices 2` rows for pedigree and chromosome answer choices.
 - Center tables and images wider than 3 inches in question setups.
-- Use the printable page width for setup graphics wider than a 23:9 aspect ratio;
+- For setup graphics wider than 23:9, use the smaller of the printable width and twice the normal print width;
   preserve shared scale when diagrams in the setup or choices must be compared.
 - I handle page boundaries in post-edits. Preserve the question content and formatting in the
   build and let the document flow. I print duplex because ink is cheaper than paper.

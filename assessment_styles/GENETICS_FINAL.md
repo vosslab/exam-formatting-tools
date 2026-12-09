@@ -46,11 +46,15 @@ Each build invokes the Biology Problems generators and replaces the draft YAML, 
 DOCX, PDF, and instructor key under `generated/`. The task list fixes the question families
 and topic order. The generators draw the actual questions and choices on each run.
 
+In Topic 08, five questions share a two-point cross, and two share a three-point cross.
+Each group draws its progeny table once. The three-gene unordered tetrad question uses
+the same type of spore and count data as Genetics Quiz 4.
+
 All generated DOCX exams embed complete Regular, Bold, Italic and Bold Italic faces for
 Atkinson Hyperlegible Next and Mono, plus Noto Sans for Greek notation. The builder also
-creates `generated/genetics_final_draft_editable.docx` for sharing with another instructor.
+creates `generated/genetics_final_sharable.docx` for sharing with another instructor.
 It includes a short Mac font-installation note to remove before printing. The student
-booklet and PDF have no instructor note. Both DOCX files are editable and contain the embedded fonts; `_editable` identifies the
+booklet and PDF have no instructor note. Both DOCX files are editable and contain the embedded fonts; `_sharable` identifies the
 sharing copy with installation instructions. The sharing copy contains the same question draw
 and Fun Points page as the booklet.
 
@@ -66,10 +70,19 @@ Keep a copy of the generated YAML, its media directory, and the key when making 
 specific draw. To omit question families from future draws, edit the task list before
 rerunning the builder.
 
+## Cytogenetics candidates
+
+Topic 09 draws once from each cytogenetic notation generator. The draft includes reading
+band labels and ordering bands, interpreting whole-chromosome changes, translating
+disorder notation into a description, and identifying structural rearrangements.
+Three additional count-based items compare single-chromosome changes with whole-set
+changes, infer the stage of nondisjunction, and predict the zygote after gamete fusion.
+
 ## Visual layout rules
 
 Setup images and tables wider than 3 inches are centered. A single setup graphic wider
-than a 23:9 aspect ratio fills the printable page width unless its block specifies
+than a 23:9 aspect ratio expands to twice its normal print width or the printable page width,
+whichever is smaller, unless its block specifies
 `width_inches`. Diagram choices or multiple setup diagrams retain their comparison scale.
 For example, deletion-map setups can fill the width, while chromosome comparisons keep
 consistent proportions.

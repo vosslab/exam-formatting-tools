@@ -20,7 +20,7 @@ Use this guide for failures reported by the converters or by the repository's do
 - `yaml_to_exam_docx.py` refuses to replace an existing DOCX. Choose a distinct filename under
   `generated/` when preserving a comparison copy, or intentionally remove the old DOCX first.
 - Assessment builders can replace their own canonical outputs. For example,
-  `build_genetics_final.sh` removes the prior `generated/genetics_final_draft.docx` and media
+  `build_genetics_final.sh` removes the prior `generated/genetics_final.docx` and media
   directory before rebuilding. Keep manual edits outside those generated filenames.
 
 ## No usable questions

@@ -13,6 +13,7 @@ import ef_tools.docx_choice_builder
 import ef_tools.docx_images
 import ef_tools.layout
 import ef_tools.style_loader
+import ef_tools.table_fonts
 
 
 #============================================
@@ -39,6 +40,41 @@ def _write_pngs(tmp_path: object, count: object) -> object:
 		path.write_bytes(_PNG_BYTES)
 		paths.append(str(path))
 	return paths
+
+
+#============================================
+@pytest.mark.parametrize('third_width,expected_counts', [
+	(215, [2, 2, 1]),
+	(420, [1, 1, 1, 1, 1]),
+])
+def test_numbered_matching_drawings_use_one_grid(
+		tmp_path: object, third_width: int, expected_counts: list) -> None:
+	"""A wide drawing makes the whole matching response block one column."""
+	import PIL.Image
+	widths = [200, 210, third_width, 220, 205]
+	prompts = []
+	for width in widths:
+		path = tmp_path / f"diagram_{width}.png"
+		PIL.Image.new("RGB", (width, 85)).save(path, dpi=(96, 96))
+		prompts.append({'image': str(path)})
+	doc = _make_styled_doc()
+	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
+	sizer = ef_tools.docx_images.DrawingSizer(1.0)
+	ef_tools.docx_choice_builder.add_matching_prompts(doc, prompts, 74, styles, sizer)
+	assert [p.text.count('______') for p in doc.paragraphs] == expected_counts
+	assert [s.width for s in doc.inline_shapes] == [sizer.kwargs(p['image'])['width'] for p in prompts]
+
+
+#============================================
+def test_wide_matching_text_uses_full_width_for_every_prompt() -> None:
+	"""Check the rendered text width before assigning matching columns."""
+	doc = _make_styled_doc()
+	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
+	long_prompt = 'A description that requires a full row to display beside its answer blank.'
+	prompts = ['short term', 'a second term', long_prompt, 'last term']
+	ef_tools.docx_choice_builder.add_matching_prompts(doc, prompts, 10, styles)
+	assert [p.text for p in doc.paragraphs] == [
+		f'______ {number}. {prompt}' for number, prompt in enumerate(prompts, 10)]
 
 
 #============================================
@@ -284,8 +320,8 @@ def test_alt_text_paragraph_emitted_for_meaningful_alt_text(tmp_path: object) ->
 
 
 #============================================
-def test_long_image_captions_stack_to_preserve_choice_mapping(tmp_path: object) -> None:
-	"""Long captions get their own labeled block instead of wrapping across columns."""
+def test_captioned_images_fill_rows_at_existing_print_size(tmp_path: object) -> None:
+	"""Caption and artwork share the same grid and keep their single-choice print size."""
 	image_paths = _write_pngs(tmp_path, 5)
 	caption = 'Visual representation of test reactions: OO%O'
 	choices = [{"text": caption, "image": path} for path in image_paths]
@@ -293,7 +329,9 @@ def test_long_image_captions_stack_to_preserve_choice_mapping(tmp_path: object) 
 	ef_tools.docx_choice_builder.add_image_choices_tabbed(
 		doc, choices, ef_tools.docx_images.FitSizer(3.4, 2.0),
 	)
-	assert len(doc.paragraphs) == 10
+	assert [p.text for p in doc.paragraphs] == [
+		'(A)\t(B)', caption + '\t' + caption, '(C)\t(D)', caption + '\t' + caption, '(E)', caption]
+	assert all(abs(shape.width.inches - 2.0) < 0.001 for shape in doc.inline_shapes)
 	assert len(doc.inline_shapes) == 5
 	assert all(
 		paragraph.style.name == 'Choices 2'
@@ -445,3 +483,50 @@ def test_direct_picture_insertion_zeroes_distances(tmp_path: object) -> None:
 	ef_tools.docx_images.add_picture(doc.add_paragraph().add_run(), image_path)
 	assert all(doc.inline_shapes[0]._inline.get(name) == '0'
 		for name in ('distT', 'distB', 'distL', 'distR'))
+
+
+#============================================
+def test_wide_setup_enlargement_respects_print_scale_and_margins(tmp_path: object) -> None:
+	"""Compact setups stop at double size, while large diagrams reach the page margins."""
+	import PIL.Image
+	capture = tmp_path / 'capture.svg'
+	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="36px"/>')
+	icon = tmp_path / 'icon.png'
+	PIL.Image.new('RGB', (96, 20)).save(icon)
+	map_image = tmp_path / 'map.png'
+	PIL.Image.new('RGB', (1200, 160)).save(map_image, dpi=(150, 150))
+	blocks = [
+		{'image': str(capture), 'html_table': '<table></table>'},
+		{'image': str(icon)}, {'image': str(map_image)}]
+	questions = [{'statement': [{'text': 'Read the diagram.'}, block]} for block in blocks]
+	path = tmp_path / 'widths.docx'
+	converters.yaml_to_exam_docx.build_document({'sections': [{'questions': questions}]}, str(path))
+	doc = docx.Document(path)
+	page = doc.sections[0]
+	printable = (page.page_width - page.left_margin - page.right_margin) / 914400
+	scale = ef_tools.style_loader.load_styles()['page']['table_image_scale']
+	assert [shape.width.inches for shape in doc.inline_shapes] == pytest.approx(
+		[2 * 2 * scale, 2, printable])
+
+
+#============================================
+def test_paired_setup_tables_use_body_size_and_report_placed_fonts(tmp_path: object) -> None:
+	"""Table font checks use the size in the Word document after layout."""
+	capture = tmp_path / 'tables.svg'
+	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="480px" height="180px" '
+		'data-ef-table-fonts="1 12 16"/>')
+	compact = tmp_path / 'compact.svg'
+	compact.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="36px" '
+		'data-ef-table-fonts="0 12 20"/>')
+	path = tmp_path / 'exam.docx'
+	data = {'sections': [{'questions': [
+		{'statement': [{'text': 'Read both tables.'}, {'image': str(capture)}]},
+		{'statement': [{'text': 'Read the compact table.'},
+			{'image': str(compact), 'html_table': '<table></table>'}]}]}]}
+	converters.yaml_to_exam_docx.build_document(data, str(path))
+	normal_size = ef_tools.style_loader.load_styles()['sizes']['normal']
+	widths = [shape.width.inches for shape in docx.Document(path).inline_shapes]
+	assert widths == pytest.approx([480 * normal_size / (16 * 72), 2])
+	report = tmp_path / 'font-sizes.csv'
+	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 1
+	assert f'1,tables.svg,{normal_size * 12 / 16:.1f},{normal_size:.1f},below 9 pt' in report.read_text()

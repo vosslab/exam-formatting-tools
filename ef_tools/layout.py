@@ -94,16 +94,50 @@ def auto_layout_for_choices(widths: list, styles: dict) -> tuple:
 	if count < 1:
 		return (5, 5)
 	candidates = {1: [], 2: [2], 3: [3], 4: [4, 2]}.get(count, [5, 3])
+	for columns in candidates:
+		slots = slot_widths(columns, styles)
+		if all(width <= slots[index % columns] for index, width in enumerate(widths)):
+			return (columns, columns)
+	return (1, 1)
+
+
+def slot_widths(columns: int, styles: dict) -> list:
+	"""Usable points from each choice origin to the next stop or margin."""
 	page = styles['page']
 	right = (page['width'] - 2 * page['margin']) * 72
 	spacing = styles['spacing']
 	origin = (spacing['choice_indent'] + spacing['choice_first_line_indent']) * 72
 	gap = styles['sizes']['choice'] / 2
-	for columns in candidates:
-		stops = styles['layout_tab_stops'][columns]
-		starts = [origin] + [stop * 72 for stop in stops]
-		ends = starts[1:] + [right]
-		if all(width + gap <= ends[index % columns] - starts[index % columns]
-				for index, width in enumerate(widths)):
-			return (columns, columns)
-	return (1, 1)
+	starts = [origin] + [stop * 72 for stop in styles['layout_tab_stops'][columns]]
+	return [end - start - gap for start, end in zip(starts, starts[1:] + [right])]
+
+
+def choice_rows(widths: list, styles: dict, preferred: int) -> list:
+	"""Return (items, style columns) for consecutive rows at existing print sizes."""
+	count = len(widths)
+	slots = {n: slot_widths(n, styles) for n in range(2, min(5, count) + 1)}
+	# Work backward: each possible first row costs one plus its best remaining suffix.
+	cost = [0] * (count + 1)
+	take = [1] * count
+	for start in reversed(range(count)):
+		cost[start] = 1 + cost[start + 1]
+		for n in range(2, min(5, count - start) + 1):
+			if cost[start + n] + 1 <= cost[start] and all(
+					width <= limit for width, limit in zip(widths[start:start + n], slots[n])):
+				take[start] = n
+				cost[start] = 1 + cost[start + n]
+	if (1 <= preferred <= min(5, count)
+			and (count + preferred - 1) // preferred == cost[0]
+			and (preferred == 1 or all(width <= slots[preferred][i % preferred]
+				for i, width in enumerate(widths)))):
+		return [(min(preferred, count - i), preferred) for i in range(0, count, preferred)]
+	rows = []
+	start = 0
+	while start < count:
+		n = take[start]
+		rows.append((n, n))
+		start += n
+	if any(n == 1 for n, _ in rows[:-1]):
+		# A right-hand option beside otherwise standalone rows is easy to miss.
+		return [(1, 1)] * count
+	return rows

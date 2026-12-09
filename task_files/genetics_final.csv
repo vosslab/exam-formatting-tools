@@ -1,4 +1,4 @@
-subject,topic,script,flags,input,notes,section,source,layout
+subject,topic,script,flags,input,notes,section,source,layout,group_size
 genetics,01. Genetic Disorders,YMATCH,-c 3,{bp_match}/inheritance/genetic_disorders.yml,,,genetics_tasks1.csv:2,
 genetics,01. Genetic Disorders,{bp_root}/molecular_biology-problems/beadle_tatum-metabolic_pathway.py,,,,,genetics_tasks1.csv:3,
 ,,,,,,,,
@@ -21,19 +21,17 @@ genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/restriction_enzy
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/blood_type_agglutination_test.py,--num-choices 4,,,blood-group-and-hla-typing,genetics_tasks1.csv:26,
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/hla_genotype.py,--medium --bw,,,blood-group-and-hla-typing,genetics_tasks1.csv:27,
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_father_html.py,--medium,,,paternity-testing,genetics_tasks1.csv:30,
-genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_father_html.py,--medium,,Alternate medium draw,paternity-testing,genetics_tasks1.csv:30,
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_killer_html.py,--medium,,,forensic-dna-profiles,genetics_tasks1.csv:33,
-genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_killer_html.py,--medium,,Alternate medium draw,forensic-dna-profiles,genetics_tasks1.csv:33,
 ,,,,,,,,
-genetics,04. Mendelian Genetics,YMATCH,-c 5,{bp_match}/inheritance/genetics_terminology.yml,,mendelian-concepts,genetics_tasks1.csv:36,
+genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/genetics_terminology.yml,,mendelian-concepts,genetics_tasks1.csv:36,
 genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendel_cross_terminology.yml,,mendelian-concepts,genetics_tasks1.csv:37,
 genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendel_four_principles.yml,,mendelian-concepts,genetics_tasks1.csv:38,
-genetics,04. Mendelian Genetics,YMATCH,-c 5,{bp_match}/inheritance/mendelian_genetics_terms.yml,,mendelian-concepts,genetics_tasks1.csv:39,
+genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendelian_genetics_terms.yml,,mendelian-concepts,genetics_tasks1.csv:39,
 genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/monohybrid_cross_genotype.yml,,monohybrid-crosses,genetics_tasks1.csv:40,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/punnett_choice.py, -c 5,,,monohybrid-crosses,genetics_tasks1.csv:42,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/monohybrid_litter_inference.py,,,,monohybrid-crosses,genetics_tasks1.csv:43,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/monohybrid_litter_inference.py,,,Alternate draw,monohybrid-crosses,genetics_tasks1.csv:43,
-genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_gametes.py,--hint --num_genes 4,,,multigene-crosses,genetics_tasks1.csv:44,
+genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_gametes.py,--hint --num_genes 4,,,multigene-crosses,genetics_tasks1.csv:44,2
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_cross_genotypes.py,--hint --num_genes 4 --num-choices 5,,,multigene-crosses,genetics_tasks1.csv:45,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_cross_phenotypes.py,--hint --num_genes 4 --num-choices 5,,,multigene-crosses,genetics_tasks1.csv:46,
 ,,,,,,,,
@@ -43,14 +41,13 @@ genetics,05. Gene Interactions,{bp_root}/inheritance-problems/blood_type_offspri
 genetics,05. Gene Interactions,YMATCH,-c 4,{bp_match}/inheritance/degrees_of_dominance.yml,,dominance-and-phenotypes,genetics_tasks1.csv:52,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/monohybrid_degrees_of_dominance.py,,,,dominance-and-phenotypes,genetics_tasks1.csv:53,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/two_gene_dominance_probability.py,,,,dominance-and-phenotypes,genetics_tasks1.csv:54,
-genetics,05. Gene Interactions,{bp_root}/inheritance-problems/two_gene_dominance_probability.py,,,Alternate draw,dominance-and-phenotypes,genetics_tasks1.csv:54,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_interactions.py,,,,epistasis,genetics_tasks1.csv:57,
-genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,,,epistasis,genetics_tasks1.csv:58,
+genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,,,epistasis,genetics_tasks1.csv:58,2
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,,,epistasis,genetics_tasks1.csv:59,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--forward -c 5,,,epistasis,genetics_tasks1.csv:60,
-genetics,05. Gene Interactions,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --autosomal,,,autosomal-pedigrees,genetics_tasks1.csv:63,2
 ,,,,,,,,
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:70,2
+genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --autosomal,,,autosomal-pedigrees,genetics_tasks1.csv:63,2
+genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --sex-linked,,,pedigrees,genetics_tasks1.csv:70,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pattern_to_pedigree.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:73,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive.py,,,,sex-linked-crosses,genetics_tasks1.csv:78,
@@ -59,13 +56,13 @@ genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/poisson_flie
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/x_linked_reciprocal_cross.py,,,,sex-linked-crosses,genetics_tasks1.csv:81,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/x_linked_tortoiseshell.py,,,,sex-linked-crosses,genetics_tasks1.csv:82,
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_prophase_1.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:83,
-genetics,06. Chromosomal Inheritance,YMATCH,-c 5,{bp_match}/inheritance/meiosis_terms.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:84,
+genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_terms.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:84,
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/sex_determination.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:85,
 genetics,06. Chromosomal Inheritance,YMCS,-c 5,{bp_mcs}/cell_biology/mitosis_and_meiosis.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:86,
 ,,,,,,,,
 genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/probabiliy_of_progeny.py,,,,offspring-probabilities,genetics_tasks1.csv:76,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-find_errors.py,,,,calculations-and-conclusions,genetics_tasks1.csv:91,
-genetics,07. Chi Square Analysis,YMATCH,-c 5,{bp_match}/biostatistics/chi-square_terms.yml,,hypotheses-and-terms,genetics_tasks1.csv:92,
+genetics,07. Chi Square Analysis,YMATCH,-c 4,{bp_match}/biostatistics/chi-square_terms.yml,,hypotheses-and-terms,genetics_tasks1.csv:92,
 genetics,07. Chi Square Analysis,YMCS,-c 5,{bp_mcs}/biostatistics/chi-square.yml,,hypotheses-and-terms,genetics_tasks1.csv:93,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-select_hypothesis.py,--kind null,,,hypotheses-and-terms,genetics_probability_tasks.csv:2,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-select_hypothesis.py,--kind alt,,,hypotheses-and-terms,genetics_probability_tasks.csv:3,
@@ -77,36 +74,35 @@ genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/progeny
 genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/progeny_probability_practice.py,,,Alternate draw,offspring-probabilities,genetics_probability_tasks.csv:8,
 genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/pascal_triangle.py,,,,offspring-probabilities,genetics_probability_tasks.csv:9,
 ,,,,,,,,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-2_point_test_cross-cis-trans.py,,,,two-point-crosses,genetics_tasks2.csv:3,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-2_point_test_cross-distance.py,--mc -c 5,,,two-point-crosses,genetics_tasks2.csv:4,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-2_point_test_cross-distance.py,--mc -c 5,,Alternate draw,two-point-crosses,genetics_tasks2.csv:4,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-2_point_test_cross-which_genotypes.py,--parental,,,two-point-crosses,genetics_tasks2.csv:6,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-2_point_test_cross-which_genotypes.py,--recombinant,,,two-point-crosses,genetics_tasks2.csv:7,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-3_point_test_cross-one_gene_distance.py,--mc -c 5,,,three-and-four-point-crosses,genetics_tasks2.csv:12,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies-3_point_test_cross-one_gene_distance.py,--mc -c 5,,Alternate draw,three-and-four-point-crosses,genetics_tasks2.csv:12,
+genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies_shared_testcross.py,--genes 2,,Shared two-point cross,two-point-crosses,BPQ,,5
+genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies_shared_testcross.py,--genes 3,,Shared three-point cross,three-and-four-point-crosses,BPQ,,2
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_ordered-centromere_distance.py,--mc -c 5,,,ordered-tetrads,genetics_tasks2.csv:20,
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_2_gene-test_linkage.py,,,,unordered-tetrads,genetics_tasks2.csv:24,
+genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_3_gene-find_one_distance.py,--mc -c 5,,,unordered-tetrads,BPQ,
 ,,,,,,,,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-band_order.py,,,,cytogenetic-notation,genetics_topic09.csv:2,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-aneuploidy.py,,,,cytogenetic-notation,genetics_topic09.csv:3,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-disorders.py,,,,cytogenetic-notation,genetics_topic09.csv:4,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-rearrangements.py,,,,cytogenetic-notation,genetics_topic09.csv:5,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-sub-band_notation.py,,,,cytogenetic-notation,genetics_topic09.csv:6,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,,,deletion-mapping,genetics_topic09.csv:7,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc --num-genes 5 -c 5,,Alternate medium draw,deletion-mapping,genetics_topic09.csv:7,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --words --mc -c 5,,,deletion-mapping,genetics_topic09.csv:8,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_color.py,,,,translocations,genetics_topic09.csv:11,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:12,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:14,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:15,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,chromosome-structure,genetics_topic09.csv:16,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--peri-only,,,inversions,genetics_topic09.csv:17,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--para-only,,,inversions,genetics_topic09.csv:18,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/robertsonian_gametes.py,,,,translocations,genetics_topic09.csv:19,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-gametes.py,,,,polyploidy,genetics_topic09.csv:21,
-genetics,09. Chromosomal Disorders,YMATCH,-c 5,{bp_match}/inheritance/chromosome_alterations.yml,,chromosome-structure,genetics_topic09.csv:23,
-genetics,09. Chromosomal Disorders,YMATCH,-c 5,{bp_match}/inheritance/chromosome_shapes.yml,,chromosome-structure,genetics_topic09.csv:24,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,,,chromosome-structure,BPQ supplement,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_proximity.py,,,,cytogenetic-notation,genetics_topic09.csv:8,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,,,,cytogenetic-notation,genetics_topic09.csv:7,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_disorder_karyotypes.py,--notation-to-description,,,cytogenetic-notation,genetics_topic09.csv:9,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_rearrangement_karyotypes.py,,,,cytogenetic-notation,genetics_topic09.csv:10,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_label_parts.py,,,,cytogenetic-notation,genetics_topic09.csv:11,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,,,deletion-mapping,genetics_topic09.csv:12,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc --num-genes 5 -c 5,,Alternate medium draw,deletion-mapping,genetics_topic09.csv:12,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --words --mc -c 5,,,deletion-mapping,genetics_topic09.csv:13,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_color.py,,,,translocations,genetics_topic09.csv:16,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:17,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:19,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:20,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,chromosome-structure,genetics_topic09.csv:21,1
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--peri-only,,,inversions,genetics_topic09.csv:22,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--para-only,,,inversions,genetics_topic09.csv:23,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/robertsonian_gametes.py,,,,translocations,genetics_topic09.csv:24,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_vs_polyploidy.py,,,Classify whole-set versus single-chromosome changes,polyploidy,genetics_topic09.csv:4,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_nondisjunction_from_gamete_counts.py,,,Infer the meiotic division from gamete counts,polyploidy,genetics_topic09.csv:5,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_gamete_fusion_zygote_count.py,,,Predict the zygote chromosome count and condition,polyploidy,genetics_topic09.csv:6,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-gametes.py,,,,polyploidy,genetics_topic09.csv:26,
+genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations.yml,,chromosome-structure,genetics_topic09.csv:28,
+genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_shapes.yml,,chromosome-structure,genetics_topic09.csv:29,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,,,chromosome-structure,genetics_topic09.csv:2,2
 ,,,,,,,,
-genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_choice_plus.py,--level 1,,,distance-matrices,genetics_tasks2.csv:35,
+genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_choice_plus.py,--level 1,,,distance-matrices,genetics_tasks2.csv:35,3
 genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,--same -l 4 -c 4,,,tree-topologies,genetics_tasks2.csv:42,2

@@ -26,6 +26,9 @@ To check whether an exam will fit a ZipGrade A-E bubble form, run [validate_zip_
 An optional `setup` field contains an ordered statement-block list shared by the section's
 questions. It renders below the section heading without a question number or point value.
 Use a range heading such as `Questions 1-10`; the first actual question retains its own label.
+In task CSVs, `group_size` imports that many consecutive BBQ records from one generator run.
+The first record must end its shared setup with a drawing or table followed by the first stem.
+Later records supply the remaining stems and choices.
 
 Each section groups questions under an optional heading. A section may have a major heading, a chapter heading, or both.
 
@@ -244,22 +247,18 @@ so the student writes the letter of the item that belongs at each position.
 When `layout` is omitted, the builder measures each complete formatted answer,
 including its bold letter label, spaces, selected font, emphasis, and code runs.
 Pillow measures the installed font face resolved by fontconfig, including variable-font
-instances. Color markup contributes no width; sub/superscripts use full-size glyphs as
-an intentionally conservative bound.
+instances. Color markup has no width of its own. Subscript and superscript use
+reduced glyph widths.
 
-The builder compares each answer with its actual slot between tab stops or the right
-page margin, leaving a half-em gap. The geometry comes from the selected paper size
-and `layout_tab_stops` in [exam_styles.yaml](exam_styles.yaml).
-It tries the established balanced arrangements: two columns for two choices, three
-for three, four then two for four, and five then three for five or more.
-If none fit, it selects one choice per paragraph with the `Choices 2` style.
-The abstract `Choice` base style is never applied to a paragraph. Explicit `layout`
-values remain authoritative; they bypass automatic measurement.
-
-This measures text choices; image choices retain their existing sizing path.
-The former `layout_limits` character budgets are no longer used. Tabs and named
-styles remain the editing interface in LibreOffice.
-
+The builder fits consecutive answers between the selected paper's tab stops and right
+margin, allowing half an em of clearance. Each row may hold one to five answers.
+It chooses the fewest fitting rows and retains a fitting uniform layout on ties.
+When a text bank of four or more can save only one row by pairing two choices,
+the letters stay in a single column.
+Pictures keep their printed dimensions. The image and its letter must fit on one
+line and its caption must fit beneath them. A single long choice can use the full
+width. The named Word paragraph styles and explicit layout options are described in
+[choice formatting](../docs/CHOICE_FORMATTING.md).
 
 Override with an explicit `layout` value when needed:
 
@@ -290,9 +289,10 @@ use their recorded resolution. Both start with `table_image_scale` from
 [exam_styles.yaml](exam_styles.yaml). Setup images and native tables wider than 3 inches
 are centered without changing cell text alignment.
 
-A single setup image wider than a 23:9 aspect ratio fills the printable page width,
-including captured table images. Questions containing diagram choices or multiple setup
-images retain their comparison scale. An explicit block `width_inches` takes precedence.
+A single setup image wider than 23:9 uses the smaller of the printable page width
+and twice its normal print width. Captured tables start from their scaled drawing width.
+Ordinary images use their intrinsic width (96 pixels per inch when density is absent).
+Questions containing diagram choices or multiple setup images retain their comparison scale. An explicit block `width_inches` takes precedence.
 For captured drawings with `layout: 2`, oversized choices and the setup share a common
 reduction factor. Other drawing choice rows can stack when they exceed their column budget.
 Ordinary images use configured fit boxes and strip-height limits.

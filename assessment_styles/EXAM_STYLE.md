@@ -122,7 +122,8 @@ The layout algorithm measures complete formatted answers in the installed font a
 
 - Ordinary setup images normally use the configured 5.6-inch fit box. Setup images and
   tables wider than 3 inches are centered; cell text keeps its existing alignment.
-- A single setup graphic wider than 23:9 fills the printable page width. Explicit block
+- A single setup graphic wider than 23:9 uses the smaller of twice its normal print width
+  and the printable page width. Explicit block
   `width_inches` remains authoritative. Diagram choices and multiple setup images keep
   their comparison scale instead of stretching individual images.
 - Captured table drawings use SVG CSS dimensions or recorded PNG density, multiplied by

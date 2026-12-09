@@ -82,22 +82,22 @@ task_files/genetics_final.csv + bbq_settings.yml
     |
     | converters/bbq_tasks_to_exam_yaml.py --exam
     v
-generated/genetics_final_draft.yaml
-generated/genetics_final_draft-key.txt
-generated/genetics_final_draft_files/
+generated/genetics_final.yaml
+generated/genetics_final-key.txt
+generated/genetics_final_files/
     |
     | converters/yaml_to_exam_docx.py
     v
-generated/genetics_final_draft.docx
+generated/genetics_final.docx
     |
     | builders/add_exam_fun_points_page.py
     | converters/make_editable_exam_copy.py
     v
-generated/genetics_final_draft_editable.docx
+generated/genetics_final_sharable.docx
     |
     | converters/docx_to_pdf.sh
     v
-generated/genetics_final_draft.pdf
+generated/genetics_final.pdf
 ```
 
 [../builders/build_genetics_final.sh](../builders/build_genetics_final.sh)

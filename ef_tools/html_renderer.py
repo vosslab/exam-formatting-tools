@@ -14,12 +14,14 @@ import warnings
 # PIP3 modules
 import PIL.Image
 import PIL.ImageChops
+import PIL.PngImagePlugin
 import lxml.etree
 import playwright.sync_api
 
 # Local Repo Modules
 import ef_tools.svg_media
 import ef_tools.style_loader
+import ef_tools.table_fonts
 
 
 CSS_PIXELS_PER_INCH = 96
@@ -96,7 +98,7 @@ def _crop_table(image: PIL.Image.Image, bleed_px: int) -> PIL.Image.Image:
 
 
 #============================================
-def _stamp_png(png_bytes: bytes, dpi: float, crop_table: bool) -> bytes:
+def _stamp_png(png_bytes: bytes, dpi: float, crop_table: bool, table_fonts: str) -> bytes:
 	"""Write accurate PNG density metadata, optionally cropping a table."""
 	with PIL.Image.open(io.BytesIO(png_bytes)) as image:
 		if crop_table:
@@ -104,7 +106,10 @@ def _stamp_png(png_bytes: bytes, dpi: float, crop_table: bool) -> bytes:
 		else:
 			image = image.copy()
 		output = io.BytesIO()
-		image.save(output, format='PNG', dpi=(dpi, dpi))
+		metadata = PIL.PngImagePlugin.PngInfo()
+		if table_fonts:
+			metadata.add_text(ef_tools.table_fonts.METADATA, table_fonts)
+		image.save(output, format='PNG', dpi=(dpi, dpi), pnginfo=metadata)
 	stamped = output.getvalue()
 	return stamped
 
@@ -329,6 +334,8 @@ class HtmlRenderer:
 		try:
 			self._wait_for_canvases(measurement_page, targets, label)
 			measurements = self._target_measurements(measurement_page, targets, label)
+			table_fonts = {selector: ef_tools.table_fonts.capture_metadata(
+				measurement_page.locator(selector)) for selector in targets}
 			quality_issues = self._source_resolution_issues(measurement_page, targets, measurements)
 			for selector in targets:
 				try:
@@ -338,7 +345,10 @@ class HtmlRenderer:
 						warnings.warn(
 							f'{label}: {selector}: SVG retains limited source detail: '
 							f'{quality_issues[selector]}', stacklevel=2)
-					rendered[selector] = self._capture_svg(measurement_page, selector, measurements[selector])
+					svg = self._capture_svg(
+						measurement_page, selector, measurements[selector], table_fonts[selector])
+					if svg is not None:
+						rendered[selector] = svg
 				except (OSError, ValueError, subprocess.SubprocessError,
 						playwright.sync_api.Error, lxml.etree.XMLSyntaxError) as exc:
 					warnings.warn(f'{label}: {selector}: SVG rejected; using PNG: {exc}', stacklevel=2)
@@ -363,14 +373,15 @@ class HtmlRenderer:
 					png_bytes = locator.screenshot(type='png')
 					crop_table = locator.evaluate(
 						'(element) => element.matches("table") || Boolean(element.querySelector("table"))')
-					rendered[selector] = _stamp_png(png_bytes, dpi, crop_table)
+					rendered[selector] = _stamp_png(png_bytes, dpi, crop_table, table_fonts[selector])
 			finally:
 				capture_context.close()
 		return rendered
 
 	#============================================
-	def _capture_svg(self, page: playwright.sync_api.Page, selector: str, box: dict) -> bytes:
-		"""Print one live element without detaching its canvas or inherited styles."""
+	def _capture_svg(self, page: playwright.sync_api.Page, selector: str, box: dict,
+			table_fonts: str) -> bytes | None:
+		"""Print one live element, returning None when it needs browser rasterization."""
 		converter = shutil.which('pdftocairo')
 		if converter is None:
 			raise OSError('pdftocairo is unavailable; install Poppler for SVG output')
@@ -401,12 +412,15 @@ class HtmlRenderer:
 					check=True, capture_output=True, timeout=30)
 				root = ef_tools.svg_media.svg_root(svg_path.read_bytes())
 				if root.xpath('.//svg:mask//*[@filter]', namespaces={'svg': ef_tools.svg_media.SVG_NAMESPACE}):
-					raise ValueError('LibreOffice distorts filtered masks in PDF export')
+					# LibreOffice distorts filtered masks when it exports the exam to PDF.
+					return None
 				# PDF paper sizes are rounded; keep the measured CSS dimensions
 				# and clip that rounding instead of changing the drawing's scale.
 				root.set('width', f'{width}px')
 				root.set('height', f'{height}px')
 				root.set('viewBox', f'0 0 {width * 0.75} {height * 0.75}')
+				if table_fonts:
+					root.set(ef_tools.table_fonts.METADATA, table_fonts)
 				result = lxml.etree.tostring(root, xml_declaration=True, encoding='UTF-8')
 		finally:
 			style.evaluate('(element) => element.remove()')

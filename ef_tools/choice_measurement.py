@@ -44,14 +44,25 @@ def choice_widths(choices: list, styles: dict, font_family: str = None) -> list:
 	for index, choice in enumerate(choices):
 		width = text_width(f'({chr(ord("A") + index)}) ', family, size, bold=True)
 		text = choice.get('text', '') if isinstance(choice, dict) else choice
-		decoded = ef_tools.text_utils.decode_html_entities(text)
-		for segment, tags in ef_tools.text_utils.parse_rich_text(decoded):
-			if segment == '\n':
-				continue
-			segment = segment.replace('\n', ' ')
-			face = styles['fonts']['monospace'] if 'code' in tags else family
-			run_size = 8 if 'small' in tags else size
-			# Full-size sub/superscripts are a conservative bound on Writer's reduced glyphs.
-			width += text_width(segment, face, run_size, 'b' in tags, 'i' in tags)
+		width += formatted_text_width(text, styles, family)
 		widths.append(width)
 	return widths
+
+
+def formatted_text_width(text: str, styles: dict, family: str, *, size: float | None = None) -> float:
+	"""Measure the printed rich-text runs without a letter prefix."""
+	if size is None:
+		size = styles['sizes']['choice']
+	width = 0.0
+	decoded = ef_tools.text_utils.decode_html_entities(text)
+	for segment, tags in ef_tools.text_utils.parse_rich_text(decoded):
+		if segment == '\n':
+			continue
+		segment = segment.replace('\n', ' ')
+		face = styles['fonts']['monospace'] if 'code' in tags else family
+		run_size = 8 if 'small' in tags else size
+		# Writer prints these runs at about 58% in the exam PDF. Round up for editing clients.
+		if 'sub' in tags or 'sup' in tags:
+			run_size *= 2 / 3
+		width += text_width(segment, face, run_size, 'b' in tags, 'i' in tags)
+	return width

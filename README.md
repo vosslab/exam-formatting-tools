@@ -91,7 +91,7 @@ Each resolved task contributes one question when a usable candidate is generated
 
 The builder appends a regenerated Fun Points page outside the ZipGrade score: twelve Disney matches with short lettered movie titles and longer numbered clues, a riddle in an editable steam-locomotive SVG, a four-choice mental-rotation item, and a short-answer procedural puzzle. Its high-contrast white-on-black notice makes the one-point maximum unmistakable.
 
-Both generated DOCX files are editable. The `_editable.docx` copy is for sharing with another instructor and includes a removable Mac font-installation note; the regular booklet and PDF omit that note. Pedigree and chromosome diagram answers use two-column `Choices 2` rows, while the mental-rotation choices use a separate `Choices 4` row. See [assessment_styles/EXAM_STYLE.md](assessment_styles/EXAM_STYLE.md) for the reusable layout rules.
+Both generated DOCX files are editable. The `_sharable.docx` copy is for sharing with another instructor and includes a removable Mac font-installation note; the regular booklet and PDF omit that note. Pedigree and chromosome diagram answers use two-column `Choices 2` rows, while the mental-rotation choices use a separate `Choices 4` row. See [assessment_styles/EXAM_STYLE.md](assessment_styles/EXAM_STYLE.md) for the reusable layout rules.
 
 ## Documentation for instructors
 

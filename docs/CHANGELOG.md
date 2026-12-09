@@ -2,7 +2,52 @@
 
 ## 2026-12-09
 
+### Fixes and Maintenance
+
+- Use three choices for the distance-matrix tree and a complete two-by-two grid for the
+  four topology choices.
+
+- Share one progeny table across each Genetics Final testcross group and add a three-gene
+  unordered tetrad distance question to Topic 08.
+
+- Use a consistent grid for numbered matching responses. Stack automatic choice banks when a
+  standalone choice would precede another row, and use two columns for the unique-gametes choices.
+
+- Draw one mosaic-plant probability question for the Genetics Final.
+
+- Report printed table font sizes and flag text below 9 pt. Size paired setup tables to body text,
+  raise the default drawing scale to 0.75, and give unequal-crossover drawings a full row each.
+
+- Use `genetics_final` for generated exam filenames.
+
+- Use four pairs for the six five-item Genetics Final terminology banks so their prompts fill two rows.
+
+- Draw one medium paternity gel and one medium forensic gel for the Genetics Final.
+
+- Keep automatic text banks in one column when a lone pair would put one letter off the left edge.
+
+- Use PNG quietly for filtered SVG masks that would distort in LibreOffice.
+
+- Name the Genetics Final instructor copy with the `_sharable` suffix.
+
+- Use two columns for the metabolic epistasis choices. Group both pedigree
+  identification questions in Topic 06 with distinct autosomal and sex-linked draws.
+
+- Limit automatic enlargement of wide setup graphics to 200% of their normal print width.
+  Large deletion maps still fill the printable width.
+
+- Pair numbered matching diagrams when their printed widths and answer blanks fit.
+  Use US Letter for future exam previews.
+
+- Pack consecutive answer choices into the fewest fitting rows on Letter and A4.
+  Use printed text, image, and caption widths while retaining explicit grids and image scale.
+
+- Update the Genetics Final and Quiz 5 task lists to use the renamed BPQ cytogenetics scripts.
+
 ### Additions and New Features
+
+- Add three chromosome-count questions to the Genetics Final draft and use
+  notation-to-description for the disorder question.
 
 - Draw the Genetics Quiz 5 ploidy, nondisjunction, and gamete-fusion questions from
   their standalone BPQ generators.

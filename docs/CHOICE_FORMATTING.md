@@ -39,8 +39,8 @@ The measurement follows the rich-text parser used by the DOCX renderer:
 - Use `choice_font` when supplied, otherwise the configured primary font.
 - Resolve regular, bold, italic, and bold-italic faces separately.
 - Use the configured monospace family for code runs, and 8pt for small-text runs.
-- Measure subscript and superscript glyphs at full size as a conservative bound on Writer's
-  reduced glyphs. Color and background-color markup do not change width.
+- Measure subscript and superscript glyphs at two-thirds of the run size. This allows
+  some headroom above the roughly 58 percent observed in Writer PDF output. Color and background-color markup do not change width.
 - Follow the renderer's text-run normalization: skip standalone hard-break segments and
   flatten remaining newlines to spaces.
 
@@ -93,30 +93,30 @@ adaptation determine the slots used by the algorithm.
 
 ## Selecting the row arrangement
 
-The selector tries these established arrangements in order and accepts the first for which
-all answers pass the slot check:
+Automatic layout measures each answer at its printed size and finds the fewest rows
+that fit in the original order. Each row can use one to five slots. A single answer
+can wrap across the full available width. Among equally short arrangements, keep the
+previous uniform grid if it fits (including a partial last row), then prefer fuller
+earlier rows. For example, four short answers followed by a long explanation can use
+a four-column row followed by one full-width paragraph. Move or delete distractors
+during editorial review only.
 
-| Answer count | Candidate columns, in order | Fallback |
-| --- | --- | --- |
-| 1 | None | One per paragraph |
-| 2 | 2 | One per paragraph |
-| 3 | 3 | One per paragraph |
-| 4 | 4, then 2 | One per paragraph |
-| 5 or more | 5, then 3 | One per paragraph |
+If an automatic arrangement puts a standalone choice before a later row, use one choice per
+row so every letter shares the same left edge. Consecutive multi-choice rows can use different
+column counts, and a final standalone choice can follow them.
 
-For five answers, three columns produce a 3+2 arrangement. Four answers can use 2+2.
-For larger banks, rows are chunked at the selected column count; the final row may be partial.
-A fallback to one per paragraph lets long answers wrap with the normal hanging indent.
-The previous `layout_limits` character-count budgets no longer control selection.
+## Image choices
 
-## Image choices and limitations
+Determine the picture dimensions first, including any shared drawing scale, fitted box,
+or common row height. Reuse those dimensions when moving answers between rows.
+The space required by an image answer is the larger of two measurements:
 
-Image choices use the separate sizing and placement rules in
-[../ef_tools/docx_images.py](../ef_tools/docx_images.py) and
-[../ef_tools/docx_choice_builder.py](../ef_tools/docx_choice_builder.py).
-The text-width selector does not replace image-column fit checks, wide-strip stacking,
-caption handling, or drawing sizing. The optional native-table path also remains
-separate. All shared picture insertion paths explicitly zero image edge distances.
+- The bold letter followed by the printed width of the picture.
+- The formatted caption on its own line, when present.
+
+A text alternative mixed into an image bank uses its label plus formatted text.
+A wide strip can occupy a full row when necessary. Native Word tables follow their
+separate renderer. All shared picture insertion paths explicitly zero image edge distances.
 
 An explicit `layout: 2` requests two columns for pedigree and chromosome choices,
 including captioned images. When captured drawing choices are too wide, the converter
@@ -124,6 +124,10 @@ reduces `table_image_scale` for that question by one common factor. Its setup, m
 prompts and drawing choices keep their relative sizes. The two-column width budget is
 3.30 inches; comparisons use the DOCX's integer length units to avoid rounding a fitting
 image into the stacking path. Other column counts keep their existing fit/stack behavior.
+
+Numbered matching prompts use two columns when every complete pair fits, including the numbered
+blanks and the printed widths of text or pictures. One wide prompt in a pair gives the entire
+response block a single column. An odd final prompt can occupy the left column by itself.
 
 For newly authored matching content, put short terms in the lettered choice bank and
 longer descriptions next to the numbered blanks. The generic renderer preserves the
@@ -137,6 +141,16 @@ font-version differences, and glyph fallback can change the result. Explicit lay
 can also force a row that does not fit. PDF inspection remains the final visual check.
 
 ## Verification and troubleshooting
+
+Use `yaml_to_exam_docx.py --table-font-report PATH.csv` to check captured HTML table text after
+placement. The report includes captured setup tables and diagrams, choice images, and
+matching prompts. It flags sizes below `sizes.table_minimum` in the exam styles. Font sizes
+come from the browser capture, with superscripts and subscripts excluded from the range.
+New captures carry those measurements in their SVG or PNG metadata. Paired setup tables
+use the normal body font size for their largest text when space permits. When the wide
+figure rule enlarges a compact setup table short of page width, its largest text limits
+the enlargement toward the question font size. The table keeps at least its base scale
+and enough width to meet the minimum font size when the available space permits.
 
 Use the same representative assessment YAML and media for before/after comparisons, so random
 question generation does not obscure layout changes. Include short and long answers, matching

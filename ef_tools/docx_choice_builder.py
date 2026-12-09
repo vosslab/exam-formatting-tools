@@ -3,6 +3,8 @@
 import docx
 import docx.shared
 
+import ef_tools.choice_measurement
+import ef_tools.style_loader
 import ef_tools.docx_builder
 import ef_tools.docx_images
 import ef_tools.docx_table_builder
@@ -70,42 +72,51 @@ def add_matching_prompt(doc: object, prompt: object, prefix: str,
 
 
 #============================================
-def _matching_prompt_can_share_row(prompt: object) -> bool:
-	"""Return whether a plain-text prompt can share a two-column row."""
-	return isinstance(prompt, str) and not ef_tools.text_utils.contains_hard_break(prompt)
+def _matching_prompt_fits(prompt: object, number: int, slot: float, styles: dict,
+		sizer: object, native_tables: bool) -> bool:
+	"""Check the printed width of a prompt and its numbered blank."""
+	size = styles['sizes']['question']
+	family = styles['fonts']['primary']
+	prefix_width = ef_tools.choice_measurement.text_width(f"______ {number}. ", family, size)
+	if isinstance(prompt, str):
+		if ef_tools.text_utils.contains_hard_break(prompt):
+			return False
+		width = ef_tools.choice_measurement.formatted_text_width(prompt, styles, family, size=size)
+	elif (not isinstance(prompt, dict) or not prompt.get('image') or prompt.get('text')
+			or sizer is None or (native_tables and prompt.get('html_table')
+			and ef_tools.docx_table_builder.supports_html_table(prompt['html_table']))):
+		return False
+	else:
+		width = 72 * sizer.width_inches(prompt['image'])
+	return prefix_width + width + size / 2 <= slot * 72
 
 
 #============================================
-def _add_matching_prompt_text(para: object, prompt: str, prefix: str) -> None:
-	"""Add one plain-text matching prompt to an existing paragraph."""
-	para.add_run(prefix)
-	ef_tools.docx_builder.add_rich_text_runs(para, prompt)
-
-
-#============================================
-def add_matching_prompts(doc: object, prompts: list, start_number: int,
+def add_matching_prompts(doc: object, prompts: list, start_number: int, styles: dict,
 		sizer: object = None, native_tables: bool = False) -> None:
-	"""Add matching prompts, pairing simple text prompts on each row.
-
-	Two plain-text prompts share a paragraph so the numbered blanks occupy two
-	columns. Prompts with images, tables, or hard paragraph breaks retain the
-	one-prompt-per-paragraph behavior because their content needs a full row.
-	"""
-	index = 0
-	while index < len(prompts):
+	"""Use the same two columns for every pair, or give every prompt a full row."""
+	column = styles['matching_prompt_tab_stops'][-1]
+	page = styles['page']
+	spacing = styles['spacing']
+	left_slot = column - spacing['matching_prompt_indent'] - spacing['matching_prompt_hanging']
+	right_slot = page['width'] - 2 * page['margin'] - column
+	paired = all(
+		isinstance(prompts[i], str) == isinstance(prompts[i + 1], str)
+		and _matching_prompt_fits(prompts[i], start_number + i, left_slot, styles, sizer, native_tables)
+		and _matching_prompt_fits(
+			prompts[i + 1], start_number + i + 1, right_slot, styles, sizer, native_tables)
+		for i in range(0, len(prompts) - 1, 2))
+	for index in range(0, len(prompts), 2 if paired else 1):
 		prompt = prompts[index]
-		next_prompt = prompts[index + 1] if index + 1 < len(prompts) else None
-		if (_matching_prompt_can_share_row(prompt)
-				and _matching_prompt_can_share_row(next_prompt)):
+		number = start_number + index
+		if paired and index + 1 < len(prompts):
 			para = doc.add_paragraph()
 			para.style = doc.styles['Matching Prompt']
-			_add_matching_prompt_text(
-				para, prompt, f"______ {start_number + index}. ")
-			para.add_run("\t")
-			_add_matching_prompt_text(
-				para, next_prompt, f"______ {start_number + index + 1}. ")
+			para.add_run(f"______ {number}. ")
+			add_choice_content(para, prompt, sizer=sizer)
+			para.add_run(f"\t______ {number + 1}. ")
+			add_choice_content(para, prompts[index + 1], sizer=sizer)
 			para.paragraph_format.keep_with_next = index + 2 < len(prompts)
-			index += 2
 			continue
 		add_matching_prompt(
 			doc, prompt, f"______ {start_number + index}. ",
@@ -115,7 +126,6 @@ def add_matching_prompts(doc: object, prompts: list, start_number: int,
 		if doc.paragraphs:
 			doc.paragraphs[-1].paragraph_format.keep_with_next = (
 				index + 1 < len(prompts))
-		index += 1
 
 
 # Wide table drawings such as DNA sequence strips are readable when stacked
@@ -143,47 +153,13 @@ def _is_meaningful_alt(choice: object) -> bool:
 
 
 #============================================
-def _captioned_choices_need_stacking(choices: list) -> bool:
-	"""Return whether a caption cannot fit one five-column choice slot.
-
-	The threshold reuses the established five-column visible-width budget. A
-	long caption in the shared tabbed caption row wraps from the page margin,
-	so it can visually collide with the next choice; stacking gives each image
-	and caption an unambiguous label relationship.
-	"""
+def _has_long_image_caption(choices: list) -> bool:
+	"""Identify artwork previously sized with the long-caption print box."""
 	return any(
 		_is_meaningful_alt(choice)
 		and ef_tools.text_utils.choice_visible_width(choice)
 			> ef_tools.layout.DEFAULT_MAX_CHARS_5
 		for choice in choices)
-
-
-#============================================
-def _add_captioned_image_choices_stacked(doc: docx.Document, choices: list,
-		sizer: object) -> None:
-	"""Render long-caption image choices as individually labeled blocks."""
-	style_name = ef_tools.layout.choices_style_name(1)
-	for index, choice in enumerate(choices):
-		para = doc.add_paragraph()
-		para.style = doc.styles[style_name]
-		letter = chr(ord('A') + index)
-		prefix = para.add_run(f"({letter})")
-		prefix.style = 'Choice Label'
-		meaningful_alt = _is_meaningful_alt(choice)
-		image_path = ef_tools.layout.choice_image(choice)
-		if image_path:
-			image_run = para.add_run()
-			ef_tools.docx_images.place_inline_picture(
-				image_run, image_path, sizer.kwargs(image_path))
-		elif ef_tools.layout.choice_text(choice):
-			choice_text = ef_tools.layout.choice_text(choice)
-			para.add_run(' ')
-			ef_tools.docx_builder.add_rich_text_runs(para, choice_text)
-		if meaningful_alt:
-			caption = doc.add_paragraph()
-			caption.style = doc.styles[style_name]
-			ef_tools.docx_builder.add_rich_text_runs(
-				caption, ef_tools.layout.choice_text(choice))
 
 
 #============================================
@@ -213,7 +189,8 @@ def _add_wide_image_choices_stacked(doc: docx.Document, choices: list,
 #============================================
 def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		sizer: object, wide_sizer: object = None,
-		wide_image_min_aspect: float = None, columns: int | None = None) -> None:
+		wide_image_min_aspect: float = None, columns: int | None = None,
+		styles: dict = None, font_family: str = None) -> None:
 	"""Add image-based choices in a horizontal tab-stop layout.
 
 	Letter prefix and image render on the same line for each column.
@@ -238,54 +215,76 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 	if columns == 1:
 		_add_wide_image_choices_stacked(doc, choices, wide_sizer or sizer)
 		return
-	if (columns is None and wide_sizer is not None and wide_image_min_aspect is not None
-			and all(ef_tools.docx_images.is_wide_image_choice(
-					choice, wide_image_min_aspect)
-				for choice in choices)):
-		_add_wide_image_choices_stacked(doc, choices, wide_sizer)
-		return
-	if columns is None and _captioned_choices_need_stacking(choices):
-		_add_captioned_image_choices_stacked(
-			doc, choices,
-			sizer.narrowed(
-				ef_tools.docx_images.CAPTIONED_IMAGE_CHOICE_MAX_WIDTH))
-		return
-	# clamp column count to the legal Choices 2..5 range so the
-	# resolved style is always concrete (never the abstract Choice base)
 	num_cols = columns or len(choices)
-	# A fixed-scale drawing cannot be squeezed into a column, so for drawings
-	# the per-column budget is a fit test rather than a cap. A row too wide for
-	# its columns stacks one per line, which keeps every drawing at the shared
-	# scale instead of giving each one its own. A fitted image always fits,
-	# because it is scaled into whatever column it gets.
-	if not sizer.fits_columns(choices, num_cols):
-		_add_wide_image_choices_stacked(doc, choices, sizer)
-		return
-	style_columns = max(2, min(num_cols, 5))
-	style_name = ef_tools.layout.choices_style_name(style_columns)
-	# Narrow the sizer by the per-num_cols empirical budget. Column counts
-	# beyond 5 (matching questions with many panels) fall back to the 5-col
-	# value (the most conservative empirical cap).
-	per_cols_cap = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS.get(
-		num_cols, ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[5])
-	column_sizer = sizer.narrowed(per_cols_cap)
+	wide_strips = columns is None and wide_sizer and wide_image_min_aspect and all(
+			ef_tools.docx_images.is_wide_image_choice(choice, wide_image_min_aspect)
+			for choice in choices)
+	if wide_strips:
+		sizer = wide_sizer
+		num_cols = 1
+	elif columns is None and _has_long_image_caption(choices):
+		# Keep the established print size for captioned artwork.
+		sizer = sizer.narrowed(ef_tools.docx_images.CAPTIONED_IMAGE_CHOICE_MAX_WIDTH)
+		num_cols = 1
+	elif not sizer.fits_columns(choices, num_cols):
+		if columns is not None:
+			_add_wide_image_choices_stacked(doc, choices, sizer)
+			return
+		num_cols = 1
+	else:
+		cap = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[min(5, max(2, num_cols))]
+		sizer = sizer.narrowed(cap)
 
-	# Match the text-choice rows by inheriting the named style's indent and tab stops.
+	# Freeze the extents before assigning rows. Moving a panel beside a taller
+	# or shorter neighbor must not change its size relative to the setup.
+	pictures = []
 	for start in range(0, len(choices), num_cols):
-		_add_image_choice_row(doc, choices[start:start + num_cols], style_name, column_sizer, start)
+		row = choices[start:start + num_cols]
+		height = sizer.row_height(row) if num_cols > 1 else None
+		for choice in row:
+			path = ef_tools.layout.choice_image(choice)
+			if not path:
+				pictures.append(None)
+			elif height is None:
+				pictures.append(sizer.kwargs(path))
+			else:
+				pictures.append({'height': docx.shared.Inches(height)})
+	if columns is not None:
+		rows = [(min(columns, len(choices) - i), columns) for i in range(0, len(choices), columns)]
+	else:
+		if styles is None:
+			styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
+		family = font_family or styles['fonts']['primary']
+		widths = []
+		for i, (choice, picture) in enumerate(zip(choices, pictures)):
+			label = f'({chr(ord("A") + i)})'
+			text = ef_tools.layout.choice_text(choice)
+			text_width = ef_tools.choice_measurement.formatted_text_width(text, styles, family)
+			label_width = ef_tools.choice_measurement.text_width(
+				label if picture else label + ' ', family, styles['sizes']['choice'], bold=True)
+			if picture:
+				path = ef_tools.layout.choice_image(choice)
+				width = label_width + 72 * ef_tools.docx_images.rendered_width_inches(path, picture)
+				widths.append(max(width, text_width if _is_meaningful_alt(choice) else 0))
+			else:
+				widths.append(label_width + text_width)
+		rows = ef_tools.layout.choice_rows(widths, styles, num_cols)
+		if wide_strips and all(count == 1 for count, _ in rows):
+			_add_wide_image_choices_stacked(doc, choices, sizer)
+			return
+	start = 0
+	for count, grid in rows:
+		stop = start + count
+		_add_image_choice_row(doc, choices[start:stop], ef_tools.layout.choices_style_name(grid),
+			pictures[start:stop], start, font_family)
+		start = stop
 
 
 #============================================
 def _add_image_choice_row(doc: docx.Document, choices: list, style_name: str,
-		column_sizer: object, start: int) -> None:
+		pictures: list, start: int, font_family: str = None) -> None:
 	combined_para = doc.add_paragraph()
 	combined_para.style = doc.styles[style_name]
-	# unify height across the row: a fitted sizer reports the smallest height
-	# any image in the row would take, and every image is forced to it, which
-	# keeps the row visually level when source aspect ratios differ. A drawing
-	# sizer reports None, because unifying drawing heights would rescale each
-	# one differently.
-	row_height = column_sizer.row_height(choices)
 	for index, choice in enumerate(choices):
 		if index > 0:
 			combined_para.add_run("\t")
@@ -297,22 +296,16 @@ def _add_image_choice_row(doc: docx.Document, choices: list, style_name: str,
 		prefix_text = f"({letter})" if image_path else f"({letter}) "
 		prefix = combined_para.add_run(prefix_text)
 		prefix.style = 'Choice Label'
+		if font_family:
+			prefix.font.name = font_family
 		if image_path:
 			image_run = combined_para.add_run()
-			if row_height is not None:
-				kwargs = {'height': docx.shared.Inches(row_height)}
-			else:
-				kwargs = column_sizer.kwargs(image_path)
-			# place_inline_picture also zeroes the inline image's
-			# edge-distance margins so the image hugs the run, and applies a
-			# signed offset to center it on the line's visual midline.
-			ef_tools.docx_images.place_inline_picture(
-				image_run, image_path, kwargs)
+			ef_tools.docx_images.place_inline_picture(image_run, image_path, pictures[index])
 		else:
 			choice_text = ef_tools.layout.choice_text(choice)
 			if choice_text:
 				ef_tools.docx_builder.add_rich_text_runs(
-					combined_para, choice_text)
+					combined_para, choice_text, font_family=font_family)
 
 	# alt-text paragraph: rendered only when at least one image-bearing
 	# choice carries non-trivial text. Skipping the row when every alt is
@@ -323,17 +316,17 @@ def _add_image_choice_row(doc: docx.Document, choices: list, style_name: str,
 		for index, choice in enumerate(choices):
 			if index > 0:
 				alt_para.add_run("\t")
-			if ef_tools.layout.choice_image(choice):
+			if _is_meaningful_alt(choice):
 				choice_text = ef_tools.layout.choice_text(choice)
 				if choice_text:
 					ef_tools.docx_builder.add_rich_text_runs(
-						alt_para, choice_text)
+						alt_para, choice_text, font_family=font_family)
 
 
 #============================================
 def add_choices_paragraph(doc: docx.Document, choices: list,
 		tab_style: int, items_per_row: int, sizer: object = None,
-		font_family: str = None) -> None:
+		font_family: str = None, start: int = 0) -> None:
 	"""Add a tab-separated choices paragraph with bold letter prefixes.
 
 	Creates a paragraph with (A) (B) (C) format, using tab characters
@@ -367,7 +360,7 @@ def add_choices_paragraph(doc: docx.Document, choices: list,
 		para.style = doc.styles[style_name]
 		for col_index, choice in enumerate(row_choices):
 			# global letter index across all rows
-			letter = chr(ord('A') + row_index * row_size + col_index)
+			letter = chr(ord('A') + start + row_index * row_size + col_index)
 			# tab before this choice (except first in each row)
 			if col_index > 0:
 				para.add_run("\t")

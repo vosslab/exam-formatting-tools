@@ -131,6 +131,51 @@ def test_saved_bbq_handout_marks_document_type() -> None:
 
 
 #============================================
+def test_shared_setup_prints_once_and_does_not_consume_an_answer_row(
+		tmp_path: pathlib.Path, monkeypatch: object) -> None:
+	"""Keep one setup and all its scored parts in their exported order."""
+	generator = tmp_path / 'cross.py'
+	generator.touch()
+	csv_path = tmp_path / 'tasks.csv'
+	csv_path.write_text(
+		'subject,topic,script,flags,input,notes,group_size\n'
+		'genetics,08. Gene Mapping,cross.py,,,,2\n'
+		'genetics,08. Gene Mapping,cross.py,,,,\n')
+	settings = {'paths': {'bp_root': str(tmp_path)}, 'script_aliases': {}}
+	tasks = ef_tools.bbq_tasks.load_tasks(str(csv_path), settings)
+	def generate_lines(task: dict, pythonpath: str, count: int) -> list:
+		if 'group_size' in task:
+			assert count == 2
+			return [
+				'MC\t<p>Shared cross.</p><table><tr><td>Counts</td></tr></table><p>First part?</p>'
+				'\tFirst answer\tCorrect\tOther answer\tIncorrect',
+				'MC\t<p>Second part?</p>\tOther answer\tIncorrect\tSecond answer\tCorrect',
+			]
+		return ['MC\t<p>Unrelated?</p>\tOther answer\tIncorrect\tThird answer\tCorrect']
+
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_lines', generate_lines)
+	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
+	sections, answers, sources, skipped = bbq_tasks_to_exam_yaml.collect_questions(
+		tasks, '', bbq_tasks_to_exam_yaml.reject_exam, str(tmp_path / 'exam_files'))
+	assert not skipped
+	assert sections[0]['setup'][0] == {'text': '<strong>Questions 1&ndash;2</strong>'}
+	assert len(sections[0]['questions']) == 2
+	assert 'setup' not in sections[1]
+	assert ''.join(answers[0]['letters']) == 'A'
+	yaml_path = tmp_path / 'exam.yml'
+	exam = {'title': 'Cross exam', 'sections': sections}
+	bbq_tasks_to_exam_yaml.write_outputs(exam, answers, sources, str(yaml_path))
+	key = (tmp_path / 'exam-key.txt').read_text()
+	assert [line.split()[:2] for line in key.splitlines()] == [['1.', 'A'], ['2.', 'B'], ['3.', 'B']]
+	docx_path = tmp_path / 'exam.docx'
+	assert yaml_to_exam_docx.build_document(exam, str(docx_path), base_dir=str(tmp_path)) == 3
+	document = docx.Document(docx_path)
+	assert len(document.inline_shapes) == 1
+	text = [paragraph.text for paragraph in document.paragraphs]
+	assert [line for line in text if line.endswith('part?')] == ['1. First part?', '2. Second part?']
+
+
+#============================================
 def test_strong_color_survives_bbq_yaml_and_docx(tmp_path: pathlib.Path) -> None:
 	"""A source strong color reaches the printable DOCX as a bold colored run."""
 	record = ef_tools.bbq_parse.parse_bbq_line(

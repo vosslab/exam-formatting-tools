@@ -80,7 +80,7 @@ Keep disposable captures in `generated/` and reviewed documentation images in `d
 mkdir -p generated/screenshot_docs_review
 page=1
 pdftoppm -f "$page" -l "$page" -png -scale-to 1920 -singlefile \
-    generated/genetics_final_draft.pdf generated/screenshot_docs_review/example
+    generated/genetics_final.pdf generated/screenshot_docs_review/example
 cwebp -q 90 generated/screenshot_docs_review/example.png \
     -o generated/screenshot_docs_review/example.webp
 ```

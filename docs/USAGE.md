@@ -35,12 +35,14 @@ bash builders/build_genetics_final.sh
 
 The builder writes these canonical artifacts directly to `generated/`:
 
-- `genetics_final_draft.yaml`: generated question source.
-- `genetics_final_draft.docx`: editable student booklet with a Fun Points page.
-- `genetics_final_draft_editable.docx`: editable colleague-sharing copy with a removable Mac font
+- `genetics_final.yaml`: generated question source.
+- `genetics_final.docx`: editable student booklet with a Fun Points page.
+- `genetics_final_sharable.docx`: editable colleague-sharing copy with a removable Mac font
   installation note.
-- `genetics_final_draft.pdf`: PDF export of the student booklet.
-- `genetics_final_draft-key.txt` and `genetics_final_draft_files/`: answer key and generated media.
+- `genetics_final.pdf`: PDF export of the student booklet.
+- `genetics_final-table-fonts.csv`: smallest and largest captured table text at its print size.
+  Entries below 9 pt are flagged for review.
+- `genetics_final-key.txt` and `genetics_final_files/`: answer key and generated media.
 
 Both DOCX files have fully embedded fonts and are editable. This recipe refreshes its prior DOCX
 and media artifacts so a second run creates a new exam; do not use it to preserve manual edits.
@@ -73,7 +75,7 @@ note, make a separate sharing copy:
 
 ```bash
 source source_me.sh && python3 converters/make_editable_exam_copy.py \
-    generated/example_exam.docx generated/example_exam_editable.docx
+    generated/example_exam.docx generated/example_exam_sharable.docx
 ```
 
 The note explains that Font Book installation is optional because the fonts are embedded, but it

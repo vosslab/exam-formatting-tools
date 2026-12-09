@@ -24,9 +24,9 @@ def test_source_resolution_uses_printed_size(pixels: int, expected_issue: bool) 
 	assert ('#drawing' in issues) == expected_issue
 
 
-@pytest.mark.parametrize('canvas', [True, False])
-def test_png_capture_leaves_other_targets_as_svg(canvas: bool) -> None:
-	"""Canvas and explicit PNG capture both preserve vector output for other targets."""
+@pytest.mark.parametrize('fallback', ['canvas', 'explicit', 'filtered-mask'])
+def test_png_capture_leaves_other_targets_as_svg(fallback: str, recwarn: object) -> None:
+	"""Expected PNG captures are quiet and preserve vector output for other targets."""
 	renderer = ef_tools.html_renderer.HtmlRenderer()
 	page = unittest.mock.Mock()
 	png = io.BytesIO()
@@ -35,14 +35,16 @@ def test_png_capture_leaves_other_targets_as_svg(canvas: bool) -> None:
 	page.locator.return_value.evaluate.return_value = False
 	measurements = {key: {'width': 256, 'height': 256} for key in ('#table', '#drawing')}
 	svg = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+	captures = [svg, None] if fallback == 'filtered-mask' else [svg]
 	with unittest.mock.patch.object(renderer, '_load_page', return_value=(unittest.mock.Mock(), page)), \
 		unittest.mock.patch.object(renderer, '_wait_for_canvases'), \
 		unittest.mock.patch.object(renderer, '_target_measurements', return_value=measurements), \
 		unittest.mock.patch.object(renderer, '_source_resolution_issues', return_value={}), \
-		unittest.mock.patch.object(renderer, '_canvas_only', side_effect=[False, canvas]), \
-		unittest.mock.patch.object(renderer, '_capture_svg', return_value=svg):
-		png_targets = () if canvas else ('#drawing',)
+		unittest.mock.patch.object(renderer, '_canvas_only', side_effect=[False, fallback == 'canvas']), \
+		unittest.mock.patch.object(renderer, '_capture_svg', side_effect=captures):
+		png_targets = ('#drawing',) if fallback == 'explicit' else ()
 		result = renderer.render('<html/>', {'#table': 2, '#drawing': 2}, png_targets=png_targets)
+	assert not recwarn
 	assert result['#table'] == svg
 	with PIL.Image.open(io.BytesIO(result['#drawing'])) as image:
 		assert image.format == 'PNG'

@@ -1,11 +1,11 @@
 subject,topic,script,flags,input,notes,layout
 genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,,,2
 genetics,Karyotypes and aneuploidy,YMATCH,--num-choices 5,{bp_match}/inheritance/chromosome_shapes.yml,,
-genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-aneuploidy.py,--scenario sex-trisomy --num-choices 4,,,
-genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_notation-aneuploidy.py,--scenario autosomal-trisomy --num-choices 4,,,
-genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_ploidy.py,,,,
-genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_nondisjunction.py,,,,
-genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cytogenetic_gamete_fusion.py,,,,
+genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,--scenario sex-trisomy --num-choices 4,,,
+genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,--scenario autosomal-trisomy --num-choices 4,,,
+genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_vs_polyploidy.py,,,,
+genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_nondisjunction_from_gamete_counts.py,,,,
+genetics,Karyotypes and aneuploidy,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_gamete_fusion_zygote_count.py,,,,
 genetics,Deletion mutant mapping,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--easy --random --mc -g 4 -c 3,,,
 genetics,Deletion mutant mapping,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -g 6 -c 5,,,
 genetics,Unequal crossing over,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,

@@ -10,6 +10,7 @@ format (see assessment_styles/YAML_EXAM_FORMAT.md) and styles from assessment_st
 import os
 import sys
 import argparse
+import pathlib
 
 # Pip Modules
 import yaml
@@ -36,6 +37,7 @@ import ef_tools.docx_table_builder
 import ef_tools.statement_content
 import ef_tools.compact
 import ef_tools.bbq_parse
+import ef_tools.table_fonts
 
 
 #============================================
@@ -64,6 +66,8 @@ def parse_args() -> argparse.Namespace:
 		'--native-tables', dest='native_tables', action='store_true',
 		help="Render preserved HTML tables as native Word tables when supported."
 	)
+	parser.add_argument('--table-font-report', metavar='CSV',
+		help='Write printed font sizes for captured HTML tables.')
 	parser.add_argument(
 		'-k', '--keep-questions-together', dest='keep_questions_together', action='store_true',
 		help="Keep each question's stem, figures, and answers together when they fit on a page."
@@ -133,20 +137,22 @@ def apply_zip_grade_filter(exam_data: dict, source_path: str) -> dict:
 
 
 #============================================
-def resolve_choice_layout(question: dict, items: list, styles: dict) -> tuple:
-	"""Pick (tab_style, items_per_row) for a list of choice items.
-
-	An integer `layout` on the question bypasses auto-sizing; otherwise
-	the items are sized via the shared MC auto-layout. Used by both MC
-	`choices` and matching `choices_list` so the two paths stay in sync.
-	"""
-	layout_override = question.get('layout', None)
-	if layout_override is not None:
-		return layout_override, layout_override
-	tab_style, items_per_row = ef_tools.layout.auto_layout_for_choices(
-		ef_tools.choice_measurement.choice_widths(items, styles, question.get('choice_font')),
-		styles)
-	return tab_style, items_per_row
+def add_text_choices(doc: object, question: dict, choices: list, styles: dict) -> None:
+	"""Emit ordered rows using the instructor grid or the measured row widths."""
+	font = question.get('choice_font')
+	columns = question.get('layout')
+	if columns is not None:
+		ef_tools.docx_choice_builder.add_choices_paragraph(
+			doc, choices, columns, columns, font_family=font)
+		return
+	widths = ef_tools.choice_measurement.choice_widths(choices, styles, font)
+	preferred, _ = ef_tools.layout.auto_layout_for_choices(widths, styles)
+	rows = ef_tools.layout.choice_rows(widths, styles, preferred)
+	start = 0
+	for count, columns in rows:
+		ef_tools.docx_choice_builder.add_choices_paragraph(
+			doc, choices[start:start + count], columns, columns, font_family=font, start=start)
+		start += count
 
 
 #============================================
@@ -384,13 +390,20 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				has_image_choice(question.get('choices', question.get('choices_list', [])))
 				or sum('image' in block for block in statement) > 1)
 			question_drawing_sizer = drawing_sizer
-			if question.get('layout') == 2:
+			if question.get('layout') in (1, 2):
 				image_choices = resolve_choice_images(
 					question.get('choices', question.get('choices_list', [])), base_dir)
 				widths = [drawing_sizer.width_inches(choice['image'])
 					for choice in image_choices if isinstance(choice, dict)
 					and choice.get('image') and choice.get('html_table')]
 				budget = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[2]
+				if question['layout'] == 1:
+					spacing = styles['spacing']
+					inset = spacing['choice_indent'] + spacing['choice_first_line_indent']
+					font = choice_font or styles['fonts']['primary']
+					label = ef_tools.choice_measurement.text_width(
+						'(A) ', font, styles['sizes']['choice'], bold=True) / 72
+					budget = full_width_fit.max_width - inset - label
 				if widths and max(widths) > budget:
 					question_drawing_sizer = ef_tools.docx_images.DrawingSizer(
 						drawing_sizer.scale * budget / max(widths))
@@ -449,10 +462,32 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					paragraph.style = doc.styles['Normal']
 					statement_sizer = question_drawing_sizer if table_html else statement_fit
 					width, height = ef_tools.docx_images.image_pixel_size(resolved_image_path)
-					if not shared_image_scale and width / height > 23 / 9:
-						statement_sizer = full_width_fit
+					can_enlarge = not shared_image_scale and width / height > 23 / 9
 					if 'width_inches' in block:
 						statement_sizer = statement_fit.narrowed(block['width_inches'])
+					elif can_enlarge:
+						if table_html:
+							base_width = question_drawing_sizer.width_inches(resolved_image_path)
+						else:
+							base_width = width / ef_tools.docx_images.drawing_resolution(
+								resolved_image_path, default_dpi=96)
+						statement_sizer = full_width_fit.narrowed(2 * base_width)
+					if ('width_inches' not in block
+							and resolved_image_path.lower().endswith(('.svg', '.png'))):
+						fit_width = statement_sizer.width_inches(resolved_image_path)
+						table_fonts = ef_tools.table_fonts.print_font_sizes(
+							pathlib.Path(resolved_image_path).read_bytes(), fit_width)
+						if table_fonts and table_fonts[0] and table_fonts[2]:
+							# Paired tables should look like body text at their placed width.
+							statement_sizer = statement_fit.narrowed(
+								fit_width * styles['sizes']['normal'] / table_fonts[2])
+						elif (table_html and table_fonts and can_enlarge and table_fonts[2]
+								and fit_width < full_width_fit.max_width):
+							# Keep small labels readable when reducing enlargement.
+							limit = fit_width * max(
+								styles['sizes']['question'] / table_fonts[2],
+								styles['sizes']['table_minimum'] / table_fonts[1])
+							statement_sizer = statement_sizer.narrowed(max(base_width, limit))
 					if statement_sizer.width_inches(resolved_image_path) > 3:
 						paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 					ef_tools.docx_images.add_picture(
@@ -472,20 +507,16 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					wide_sizer=pick_sizer(
 						choices_list, question_drawing_sizer, choice_strip_fit),
 					wide_image_min_aspect=choice_strip_min_aspect,
-					columns=question.get('layout'),
+					columns=question.get('layout'), styles=styles, font_family=choice_font,
 				)
 				prev_element = 'choices'
 			elif choices_list:
-				tab_style, items_per_row = resolve_choice_layout(
-					question, choices_list, styles)
-				ef_tools.docx_choice_builder.add_choices_paragraph(
-					doc, choices_list, tab_style, items_per_row,
-					sizer=choice_sizer, font_family=choice_font)
+				add_text_choices(doc, question, choices_list, styles)
 				prev_element = 'choices'
 			if prompts_list:
 				resolved_prompts = resolve_choice_images(prompts_list, base_dir)
 				ef_tools.docx_choice_builder.add_matching_prompts(
-					doc, resolved_prompts, question_number,
+					doc, resolved_prompts, question_number, styles,
 					sizer=pick_sizer(resolved_prompts, question_drawing_sizer, prompt_fit),
 					native_tables=native_tables)
 				prev_element = 'choices'
@@ -503,15 +534,11 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 						wide_sizer=pick_sizer(
 							choices, question_drawing_sizer, choice_strip_fit),
 						wide_image_min_aspect=choice_strip_min_aspect,
-						columns=question.get('layout'),
+						columns=question.get('layout'), styles=styles, font_family=choice_font,
 					)
 					prev_element = 'choices'
 				else:
-					tab_style, items_per_row = resolve_choice_layout(
-						question, choices, styles)
-					ef_tools.docx_choice_builder.add_choices_paragraph(
-						doc, choices, tab_style, items_per_row,
-						sizer=choice_sizer, font_family=choice_font)
+					add_text_choices(doc, question, choices, styles)
 					prev_element = 'choices'
 			if keep_questions_together or duplex_cut:
 				ef_tools.docx_builder.keep_question_together(doc, first_question_block)
@@ -558,6 +585,10 @@ def main() -> None:
 		page_break_sections=args.page_break_sections, paper_size=args.paper_size,
 		compact=args.compact, duplex_cut=args.duplex_cut)
 	print(f"Exam DOCX written to {output_file} ({question_count} questions)")
+	if args.table_font_report:
+		minimum = ef_tools.style_loader.load_styles()['sizes']['table_minimum']
+		count = ef_tools.table_fonts.write_report(output_file, args.table_font_report, minimum)
+		print(f"Table font report written to {args.table_font_report} ({count} below {minimum:g} pt)")
 
 
 #============================================

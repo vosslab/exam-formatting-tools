@@ -1,4 +1,4 @@
-"""Load website-style bptools task CSVs and generate one question per task.
+"""Load website-style bptools task CSVs and generate their questions.
 
 The CSV contract mirrors biology-problems-website/run_bbq_tasks.py so website
 task files work unchanged. An optional local ``choice_font`` column selects a
@@ -10,6 +10,8 @@ manual font override for text choices on one task:
 
 An optional ``layout`` column carries the exam YAML choice-column setting (1-5).
 Leave it blank for automatic layout; use 1 to put each choice on its own line.
+An optional ``group_size`` takes that many consecutive questions from one draw.
+The first BBQ record ends its shared setup with a visual followed by the first stem.
 
 Path aliases ({bp_root}, {bp_match}, ...) and script aliases come from
 bbq_settings.yml. A script alias may expand to several scripts; each becomes
@@ -160,7 +162,7 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 
 	Returns:
 		List of task dicts, one per resolved script. A non-empty optional
-		``choice_font`` value and optional ``layout`` are carried into the question.
+		``choice_font`` value and optional ``layout`` are carried into each question.
 
 	Raises:
 		FileNotFoundError: a resolved script path does not exist.
@@ -188,6 +190,9 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 			layout = (row.get('layout') or '').strip()
 			if layout and layout not in ('1', '2', '3', '4', '5'):
 				raise ValueError(f"{csv_path}:{reader.line_num}: layout must be an integer from 1 to 5")
+			group_size = (row.get('group_size') or '').strip()
+			if group_size and (not group_size.isdecimal() or int(group_size) < 2):
+				raise ValueError(f"{csv_path}:{reader.line_num}: group_size must be an integer of at least 2")
 			resolved = resolve_script_alias(script, script_aliases)
 			script_values = resolved if isinstance(resolved, list) else [resolved]
 			base_args = shlex.split(apply_aliases(flags, aliases))
@@ -211,21 +216,22 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 					task['choice_font'] = choice_font
 				if layout:
 					task['layout'] = int(layout)
+				if group_size:
+					task['group_size'] = int(group_size)
 				tasks.append(task)
 	return tasks
 
 
 #============================================
 def generate_candidate(task: dict, pythonpath: str) -> str:
-	"""Run the generator once and randomly select a line from its candidate pool.
+	"""Randomly select one question from the generator's candidate pool."""
+	return random.choice(generate_lines(task, pythonpath, CANDIDATE_POOL_SIZE))
 
-	The generator writes `bbq-*-questions.txt` into its working directory,
-	so each run gets a fresh temporary directory.
 
-	Raises:
-		RuntimeError: nonzero exit, or the output file is missing/ambiguous.
-	"""
-	pool_size = str(CANDIDATE_POOL_SIZE)
+#============================================
+def generate_lines(task: dict, pythonpath: str, count: int) -> list:
+	"""Read the generator's BBQ output in order from its isolated work directory."""
+	pool_size = str(count)
 	command = [sys.executable, task['script'], *task['args'], '-d', pool_size, '-x', pool_size]
 	env = dict(os.environ)
 	env['PYTHONPATH'] = pythonpath
@@ -243,7 +249,25 @@ def generate_candidate(task: dict, pythonpath: str) -> str:
 			lines = [line for line in handle if line.strip()]
 	if not lines:
 		raise RuntimeError(f"{task['label']}: generator wrote no questions")
-	return random.choice(lines)
+	return lines
+
+
+#============================================
+def generate_group(task: dict, pythonpath: str, reject_fn: object,
+		renderer: object, handout: bool = False) -> list:
+	"""Draw every part from a single run and keep the whole group together."""
+	count = task['group_size']
+	lines = generate_lines(task, pythonpath, count)
+	if len(lines) != count:
+		raise ValueError(f"{task['label']}: expected {count} group items, found {len(lines)}")
+	records = []
+	for line in lines:
+		record = ef_tools.bbq_parse.parse_bbq_line(line, math_renderer=renderer, handout=handout)
+		reason = reject_fn(record['question']) if record is not None else 'unprintable question'
+		if reason:
+			raise ValueError(f"{task['label']}: question {len(records) + 1}: {reason}")
+		records.append(record)
+	return records
 
 
 #============================================

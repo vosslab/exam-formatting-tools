@@ -25,7 +25,7 @@ The two-step HTML-to-YAML-to-DOCX path keeps parsing and document layout indepen
 ## Why are there two Genetics Final DOCX files?
 
 Both are editable documents with embedded fonts. The standard draft is the student booklet. Its
-`_editable` sharing copy has the same questions and Fun Points page, plus a removable Mac
+`_sharable` sharing copy has the same questions and Fun Points page, plus a removable Mac
 font-installation note for a colleague. See [../assessment_styles/GENETICS_FINAL.md](../assessment_styles/GENETICS_FINAL.md).
 
 ## Will a shared DOCX keep its typeface?
