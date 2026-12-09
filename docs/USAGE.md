@@ -22,7 +22,7 @@ below to reproduce a chosen YAML selection. Shared presentation rules are in
 
 Generated DOCX files embed full Atkinson Hyperlegible Next and Mono faces, including bold
 and italic faces, and Noto Sans for Greek symbols. The fonts are bundled with their
-licenses under [assets/fonts/](../assets/fonts/README.md), so building needs no network download.
+licenses with the [bundled fonts](../assets/fonts/README.md), so building needs no network download.
 Complete fonts allow colleagues to add text while retaining the exam's typography.
 
 To add a removable Mac installation note to an editable sharing copy:
