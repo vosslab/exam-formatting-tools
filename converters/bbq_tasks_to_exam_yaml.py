@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build exam YAML from a website-style bptools task CSV: one question per task.
+"""Build exam YAML from a website-style bptools task CSV.
 
-Each resolved task runs its generator until one usable question appears, then
-contributes that question. List-valued aliases create one task per script.
+Each resolved task contributes one usable question or a complete group.
+List-valued aliases create one task per script.
 The local settings choose YMATCH for Matching and YWHICH for Which One? MC.
 Quiz mode accepts MC, MA, MAT, and ORD of any size; exam mode keeps only
 questions that fit a ZipGrade A-E bubble sheet. Drawing tables, RDKit canvases,
@@ -17,11 +17,11 @@ Then run yaml_to_exam_docx.py on the YAML.
 # Standard Library
 import os
 import sys
+import pathlib
 import argparse
 import datetime
 
 # local repo modules
-import ef_tools.bbq_html
 import ef_tools.bbq_parse
 import ef_tools.bbq_tasks
 import ef_tools.zip_grade
@@ -104,8 +104,6 @@ def chapter_label(topic: str) -> str:
 	return label[:1].upper() + label[1:]
 
 
-
-
 #============================================
 def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir: str,
 		handout: bool = False) -> tuple:
@@ -124,7 +122,13 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 		for index, task in enumerate(tasks, start=1):
 			print(f"[{index}/{len(tasks)}] {task['label']}", file=sys.stderr)
 			group_size = task.get('group_size')
-			if group_size:
+			is_chain = task.get('generator_format') == 'chain'
+			if is_chain:
+				chain = ef_tools.bbq_tasks.generate_chain(task, pythonpath)
+				base_url = pathlib.Path(task['script']).parent.as_uri() + '/'
+				chain_code, setup_record, records = ef_tools.bbq_parse.parse_chain(
+					chain, task['label'], reject_fn, renderer, base_url)
+			elif group_size:
 				records = ef_tools.bbq_tasks.generate_group(
 					task, pythonpath, reject_fn, renderer, handout=handout)
 			else:
@@ -135,29 +139,43 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 					skipped.append(reason)
 					continue
 				records = [record]
+			for part_number, record in enumerate(records, start=1):
+				question = record['question']
+				for field in ('choice_font', 'layout'):
+					if field in task:
+						question[field] = task[field]
+				try:
+					ef_tools.bbq_parse.render_record_tables(
+						record, renderer, media_dir, record['answer']['code'])
+				except (OSError, ValueError, RuntimeError) as exc:
+					if not is_chain:
+						raise
+					raise ValueError(f"{task['label']}: part {part_number}: {exc}") from exc
+			setup = []
+			if is_chain:
+				try:
+					ef_tools.bbq_parse.render_record_tables(
+						setup_record, renderer, media_dir, f'{chain_code}_setup')
+				except (OSError, ValueError, RuntimeError) as exc:
+					raise ValueError(f"{task['label']}: setup: {exc}") from exc
+				setup = setup_record['question']['statement']
+			elif group_size:
+				first = records[0]['question']
+				setup, stem = first['statement'][:-1], first['statement'][-1:]
+				if not setup or 'image' not in setup[-1] or not stem[0].get('text'):
+					raise ValueError(f"{task['label']}: group setup must end with a visual before the first stem")
+				first['statement'] = stem
 			new_topic = task['topic'] != current_topic
-			if new_topic or not sections or group_size or 'setup' in sections[-1]:
+			if new_topic or not sections or setup or 'setup' in sections[-1]:
 				section = {'questions': []}
 				if new_topic and task['topic']:
 					section['chapter'] = chapter_label(task['topic'])
 				sections.append(section)
 				current_topic = task['topic']
-			for record in records:
-				question = record['question']
-				for field in ('choice_font', 'layout'):
-					if field in task:
-						question[field] = task[field]
-				ef_tools.bbq_parse.render_record_tables(
-					record, renderer, media_dir, record['answer']['code'])
-			if group_size:
-				first = records[0]['question']
-				setup, stem = first['statement'][:-1], first['statement'][-1:]
-				if not setup or 'image' not in setup[-1] or not stem[0].get('text'):
-					raise ValueError(f"{task['label']}: group setup must end with a visual before the first stem")
+			if setup:
 				start = ef_tools.question_utils.count_total_questions(sections) + 1
 				stop = start + sum(ef_tools.question_utils.question_span(r['question']) for r in records) - 1
 				sections[-1]['setup'] = [{'text': f'<strong>Questions {start}&ndash;{stop}</strong>'}, *setup]
-				first['statement'] = stem
 			for record in records:
 				sections[-1]['questions'].append(record['question'])
 				answers.append(record['answer'])

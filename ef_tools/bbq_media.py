@@ -15,7 +15,7 @@ import ef_tools.style_loader
 
 
 #============================================
-def prepare_fields(parts: list, renderer: object, image_store: dict,
+def prepare_fields(fields: list, renderer: object, image_store: dict,
 			base_url: str, label: str) -> list:
 	"""Render outer drawings together, retaining source tables for native DOCX.
 
@@ -23,7 +23,7 @@ def prepare_fields(parts: list, renderer: object, image_store: dict,
 	BP's authored question. Temporary references let the parser preserve order
 	and the matching answer shuffle before media paths are assigned.
 	"""
-	roots = [ef_tools.bbq_html._parse(field) for field in parts[1:]]
+	roots = [ef_tools.bbq_html._parse(field) for field in fields]
 	targets = {}
 	elements = []
 	width = ef_tools.style_loader.load_styles()['page']['image_max_width']
@@ -72,7 +72,7 @@ def prepare_fields(parts: list, renderer: object, image_store: dict,
 		# Scripts/styles have already served the browser. Keep any following prose.
 		for node in root.xpath('.//script | .//style | .//link'):
 			node.drop_tree()
-	result = [parts[0]] + [ef_tools.bbq_html._serialize(root) for root in roots]
+	result = [ef_tools.bbq_html._serialize(root) for root in roots]
 	return result
 
 

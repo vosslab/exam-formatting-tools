@@ -6,12 +6,14 @@ import sys
 
 import docx
 import PIL.Image
+import pytest
 import yaml
 
 import bbq_to_exam_yaml
 import bbq_tasks_to_exam_yaml
 import ef_tools.bbq_parse
 import ef_tools.bbq_tasks
+import ef_tools.question_utils
 import yaml_to_exam_docx
 
 
@@ -173,6 +175,150 @@ def test_shared_setup_prints_once_and_does_not_consume_an_answer_row(
 	assert len(document.inline_shapes) == 1
 	text = [paragraph.text for paragraph in document.paragraphs]
 	assert [line for line in text if line.endswith('part?')] == ['1. First part?', '2. Second part?']
+
+
+#============================================
+@pytest.mark.parametrize('setup_table', ['', '<table><tr><td>Shared data.</td></tr></table>'])
+def test_chain_preserves_setup_and_keyed_parts(
+		tmp_path: pathlib.Path, monkeypatch: object, setup_table: str) -> None:
+	"""An explicit setup and ordered answer bank reach print as one keyed section."""
+	chain = {
+		'setup_html': '<p>Shared evidence.</p>' + setup_table + '<p>Read all of the evidence.</p>',
+		'parts': [
+			{'kind': 'MC', 'stem_html': '<p>Choose one.</p>',
+				'choices_html': ['First', 'Second'], 'answer_indices': [1]},
+			{'kind': 'MATCH', 'stem_html': '<p>Match these.</p>',
+				'choices_html': [
+					'Option A', '<table><tr><td>Distractor diagram</td></tr></table>', 'Option C'],
+				'prompts_html': ['Prompt one', 'Prompt two', 'Prompt three'], 'answer_indices': [2, 0, 2]},
+			{'kind': 'MA', 'stem_html': '<p>Choose all that apply.</p>',
+				'choices_html': ['One', 'Two', 'Three'], 'answer_indices': [0, 2]},
+		],
+	}
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
+	def generate_lines(task: dict, pythonpath: str, count: int) -> list:
+		return [f"MC\t<p>{task['label']}?</p>\tYes\tCorrect\tNo\tIncorrect"]
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_lines', generate_lines)
+	chain_task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
+		'generator_format': 'chain', 'topic': 'crosses'}
+	tasks = [{'label': 'Before', 'topic': 'crosses'}, chain_task,
+		{'label': 'After', 'topic': 'crosses'}]
+	sections, answers, sources, skipped = bbq_tasks_to_exam_yaml.collect_questions(
+		tasks, '', bbq_tasks_to_exam_yaml.reject_exam, str(tmp_path / 'exam_files'))
+	assert not skipped
+	assert [len(section['questions']) for section in sections] == [1, 3, 1]
+	assert sources == ['Before', 'chain.py', 'chain.py', 'chain.py', 'After']
+	setup = sections[1]['setup']
+	assert setup[0] == {'text': '<strong>Questions 2&ndash;6</strong>'}
+	assert [line for block in setup[1:] for line in block.get('text', '').splitlines()] == [
+		'Shared evidence.', 'Read all of the evidence.']
+	if setup_table:
+		assert (tmp_path / setup[2]['image']).is_file()
+		assert setup[3] == {'text': 'Read all of the evidence.'}
+	mc, match, ma = sections[1]['questions']
+	assert mc['choices'] == ['First', 'Second']
+	assert ma['choices'] == ['One', 'Two', 'Three']
+	assert match['prompts_list'] == ['Prompt one', 'Prompt two', 'Prompt three']
+	assert match['choices_list'][::2] == ['Option A', 'Option C']
+	assert 'Distractor diagram' in match['choices_list'][1]['html_table']
+	assert pathlib.Path(match['choices_list'][1]['image']).name.startswith(answers[2]['code'])
+	assert (tmp_path / match['choices_list'][1]['image']).is_file()
+	assert ef_tools.question_utils.count_total_questions(sections) == 7
+	assert ef_tools.question_utils.count_total_points(sections) == 5.5
+	yaml_path = tmp_path / 'exam.yml'
+	exam = {'title': 'Chain exam', 'sections': sections}
+	bbq_tasks_to_exam_yaml.write_outputs(exam, answers, sources, str(yaml_path))
+	key_lines = (tmp_path / 'exam-key.txt').read_text().splitlines()
+	assert [line.split('   ')[0] for line in key_lines] == [
+		'1. A', '2. B', 'Q3-5. 3=C 4=A 5=C', '6. A,C', '7. A']
+	docx_path = tmp_path / 'exam.docx'
+	assert yaml_to_exam_docx.build_document(exam, str(docx_path), base_dir=str(tmp_path)) == 7
+	paragraphs = [paragraph.text for paragraph in docx.Document(docx_path).paragraphs]
+	assert paragraphs.count('Shared evidence.') == 1
+	assert '2. Choose one.' in paragraphs
+	assert '7. After?' in paragraphs
+
+
+#============================================
+@pytest.mark.parametrize(('bad_choices', 'error'), [
+	(['<article>Unsupported choice.</article>', 'Two'], 'unsupported HTML tag'),
+	(['<!doctype html>', 'Two'], 'Document is empty'),
+	(['One', 'Two', 'Three', 'Four', 'Five', 'Six'], 'ZipGrade supports A-E only'),
+])
+def test_chain_part_failure_writes_no_group_media(tmp_path: pathlib.Path, monkeypatch: object,
+		bad_choices: list, error: str) -> None:
+	"""A later invalid part reports its position before the chain writes output."""
+	chain = {
+		'setup_html': '<table><tr><td>Shared data.</td></tr></table>',
+		'parts': [
+			{'kind': 'MC', 'stem_html': 'Question one?',
+				'choices_html': ['One', 'Two'], 'answer_indices': [0]},
+			{'kind': 'MC', 'stem_html': 'Question two?',
+				'choices_html': bad_choices, 'answer_indices': [0]},
+		],
+	}
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
+	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
+		'generator_format': 'chain', 'topic': 'crosses'}
+	media_path = tmp_path / 'exam_files'
+	with pytest.raises(ValueError, match=rf'chain\.py: part 2: .*{error}'):
+		bbq_tasks_to_exam_yaml.collect_questions(
+			[task], '', bbq_tasks_to_exam_yaml.reject_exam, str(media_path))
+	assert not media_path.exists()
+
+
+#============================================
+@pytest.mark.parametrize('empty_html', [
+	'<p></p>', '<p><strong>&nbsp;</strong></p>', '<p>&ZeroWidthSpace;</p>',
+])
+@pytest.mark.parametrize(('field', 'location'), [
+	('setup_html', 'setup: setup'),
+	('stem_html', 'part 1: stem'),
+	('choices_html', 'part 1: choice 1'),
+	('prompts_html', 'part 1: prompt 1'),
+])
+def test_chain_rejects_blank_print_entries(field: str, location: str, empty_html: str) -> None:
+	"""A native chain must have printable content in every required field."""
+	part = {
+		'kind': 'MATCH', 'stem_html': 'Match these.',
+		'choices_html': ['One', 'Two'], 'prompts_html': ['First', 'Second'],
+		'answer_indices': [0, 1],
+	}
+	chain = {'setup_html': '<p>Use the evidence.</p>', 'parts': [part]}
+	if field == 'setup_html':
+		chain[field] = empty_html
+	elif field == 'stem_html':
+		part[field] = empty_html
+	else:
+		part[field][0] = empty_html
+	with pytest.raises(ValueError, match=rf'^chain\.py: {location} has no printable content'):
+		ef_tools.bbq_parse.parse_chain(chain, 'chain.py', bbq_tasks_to_exam_yaml.reject_quiz, None)
+
+
+#============================================
+@pytest.mark.parametrize(('setup_html', 'error'), [
+	('<article>Unsupported setup.</article>', 'unsupported HTML tag'),
+	('<p class="unsupported">Setup.</p>', 'authored <p> cannot use a class attribute'),
+	('<img src="data:text/plain,unreadable">', 'cannot identify image file'),
+])
+def test_chain_setup_failure_names_task_and_field(tmp_path: pathlib.Path, monkeypatch: object,
+		setup_html: str, error: str) -> None:
+	"""Both invalid setup and a failed setup write identify the source task."""
+	chain = {
+		'setup_html': setup_html,
+		'parts': [{'kind': 'MC', 'stem_html': 'Question?', 'choices_html': ['One', 'Two'],
+			'answer_indices': [0]}],
+	}
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
+	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
+		'generator_format': 'chain', 'topic': 'crosses'}
+	media_path = tmp_path / 'exam_files'
+	with pytest.raises(ValueError, match=rf'^chain\.py: setup: {error}'):
+		bbq_tasks_to_exam_yaml.collect_questions(
+			[task], '', bbq_tasks_to_exam_yaml.reject_exam, str(media_path))
 
 
 #============================================

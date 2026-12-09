@@ -14,13 +14,17 @@ are positions ("Position 1", "Position 2", ...).
 """
 
 # Standard Library
-import os
 import io
-import random
+import os
 import re
+import json
+import random
+import hashlib
+import unicodedata
 
 # PIP3 modules
 import PIL.Image
+import lxml.etree
 
 # local repo modules
 import ef_tools.bbq_html
@@ -76,7 +80,7 @@ def _clean_choice_fields(raw_choices: list, rendered_images: dict,
 		# a choice or prompt dict holds one image; several sibling tables in
 		# one field have no exam YAML form
 		if len(tables) > 1:
-			raise UnprintableQuestion(f"field {index} holds {len(tables)} tables")
+			raise UnprintableQuestion(f"{field_name} {index + 1} holds {len(tables)} tables")
 		if len(image_refs) > 1:
 			raise ValueError(
 				f"{field_name} {index + 1} has {len(image_refs)} standalone "
@@ -285,8 +289,8 @@ def parse_bbq_line(line: str, math_renderer: object = None, base_url: str = '',
 		parts[1:], f'question {question_code}')
 	rendered_images = {}
 	if math_renderer is not None or '<img' in line:
-		parts = ef_tools.bbq_media.prepare_fields(
-			parts, math_renderer, rendered_images, base_url, f'question {question_code}')
+		parts[1:] = ef_tools.bbq_media.prepare_fields(
+			parts[1:], math_renderer, rendered_images, base_url, f'question {question_code}')
 		code, statement_html = ef_tools.bbq_html.split_question_code(parts[1])
 	if question_type in ('MC', 'MA'):
 		question, letters, choice_tables, prompt_tables = _parse_mc(
@@ -323,7 +327,105 @@ def parse_bbq_line(line: str, math_renderer: object = None, base_url: str = '',
 		'prompt_tables': prompt_tables,
 		'rendered_images': rendered_images,
 	}
+	if question_type in ('MAT', 'ORD') and choice_tables:
+		# BBQ tables retain their input index for filenames after the answer bank is shuffled.
+		record['choice_table_positions'] = {
+			index: LETTERS.index(letters[index]) for index in choice_tables}
 	return record
+
+
+#============================================
+def _chain_entry_has_printable_content(entry: str | dict) -> bool:
+	"""Check native chain content without changing its authored formatting."""
+	if isinstance(entry, dict):
+		if 'image' in entry or 'html_table' in entry:
+			return True
+		entry = entry['text']
+	visible = ef_tools.bbq_html._parse(entry).text_content()
+	return any(not char.isspace() and unicodedata.category(char) not in ('Cc', 'Cf')
+		for char in visible)
+
+
+#============================================
+def _parse_chain_part(part: dict, code: str, renderer: object, base_url: str) -> dict:
+	"""Convert one validated chain part while preserving its authored indices."""
+	choice_fields = part['choices_html']
+	if len(choice_fields) > len(LETTERS):
+		raise UnprintableQuestion(f'print supports at most {len(LETTERS)} lettered choices')
+	fields = [part['stem_html'], *choice_fields, *part.get('prompts_html', [])]
+	rendered_images = {}
+	ef_tools.bbq_html.validate_authored_question_html(fields, 'HTML')
+	stem, *fields = ef_tools.bbq_media.prepare_fields(
+		fields, renderer, rendered_images, base_url, 'HTML')
+	statement = ef_tools.bbq_html.clean_statement_content(stem)
+	if not any(_chain_entry_has_printable_content(block) for block in statement):
+		raise UnprintableQuestion('stem has no printable content')
+	choices, choice_tables = _clean_choice_fields(
+		fields[:len(choice_fields)], rendered_images, 'choice', renderer)
+	question_type = part['kind']
+	prompts = []
+	prompt_tables = {}
+	if question_type == 'MATCH':
+		question_type = 'MAT'
+		prompts, prompt_tables = _clean_choice_fields(
+			fields[len(choice_fields):], rendered_images, 'prompt', renderer)
+		question = {'choices_list': choices, 'prompts_list': prompts}
+	else:
+		question = {'choices': choices}
+	for field, items in (('choice', choices), ('prompt', prompts)):
+		for index, item in enumerate(items, start=1):
+			if not _chain_entry_has_printable_content(item):
+				raise UnprintableQuestion(f'{field} {index} has no printable content')
+	question.update(statement=statement, question_type=question_type)
+	letters = [LETTERS[index] for index in part['answer_indices']]
+	record = {
+		'question': question,
+		'answer': {'code': code, 'type': question_type, 'letters': letters, 'answer_text': ''},
+		'choice_tables': choice_tables,
+		'prompt_tables': prompt_tables,
+		'rendered_images': rendered_images,
+	}
+	return record
+
+
+#============================================
+def parse_chain(chain: dict, label: str, reject_fn: object, renderer: object,
+		base_url: str = '') -> tuple:
+	"""Return the chain code, one prepared setup record, and ordered question records."""
+	content = json.dumps([label, chain], sort_keys=True, separators=(',', ':'))
+	code = 'chain_' + hashlib.sha256(content.encode('utf-8')).hexdigest()[:16]
+	setup_fields = [chain['setup_html']]
+	rendered_images = {}
+	setup_label = f'{label}: setup'
+	try:
+		ef_tools.bbq_html.validate_authored_question_html(setup_fields, setup_label)
+		setup_html, = ef_tools.bbq_media.prepare_fields(
+			setup_fields, renderer, rendered_images, base_url, setup_label)
+		statement = ef_tools.bbq_html.clean_statement_content(setup_html)
+	except (OSError, ValueError, RuntimeError, lxml.etree.LxmlError) as exc:
+		if str(exc).startswith(f'{setup_label}: '):
+			raise
+		raise ValueError(f'{setup_label}: {exc}') from exc
+	if not any(_chain_entry_has_printable_content(block) for block in statement):
+		raise UnprintableQuestion(f'{setup_label}: setup has no printable content')
+	setup_record = {
+		'question': {'statement': statement},
+		'choice_tables': {},
+		'prompt_tables': {},
+		'rendered_images': rendered_images,
+	}
+	records = []
+	for part_number, part in enumerate(chain['parts'], start=1):
+		part_code = f'{code}_{part_number}'
+		try:
+			record = _parse_chain_part(part, part_code, renderer, base_url)
+		except (OSError, ValueError, RuntimeError, lxml.etree.LxmlError) as exc:
+			raise ValueError(f'{label}: part {part_number}: {exc}') from exc
+		reason = reject_fn(record['question'])
+		if reason:
+			raise UnprintableQuestion(f'{label}: part {part_number}: {reason}')
+		records.append(record)
+	return code, setup_record, records
 
 
 #============================================
@@ -351,12 +453,12 @@ def attach_table_images(record: dict, statement_paths: list, choice_paths: dict,
 	for block, path in zip(table_blocks, statement_paths):
 		block['image'] = path
 		block['html_table'] = ef_tools.bbq_media.clean_table_source(block['html_table'])
-	# choice_paths is keyed by the original bbq choice index; for shuffled
-	# matching lists the answer letters recover the printed position
+	choices = question.get('choices', question.get('choices_list', []))
+	choice_positions = record.get('choice_table_positions', {})
 	for index, paths in choice_paths.items():
 		if len(paths) != 1:
 			raise ValueError(f"choice {index} has {len(paths)} tables; one image per choice")
-		target = _choice_dict_for_index(record, index)
+		target = choices[choice_positions.get(index, index)]
 		target['image'] = paths[0]
 		target['html_table'] = ef_tools.bbq_media.clean_table_source(
 			record['choice_tables'][index][0])
@@ -465,19 +567,6 @@ def _save_rendered_image(image_ref: str, image_store: dict, media_dir: str,
 	relative_path = os.path.relpath(path, yaml_dir)
 	saved_images[key] = relative_path
 	return relative_path
-
-
-#============================================
-def _choice_dict_for_index(record: dict, index: int) -> dict:
-	"""Find the choice dict that came from original bbq choice index."""
-	question = record['question']
-	if 'choices' in question:
-		return question['choices'][index]
-	# shuffled matching lists: the dict object identity survived the shuffle,
-	# so locate it by matching the original order through the answer letters
-	letters = record['answer']['letters']
-	position = LETTERS.index(letters[index])
-	return question['choices_list'][position]
 
 
 #============================================

@@ -12,6 +12,8 @@ An optional ``layout`` column carries the exam YAML choice-column setting (1-5).
 Leave it blank for automatic layout; use 1 to put each choice on its own line.
 An optional ``group_size`` takes that many consecutive questions from one draw.
 The first BBQ record ends its shared setup with a visual followed by the first stem.
+Set ``generator_format`` to ``chain`` for a BPQ JSON chain with an explicit shared
+setup and ordered parts. Leave ``group_size`` blank for chains.
 
 Path aliases ({bp_root}, {bp_match}, ...) and script aliases come from
 bbq_settings.yml. A script alias may expand to several scripts; each becomes
@@ -28,13 +30,16 @@ import glob
 import shlex
 import random
 import tempfile
+import contextlib
 import subprocess
+import collections.abc
 
 # PIP3 modules
 import yaml
 
 # local repo modules
 import ef_tools.bbq_parse
+import ef_tools.bpq_chains
 
 
 # yaml-driven generators whose bare-basename input lives beside the script
@@ -163,6 +168,7 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 	Returns:
 		List of task dicts, one per resolved script. A non-empty optional
 		``choice_font`` value and optional ``layout`` are carried into each question.
+		``generator_format`` is included for chain tasks.
 
 	Raises:
 		FileNotFoundError: a resolved script path does not exist.
@@ -191,6 +197,13 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 			if layout and layout not in ('1', '2', '3', '4', '5'):
 				raise ValueError(f"{csv_path}:{reader.line_num}: layout must be an integer from 1 to 5")
 			group_size = (row.get('group_size') or '').strip()
+			generator_format = (row.get('generator_format') or '').strip()
+			if generator_format and generator_format != 'chain':
+				raise ValueError(
+					f"{csv_path}:{reader.line_num}: unknown generator_format {generator_format!r}. "
+					"Use chain or leave the field blank.")
+			if generator_format and group_size:
+				raise ValueError(f"{csv_path}:{reader.line_num}: generator_format chain cannot use group_size")
 			if group_size and (not group_size.isdecimal() or int(group_size) < 2):
 				raise ValueError(f"{csv_path}:{reader.line_num}: group_size must be an integer of at least 2")
 			resolved = resolve_script_alias(script, script_aliases)
@@ -218,6 +231,8 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 					task['layout'] = int(layout)
 				if group_size:
 					task['group_size'] = int(group_size)
+				if generator_format:
+					task['generator_format'] = generator_format
 				tasks.append(task)
 	return tasks
 
@@ -229,8 +244,10 @@ def generate_candidate(task: dict, pythonpath: str) -> str:
 
 
 #============================================
-def generate_lines(task: dict, pythonpath: str, count: int) -> list:
-	"""Read the generator's BBQ output in order from its isolated work directory."""
+@contextlib.contextmanager
+def _generator_output(task: dict, pythonpath: str, count: int, pattern: str,
+		output_label: str) -> collections.abc.Iterator[str]:
+	"""Run one generator in isolation and provide its requested output path."""
 	pool_size = str(count)
 	command = [sys.executable, task['script'], *task['args'], '-d', pool_size, '-x', pool_size]
 	env = dict(os.environ)
@@ -241,15 +258,31 @@ def generate_lines(task: dict, pythonpath: str, count: int) -> list:
 		if completed.returncode != 0:
 			tail = completed.stderr[-STDERR_TAIL_CHARS:]
 			raise RuntimeError(f"{task['label']}: exit {completed.returncode}\n{tail}")
-		outputs = glob.glob(os.path.join(workdir, 'bbq-*-questions.txt'))
+		outputs = sorted(glob.glob(os.path.join(workdir, pattern)))
 		if len(outputs) != 1:
 			names = [os.path.basename(path) for path in outputs]
-			raise RuntimeError(f"{task['label']}: expected one bbq output, found {names}")
-		with open(outputs[0], 'r') as handle:
+			raise RuntimeError(f"{task['label']}: expected one {output_label}, found {names}")
+		yield outputs[0]
+
+
+#============================================
+def generate_lines(task: dict, pythonpath: str, count: int) -> list:
+	"""Read the generator's BBQ output in order from its isolated work directory."""
+	with _generator_output(task, pythonpath, count, 'bbq-*-questions.txt', 'bbq output') as path:
+		with open(path, 'r') as handle:
 			lines = [line for line in handle if line.strip()]
 	if not lines:
 		raise RuntimeError(f"{task['label']}: generator wrote no questions")
 	return lines
+
+
+#============================================
+def generate_chain(task: dict, pythonpath: str) -> dict:
+	"""Read one validated chain from a single generator draw."""
+	pattern = 'bpq-*-chains.json'
+	with _generator_output(task, pythonpath, 1, pattern, pattern) as path:
+		chain = ef_tools.bpq_chains.load_chain(path, task['label'])
+	return chain
 
 
 #============================================

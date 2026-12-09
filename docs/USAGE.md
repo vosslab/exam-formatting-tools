@@ -92,8 +92,10 @@ source source_me.sh && python3 converters/bbq_to_exam_yaml.py \
     -i questions.txt -o generated/questions.yml
 ```
 
-Build a general task-CSV exam. In exam mode, the converter keeps only questions compatible with
-ZipGrade's A-E choices; generator tasks that cannot supply a compatible question are skipped.
+Build a general task-CSV exam. An ordinary generator row contributes one question when it
+supplies a usable candidate. For these rows, exam mode skips generators that cannot supply
+a question compatible with ZipGrade's A-E choices. Grouped rows can contribute several
+questions with one shared setup.
 
 ```bash
 source source_me.sh && python3 converters/bbq_tasks_to_exam_yaml.py --exam \
@@ -102,6 +104,18 @@ source source_me.sh && python3 converters/bbq_tasks_to_exam_yaml.py --exam \
 
 See [../assessment_styles/YAML_EXAM_FORMAT.md](../assessment_styles/YAML_EXAM_FORMAT.md) for the
 YAML schema and [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) for choice layout.
+
+### Shared-setup BPQ chains
+
+Add a `generator_format` column when a task CSV uses native BPQ chains. Set it to `chain` on
+each chain row, point `script` at the chain generator, and leave `group_size` blank. A blank
+`generator_format` uses the existing BBQ task format, including numeric `group_size` where
+the task already uses it. [genetics_final.csv](../task_files/genetics_final.csv)
+
+The task converter requests one complete chain per row. It places the setup once, keeps the
+multiple-choice, multiple-answer, and matching parts in order, and keys one response per
+matching prompt. Matching prompts may reuse a letter. The same A-E limits apply in exam mode,
+and an incompatible chain stops the build with a task-level error. [BPQ chain authoring guide](https://github.com/vosslab/biology-problems/blob/main/docs/QUESTION_CHAIN_FORMAT.md)
 
 ## ZipGrade check
 
