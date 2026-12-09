@@ -2,7 +2,22 @@
 
 import docx
 
+import ef_tools.docx_builder
+import ef_tools.style_loader
 import yaml_to_exam_docx
+
+
+#============================================
+def test_greek_notation_uses_a_font_with_greek_glyphs() -> None:
+	"""Greek letters must survive PDF export when the body face lacks them."""
+	doc = docx.Document()
+	styles = ef_tools.style_loader.load_styles()
+	ef_tools.docx_builder.setup_styles(doc, styles)
+	paragraph = doc.add_paragraph()
+	ef_tools.docx_builder.add_rich_text_runs(paragraph, 'chi-square (&chi;<sup>2</sup>)')
+	assert paragraph.text == 'chi-square (\u03c72)'
+	greek_run = next(run for run in paragraph.runs if '\u03c7' in run.text)
+	assert greek_run.style.font.name == styles['fonts']['symbols']
 
 
 #============================================

@@ -4,6 +4,13 @@ import ef_tools.compact
 
 
 #============================================
+def test_compact_preserves_paragraph_with_bold_opening() -> None:
+	"""A bold opening phrase must not cause the paragraph's ending to be clipped."""
+	text = '<b>Phylogenetic trees</b> are used in genetics.\nThe diagram has four leaves.'
+	assert ef_tools.compact.compact_text(text) == text
+
+
+#============================================
 def test_compact_removes_recognized_hints_and_shrinks_supporting_text() -> None:
 	"""Known headings drive compaction; ordinary prose remains available."""
 	text = (

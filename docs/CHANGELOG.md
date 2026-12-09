@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-09
+
+### Additions and New Features
+
+- Rename the reusable Fun Points page builder to `builders/add_exam_fun_points_page.py`
+  and update the Genetics Final caller for use across exams and classes.
+- Draw the Genetics Final's nonmatching Fun Points items from BPQ's bonus generators.
+  Replace the triangle grid with original SVG cube-chain mental rotation and retain
+  the riddle, sock puzzle, historical disclaimer, and separate one-point maximum.
+- Append a regenerated Fun Points page and its answer key to the Genetics Final draft.
+  Include Disney matching, a riddle, a triangle puzzle, and a sock puzzle, with the
+  historical one-point maximum.
+- Add a regenerable Genetics Final editorial draft from Biology Problems task generators.
+  Use medium presets for topics 01-09 where available and include two easy Gene Trees
+  questions. Generate extra ZipGrade-compatible rows for editorial selection and build
+  the question booklet and instructor key from the same fresh draw.
+
+### Fixes and Maintenance
+
+- Preserve prose that begins with a bold phrase when compacting the printed exam.
+- Let headless LibreOffice use Homebrew's font configuration to resolve the installed
+  assessment fonts during PDF export, and use a named Greek-symbol fallback to keep
+  statistical notation visible.
+
 ## 2026-12-08
 
 ### Behavior or Interface Changes

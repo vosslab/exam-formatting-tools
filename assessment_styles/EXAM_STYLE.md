@@ -78,6 +78,7 @@ must be installed wherever the exam is opened. For text-only choices that need a
 instructor can set `choice_font: IBM Plex Sans Condensed` on that question in exam YAML or the task
 CSV. This is a manual override and leaves other questions on Atkinson Hyperlegible Next. Page
 margins are 0.6 inches, and the header distance is 0.3 inches.
+Greek notation uses the `Exam Symbols` character style with Noto Sans as its glyph fallback.
 
 ### Question styles
 

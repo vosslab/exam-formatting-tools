@@ -6,6 +6,8 @@ fonts:
   # on systems that install both variable and static Atkinson Mono fonts. HTML
   # keeps the family name.
   docx_monospace_face: "Atkinson Hyperlegible Mono Regular"
+  # Atkinson lacks Greek letters; this fallback keeps statistical notation visible.
+  symbols: "Noto Sans"
 
 sizes:
   normal: 10

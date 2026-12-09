@@ -6,6 +6,7 @@ assessment_styles/exam_styles.yaml rather than being hardcoded.
 
 # Standard Library
 import datetime
+import re
 
 # Pip Modules
 import docx
@@ -193,6 +194,8 @@ def setup_styles(doc: docx.Document, styles: dict) -> None:
 	boilerplate.font.size = docx.shared.Pt(sizes['normal'])
 	boilerplate.font.bold = False
 	boilerplate.font.italic = False
+	symbols = doc.styles.add_style('Exam Symbols', docx.enum.style.WD_STYLE_TYPE.CHARACTER)
+	set_font_with_fallback(symbols, fonts['symbols'], fonts['symbols'])
 	for style in (h1, doc.styles.add_style(
 			'Exam Score', docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)):
 		if style.name == 'Exam Score':
@@ -448,6 +451,8 @@ def add_rich_text_runs(para: object, text: str,
 		if not flat_text:
 			continue
 		run = para.add_run(flat_text)
+		if re.search(r'[\u0370-\u03ff]', flat_text):
+			run.style = para.part.styles['Exam Symbols']
 		if font_family and 'code' not in tags:
 			run.font.name = font_family
 		if 'code' in tags:

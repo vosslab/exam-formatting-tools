@@ -9,6 +9,14 @@ test -f "$DOCX_FILE"
 mkdir -p "$OUTPUT_DIR"
 PDF_FILE="$OUTPUT_DIR/$(basename "${DOCX_FILE%.docx}").pdf"
 
+# Let headless LibreOffice discover the installed assessment fonts on macOS.
+if [[ -z "${FONTCONFIG_FILE:-}" ]] && command -v brew >/dev/null; then
+  BREW_FONT_CONFIG="$(brew --prefix)/etc/fonts/fonts.conf"
+  if [[ -r "$BREW_FONT_CONFIG" ]]; then
+    export FONTCONFIG_FILE="$BREW_FONT_CONFIG"
+  fi
+fi
+
 CONVERT_OPTIONS="pdf:writer_pdf_Export:{"\
 "\"Quality\":{\"type\":\"long\",\"value\":\"70\"},"\
 "\"ReduceImageResolution\":{\"type\":\"boolean\",\"value\":\"true\"},"\

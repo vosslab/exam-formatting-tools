@@ -10,7 +10,7 @@ HINT_HEADINGS = {
 SMALL_HEADINGS = {
 	'background', 'background information', 'characteristics of recessive phenotypes',
 }
-_HEADING_RE = re.compile(r'^<b>(.*?)</b>(?:\s.*)?$', re.IGNORECASE)
+_HEADING_RE = re.compile(r'^<b>(.*?)</b>(\s.*)?$', re.IGNORECASE)
 
 
 #============================================
@@ -61,7 +61,8 @@ def compact_text(text: str) -> str:
 			supporting_content_index = None
 	joined = []
 	for line in result:
-		if joined and _heading_text(joined[-1]) and not _heading_text(line):
+		previous_heading = _HEADING_RE.fullmatch(joined[-1].strip()) if joined else None
+		if previous_heading and previous_heading.group(2) is None and not _heading_text(line):
 			joined[-1] = joined[-1].rstrip()[:-4] + ': </b>' + line
 		else:
 			joined.append(line)
