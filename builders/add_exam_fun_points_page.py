@@ -45,6 +45,8 @@ def add_generated_question(document: docx.Document, heading: str, record: dict,
 				paragraph.add_run(), str(image_path), width=Inches(6.5))
 	if record['answer']['type'] == 'MC':
 		add_paragraph(document, 'Answer (A-D): ______')
+	else:
+		add_paragraph(document, 'Answer: ____________________')
 
 
 def main() -> None:
@@ -62,7 +64,7 @@ def main() -> None:
 	bonus_root = paths['bp_root'] + '/bonus-problems/'
 	riddle = generate_record(bonus_root + 'riddles.py', [], pythonpath)
 	rotation = generate_record(bonus_root + 'mental_rotation.py', [], pythonpath)
-	socks = generate_record(bonus_root + 'matching_socks.py', [], pythonpath)
+	procedural = generate_record(bonus_root + 'procedural_puzzles.py', [], pythonpath)
 
 	document = docx.Document(args.document)
 	heading = document.add_paragraph('Fun Points (1 point each; maximum 1 point; you may answer all)')
@@ -86,7 +88,7 @@ def main() -> None:
 	media_dir = args.document.parent / (args.document.stem + '_files')
 	add_generated_question(document, '2. Solve the riddle.', riddle, media_dir)
 	add_generated_question(document, '3. Mental rotation.', rotation, media_dir)
-	add_generated_question(document, '4. Sock drawer.', socks, media_dir)
+	add_generated_question(document, '4. Procedural puzzle.', procedural, media_dir)
 	document.save(args.document)
 
 	with args.key.open('a') as handle:
@@ -96,7 +98,7 @@ def main() -> None:
 				in enumerate(record['answer']['letters'])) + '\n')
 		handle.write(f"2. {riddle['answer']['answer_text']}\n")
 		handle.write(f"3. Object {rotation['answer']['letters'][0]}\n")
-		handle.write(f"4. {float(socks['answer']['answer_text']):g} socks.\n")
+		handle.write(f"4. {float(procedural['answer']['answer_text']):g}\n")
 
 
 if __name__ == '__main__':

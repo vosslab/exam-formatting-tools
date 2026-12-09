@@ -4,6 +4,9 @@
 
 ### Additions and New Features
 
+- Draw the fourth Fun Points item from BPQ's generated procedural puzzles, favoring
+  pigeonhole problems alongside nugget orders and river crossings. Print an open-answer
+  blank and keep the generated key independent of the puzzle's units.
 - Embed full static Atkinson Hyperlegible Next and Mono faces in generated DOCX exams,
   including bold and italic faces, with Noto Sans for Greek notation. Bundle upstream
   fonts and licenses; retain complete fonts for editing and subsequent Word saves.
