@@ -4,6 +4,16 @@
 
 ### Additions and New Features
 
+- Draw the Genetics Quiz 5 ploidy, nondisjunction, and gamete-fusion questions from
+  their standalone BPQ generators.
+
+- Rebuild the riddle locomotive in a single low front three-quarter perspective, with a
+  projecting two-sided cowcatcher and iron bars that follow its forward slope.
+
+- Replace the riddle monorail with a low frontal bottle-green steam locomotive: amber-eyed
+  boiler door, tall flared chimney, visible driving gear, red buffers and open iron cowcatcher.
+  Preserve the editable riddle bubble and update its generated accessible description.
+
 - Refresh the riddle artwork with MONO approaching head-on in weathered blue steel; retain the selected riddle and key.
 
 - Use twelve Disney matches with short lettered movie choices, numbered plot clues, and a nine-of-twelve key.
