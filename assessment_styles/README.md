@@ -47,13 +47,24 @@ Local task CSVs hold only assessment-specific selections and settings.
 
 ## Reference archive names
 
+Use `final` for a cumulative semester exam, regardless of how many earlier exams there are.
+Use numbered labels for the other exams. Identify coverage from titles and content.
+
+| Course | Exam sequence | Last exam's coverage |
+| --- | --- | --- |
+| Biochemistry (BCHM 355/455) | `exam1`, `exam2`, `final`, or `exam1`, `final` | Cumulative semester final |
+| Cellular and molecular biology (BIOL 301) | `exam1`, `exam2`, `exam3` | `exam3` covers the last third of the course |
+
+Existing midterm files keep `exam1` for now; choosing between `exam1` and `midterm`
+for a course's single midsemester exam remains open.
+
 Name past exams in `ARTIFACTS/` and `past-exams/` as
 `YEAR_semester_coursename_testname_part.ext`, omitting the part when unnecessary.
 Use underscores between fields and hyphens within fields. Use the exam's own year and
 semester; use `undated` or `unknown` when unestablished. An export date or the folder
 where an old exam was reused does not establish its date. Examples:
 `2019_fall_genetics_exam1.pdf`, `2026_spring_biochemistry_exam1.docx`, and
-`2019_fall_biochemistry_exam2_part-a.pdf`. Corresponding PDF, DOCX, and ODT files share a stem.
+`2019_fall_biochemistry_final_part-a.pdf`. Corresponding PDF, DOCX, and ODT files share a stem.
 Keep the current corrected copy under the plain name. Retain distinct forms and parts
 with qualifiers such as `form-a` or `part-a`; remove superseded copies and workflow labels.
 See the [past-exam index](../past-exams/README.md) for courses and searchable text.

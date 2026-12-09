@@ -1,6 +1,6 @@
-# 2017 spring biochemistry exam2: searchable exam text
+# 2017 spring biochemistry final: searchable exam text
 
-Sources: `2017_spring_biochemistry_exam2.pdf`, `2017_spring_biochemistry_exam2_part-a.odt`. Converted 2026-10-13.
+Sources: `2017_spring_biochemistry_final.pdf`, `2017_spring_biochemistry_final_part-a.odt`. Converted 2026-10-13.
 
 Lossy, image-free reference. The PDF is the question-numbering authority. Original wording, choices, tables and source page locations are retained as extracted text. Figures, molecular structures, graphs, colors, blank answer space and graphical table borders are omitted; consult the PDF for their exact content. Fixed-width blocks preserve extracted choice and table alignment. ASCII math is normalized, so stacked fractions, superscripts and diagram-dependent prompts can remain ambiguous. Source errors are preserved, not silently corrected.
 

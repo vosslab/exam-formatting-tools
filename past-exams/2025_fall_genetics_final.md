@@ -1,6 +1,6 @@
-# 2025 fall genetics exam2: searchable exam text
+# 2025 fall genetics final: searchable exam text
 
-Source: `2025_fall_genetics_exam2.pdf`. Converted 2026-10-13.
+Source: `2025_fall_genetics_final.pdf`. Converted 2026-10-13.
 
 Lossy, image-free reference. Original question numbering, choices and wording are retained.
 Figures, color, blank answer space and graphical table borders are omitted. Text-only

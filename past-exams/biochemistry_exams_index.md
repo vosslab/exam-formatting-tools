@@ -1,7 +1,9 @@
 # Biochemistry exams
 
-Current corrected copies for BCHM 355/455. Forms and parts belong to their numbered exam.
-The final is exam 2 in 2011, 2012, 2017, 2018 and 2019; it is exam 3 in 2013 and 2026.
+Current corrected copies for BCHM 355/455. The course has one or two midsemester exams
+followed by a cumulative final. Forms and parts belong to their corresponding exam.
+Explicitly identified semester finals use `final` in their filenames. The 2011 and 2012
+covers identify numbered Exam 2 and list later chapters, so those retain `exam2`.
 
 ## Exams
 
@@ -14,22 +16,22 @@ The final is exam 2 in 2011, 2012, 2017, 2018 and 2019; it is exam 3 in 2013 and
 | 2012 fall biochemistry exam2 | [Markdown](2012_fall_biochemistry_exam2.md) | `ARTIFACTS/2012_fall_biochemistry_exam2.pdf` |
 | 2013 fall biochemistry exam1 | [Markdown](2013_fall_biochemistry_exam1.md) | `ARTIFACTS/2013_fall_biochemistry_exam1.pdf` |
 | 2013 fall biochemistry exam2 | [Markdown](2013_fall_biochemistry_exam2.md) | `ARTIFACTS/2013_fall_biochemistry_exam2.pdf` |
-| 2013 fall biochemistry exam3 | [Markdown](2013_fall_biochemistry_exam3.md) | `ARTIFACTS/2013_fall_biochemistry_exam3.pdf` |
+| 2013 fall biochemistry final | [Markdown](2013_fall_biochemistry_final.md) | `ARTIFACTS/2013_fall_biochemistry_final.pdf` |
 | 2017 spring biochemistry exam1 form-a | [Markdown](2017_spring_biochemistry_exam1_form-a.md) | `ARTIFACTS/2017_spring_biochemistry_exam1_form-a.pdf` |
 | 2017 spring biochemistry exam1 form-b | [Markdown](2017_spring_biochemistry_exam1_form-b.md) | `ARTIFACTS/2017_spring_biochemistry_exam1_form-b.pdf` |
-| 2017 spring biochemistry exam2 | [Markdown](2017_spring_biochemistry_exam2.md) | `ARTIFACTS/2017_spring_biochemistry_exam2.pdf` |
+| 2017 spring biochemistry final | [Markdown](2017_spring_biochemistry_final.md) | `ARTIFACTS/2017_spring_biochemistry_final.pdf` |
 | 2018 fall biochemistry exam1 | [Markdown](2018_fall_biochemistry_exam1.md) | `ARTIFACTS/2018_fall_biochemistry_exam1.pdf` |
-| 2018 fall biochemistry exam2 part-a | [Markdown](2018_fall_biochemistry_exam2_part-a.md) | `ARTIFACTS/2018_fall_biochemistry_exam2_part-a.pdf` |
-| 2018 fall biochemistry exam2 part-b | [Markdown](2018_fall_biochemistry_exam2_part-b.md) | `ARTIFACTS/2018_fall_biochemistry_exam2_part-b.pdf` |
+| 2018 fall biochemistry final part-a | [Markdown](2018_fall_biochemistry_final_part-a.md) | `ARTIFACTS/2018_fall_biochemistry_final_part-a.pdf` |
+| 2018 fall biochemistry final part-b | [Markdown](2018_fall_biochemistry_final_part-b.md) | `ARTIFACTS/2018_fall_biochemistry_final_part-b.pdf` |
 | 2018 spring biochemistry exam1 | [Markdown](2018_spring_biochemistry_exam1.md) | `ARTIFACTS/2018_spring_biochemistry_exam1.pdf` |
-| 2018 spring biochemistry exam2 part-a | [Markdown](2018_spring_biochemistry_exam2_part-a.md) | `ARTIFACTS/2018_spring_biochemistry_exam2_part-a.pdf` |
-| 2018 spring biochemistry exam2 part-b | [Markdown](2018_spring_biochemistry_exam2_part-b.md) | `ARTIFACTS/2018_spring_biochemistry_exam2_part-b.pdf` |
+| 2018 spring biochemistry final part-a | [Markdown](2018_spring_biochemistry_final_part-a.md) | `ARTIFACTS/2018_spring_biochemistry_final_part-a.pdf` |
+| 2018 spring biochemistry final part-b | [Markdown](2018_spring_biochemistry_final_part-b.md) | `ARTIFACTS/2018_spring_biochemistry_final_part-b.pdf` |
 | 2019 fall biochemistry exam1 | [Markdown](2019_fall_biochemistry_exam1.md) | `ARTIFACTS/2019_fall_biochemistry_exam1.pdf` |
-| 2019 fall biochemistry exam2 part-a | [Markdown](2019_fall_biochemistry_exam2_part-a.md) | `ARTIFACTS/2019_fall_biochemistry_exam2_part-a.pdf` |
-| 2019 fall biochemistry exam2 part-b | [Markdown](2019_fall_biochemistry_exam2_part-b.md) | `ARTIFACTS/2019_fall_biochemistry_exam2_part-b.pdf` |
+| 2019 fall biochemistry final part-a | [Markdown](2019_fall_biochemistry_final_part-a.md) | `ARTIFACTS/2019_fall_biochemistry_final_part-a.pdf` |
+| 2019 fall biochemistry final part-b | [Markdown](2019_fall_biochemistry_final_part-b.md) | `ARTIFACTS/2019_fall_biochemistry_final_part-b.pdf` |
 | 2026 spring biochemistry exam1 | [Markdown](2026_spring_biochemistry_exam1.md) | `ARTIFACTS/2026_spring_biochemistry_exam1.pdf` |
 | 2026 spring biochemistry exam2 | [Markdown](2026_spring_biochemistry_exam2.md) | `ARTIFACTS/2026_spring_biochemistry_exam2.pdf` |
-| 2026 spring biochemistry exam3 | [Markdown](2026_spring_biochemistry_exam3.md) | `ARTIFACTS/2026_spring_biochemistry_exam3.pdf` |
+| 2026 spring biochemistry final | [Markdown](2026_spring_biochemistry_final.md) | `ARTIFACTS/2026_spring_biochemistry_final.pdf` |
 
 ## Undated drafts
 
@@ -53,8 +55,8 @@ configuration metadata rather than the question stems; their damaged text layers
 | 2021 unknown biochemistry exam1 part-b-inventory | [Markdown](2021_unknown_biochemistry_exam1_part-b-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_exam1_part-b-inventory.pdf` |
 | 2021 unknown biochemistry exam2 part-a-inventory | [Markdown](2021_unknown_biochemistry_exam2_part-a-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_exam2_part-a-inventory.pdf` |
 | 2021 unknown biochemistry exam2 part-b-inventory | [Markdown](2021_unknown_biochemistry_exam2_part-b-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_exam2_part-b-inventory.pdf` |
-| 2021 unknown biochemistry exam3 part-a-inventory | [Markdown](2021_unknown_biochemistry_exam3_part-a-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_exam3_part-a-inventory.pdf` |
-| 2021 unknown biochemistry exam3 part-b-inventory | [Markdown](2021_unknown_biochemistry_exam3_part-b-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_exam3_part-b-inventory.pdf` |
+| 2021 unknown biochemistry final part-a-inventory | [Markdown](2021_unknown_biochemistry_final_part-a-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_final_part-a-inventory.pdf` |
+| 2021 unknown biochemistry final part-b-inventory | [Markdown](2021_unknown_biochemistry_final_part-b-inventory.md) | `ARTIFACTS/2021_unknown_biochemistry_final_part-b-inventory.pdf` |
 
 ## Scanned instructor key
 

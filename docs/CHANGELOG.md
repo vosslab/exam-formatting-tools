@@ -38,6 +38,15 @@
 
 ### Fixes and Maintenance
 
+- Prefix numbered task section headings with `Topic`, such as
+  `Topic 04. Mendelian Genetics`, in newly generated exams and the current final draft.
+- Clarify Atkinson's limited Greek coverage: the bundled Next and Mono fonts include
+  delta, omega, mu and pi, while alpha, beta and chi need a fallback. Keep the current
+  Noto Sans setting while the alternative Greek font remains undecided.
+- Use `final` for identified cumulative biochemistry and genetics finals in both the
+  Markdown collection and `ARTIFACTS/`; update indexes and source references. Retain
+  numbered Exam 2 sources and BIOL 301's noncumulative `exam3`, and document course
+  sequences while leaving the single-midterm naming choice open.
 - Build the Genetics Final YAML, DOCX, sharing copy, key, PDF and media directly in
   `generated/`, removing the temporary staging directory and final move operations.
 - Mark the reusable Fun Points page builder executable to match its command-line shebang.

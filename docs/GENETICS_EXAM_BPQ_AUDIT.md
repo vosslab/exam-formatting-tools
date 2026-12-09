@@ -247,7 +247,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2016 final
 
-[2016_fall_genetics_exam2.md](../past-exams/2016_fall_genetics_exam2.md), 11 PDF pages.
+[2016_fall_genetics_final.md](../past-exams/2016_fall_genetics_final.md), 11 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -277,7 +277,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2017 final
 
-[2017_fall_genetics_exam2.md](../past-exams/2017_fall_genetics_exam2.md), 15 PDF pages.
+[2017_fall_genetics_final.md](../past-exams/2017_fall_genetics_final.md), 15 PDF pages.
 This whole exam was absent from the prior audit's inventory.
 
 | Location | Content accounted for |
@@ -309,7 +309,7 @@ This whole exam was absent from the prior audit's inventory.
 
 ### 2018 final
 
-[2018_fall_genetics_exam2.md](../past-exams/2018_fall_genetics_exam2.md), 16 PDF pages.
+[2018_fall_genetics_final.md](../past-exams/2018_fall_genetics_final.md), 16 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -340,7 +340,7 @@ This whole exam was absent from the prior audit's inventory.
 
 ### 2019 final
 
-[2019_fall_genetics_exam2.md](../past-exams/2019_fall_genetics_exam2.md), 18 PDF pages;
+[2019_fall_genetics_final.md](../past-exams/2019_fall_genetics_final.md), 18 PDF pages;
 DOCX and ODT corroborate the additional draft material as well as the main exam.
 
 | Location | Content accounted for |
@@ -375,7 +375,7 @@ DOCX and ODT corroborate the additional draft material as well as the main exam.
 
 ### 2025 final
 
-[2025_fall_genetics_exam2.md](../past-exams/2025_fall_genetics_exam2.md), 18 PDF pages.
+[2025_fall_genetics_final.md](../past-exams/2025_fall_genetics_final.md), 18 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |

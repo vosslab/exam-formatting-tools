@@ -5,6 +5,7 @@ Problems Website genetics task files. The `source` column identifies the origina
 CSV and line or a Biology Problems supplement. The draft covers topics 01-09 and two easy
 topic 11 tasks, one distance matrix and one topology comparison. It excludes topic 10,
 Population Genetics.
+Section headings use `Topic NN. Title`, such as `Topic 04. Mendelian Genetics`.
 
 The task list uses BPQ's multiple-choice variants for selected free-response website
 tasks and caps printed choice banks at A-E. It omits configurations that emit free

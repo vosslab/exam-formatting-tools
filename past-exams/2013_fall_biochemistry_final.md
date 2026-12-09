@@ -1,6 +1,6 @@
-# 2013 fall biochemistry exam3: searchable exam text
+# 2013 fall biochemistry final: searchable exam text
 
-Sources: `2013_fall_biochemistry_exam3.pdf`, `2013_fall_biochemistry_exam3.odt`. Converted 2026-10-13.
+Sources: `2013_fall_biochemistry_final.pdf`, `2013_fall_biochemistry_final.odt`. Converted 2026-10-13.
 
 Lossy, image-free reference. The PDF is the question-numbering authority. Original wording, choices, tables and source page locations are retained as extracted text. Figures, molecular structures, graphs, colors, blank answer space and graphical table borders are omitted; consult the PDF for their exact content. Fixed-width blocks preserve extracted choice and table alignment. ASCII math is normalized, so stacked fractions, superscripts and diagram-dependent prompts can remain ambiguous. Source errors are preserved, not silently corrected.
 

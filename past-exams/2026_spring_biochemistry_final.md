@@ -1,6 +1,6 @@
-# 2026 spring biochemistry exam3: searchable exam text
+# 2026 spring biochemistry final: searchable exam text
 
-Sources: `2026_spring_biochemistry_exam3.pdf`, `2026_spring_biochemistry_exam3.odt`. Converted 2026-10-13.
+Sources: `2026_spring_biochemistry_final.pdf`, `2026_spring_biochemistry_final.odt`. Converted 2026-10-13.
 
 The PDF title states Spring 2026. The native ODT was last edited and printed 2026-05-07; its inherited 2013 creation timestamp is template provenance.
 

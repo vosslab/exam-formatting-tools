@@ -97,8 +97,10 @@ def reject_exam(question: dict) -> str:
 
 #============================================
 def chapter_label(topic: str) -> str:
-	"""Turn a CSV topic such as dna_structure into a chapter heading."""
+	"""Format CSV topics, giving numbered headings an explicit Topic prefix."""
 	label = topic.replace('_', ' ')
+	if label.partition('. ')[0].isdigit():
+		label = 'Topic ' + label
 	return label[:1].upper() + label[1:]
 
 

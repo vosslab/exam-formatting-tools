@@ -17,7 +17,7 @@ are removed; distinct forms and exam parts remain separate. Binary sources stay 
 Use `YEAR_semester_coursename_testname_part.md`, with an optional part or form:
 
 - `2018_fall_biochemistry_exam1.md`
-- `2019_fall_biochemistry_exam2_part-a.md`
+- `2019_fall_biochemistry_final_part-a.md`
 - `2011_fall_biochemistry_exam1_form-b.md`
 
 Underscores separate fields; hyphens join words inside a field. Source binaries use
@@ -25,6 +25,10 @@ the same stem with `.pdf`, `.docx` or `.odt`. The current version uses the plain
 A combined exam may also have an editable source for only one part.
 Course names are `genetics`, `biochemistry` and `cellular-molecular-biology` for the
 courses above; other courses should use their own name or course code.
+
+Use `final` for cumulative semester exams. BIOL 301's noncumulative third exam uses
+`exam3`. Course sequences and the open midterm naming choice are documented in
+[assessment_styles/README.md](../assessment_styles/README.md).
 
 Use `undated` for an unestablished year and `unknown` for an unestablished semester.
 Identify exams from their titles and content; copying a file into another year's course
@@ -34,6 +38,7 @@ folder or re-exporting it does not establish a new administration date.
 
 The covers identify 2020 exam 1 (chapters 2-7, 27) and 2018 exam 3 (chapters 16-19).
 Their semester is not established; the 2026 PDF export dates are not exam dates.
+BIOL 301 uses exam1, exam2 and exam3; exam3 covers only the last third of the course.
 
 | Exam | Text | Source |
 | --- | --- | --- |

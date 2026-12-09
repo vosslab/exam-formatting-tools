@@ -20,6 +20,10 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - `ARTIFACTS/` is my collection of past exams, not a historical record. Keep the updated
   corrected copy and distinct forms or parts. I do not need checksum ledgers, rename maps
   or fidelity tracking. Use the naming convention in [assessment_styles/README.md](../assessment_styles/README.md).
+- Biochemistry has exam1, exam2 and final, or one midterm and final. Its final is cumulative.
+  BIOL 301 always has exam1, exam2 and exam3; exam3 covers only the last third of the course.
+- Use `final` for a semester-cumulative exam and `exam3` for a noncumulative third exam.
+  I am still undecided between `exam1` and `midterm` for the single midsemester exam.
 - My quizzes have a style and my exams have a style. Document those general conventions
   separately from the subject or individual assessment.
 - There are no calculators on quizzes or exams. Show the arithmetic and evaluated results
@@ -40,6 +44,8 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - For exams, track the number of ZipGrade answer rows separately from
   points. My ZipGrade form has only 100 question bubble rows.
 - I prefer to keep point values out of headings for assignments, exams, and quizzes.
+- Start numbered section headings with `Chapter` or `Topic`, for example
+  `Topic 04. Mendelian Genetics`.
 - Human Guidance is for durable, reusable preferences, not one-off task instructions.
 
 - I use LibreOffice Writer to open generated DOCX files; DOCX is an intermediate because its

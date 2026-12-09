@@ -1,6 +1,6 @@
-# 2021 unknown biochemistry exam3 part-b-inventory: searchable exam text
+# 2021 unknown biochemistry final part-b-inventory: searchable exam text
 
-Sources: `ARTIFACTS/2021_unknown_biochemistry_exam3_part-b-inventory.pdf`. Converted 2026-12-09.
+Sources: `ARTIFACTS/2021_unknown_biochemistry_final_part-b-inventory.pdf`. Converted 2026-12-09.
 
 Searchable text preserves source wording and exposed question numbering. Figures, chemical structures, colors, handwriting and exact visual layout require the original source. Source errors are retained.
 
