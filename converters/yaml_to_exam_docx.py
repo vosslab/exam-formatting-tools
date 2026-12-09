@@ -28,6 +28,7 @@ import ef_tools.exam_defaults
 import ef_tools.question_utils
 import ef_tools.docx_images
 import ef_tools.docx_builder
+import ef_tools.docx_fonts
 import ef_tools.docx_duplex
 import ef_tools.docx_choice_builder
 import ef_tools.docx_table_builder
@@ -498,6 +499,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	if duplex_cut:
 		ef_tools.docx_duplex.apply_cut_layout(doc, question_starts)
 	ef_tools.docx_builder.remove_temporary_code_style(doc)
+	ef_tools.docx_fonts.embed_fonts(doc, styles['fonts'])
 	doc.save(output_path)
 	return question_total
 

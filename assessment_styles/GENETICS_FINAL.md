@@ -31,6 +31,13 @@ Each build invokes the Biology Problems generators and replaces the draft YAML, 
 DOCX, PDF, and instructor key under `generated/`. The task list fixes the question families
 and topic order. The generators draw the actual questions and choices on each run.
 
+All generated DOCX exams embed complete Regular, Bold, Italic and Bold Italic faces for
+Atkinson Hyperlegible Next and Mono, plus Noto Sans for Greek notation. The builder also
+creates `generated/genetics_final_draft_editable.docx` for sharing with another instructor.
+It includes a short Mac font-installation note to remove before printing. The student
+booklet and PDF have no instructor note. The sharing copy contains the same question draw
+and Fun Points page as the booklet.
+
 ## Review the draft
 
 The draft contains extra questions for editorial review. Use the printed question numbers

@@ -85,14 +85,14 @@ The existing genetics task lists cover nearly all *major course chapters*. Most 
 
 | Source | Pages | Audit status |
 | --- | ---: | --- |
-| `2016_genetics_midterm.pdf` | 13 | Exam PDF inspected |
-| `2016_genetics_final.pdf` | 11 | Exam PDF inspected |
-| `2017_genetics_midterm.pdf` | 13 | Exam PDF inspected |
-| `2018_genetics_final.pdf` | 16 | Exam PDF inspected |
-| `2019_genetics_midterm.pdf` | 14 | Exam PDF inspected |
-| `2019_genetics_final.pdf` | 18 | Exam PDF inspected |
-| `2025_genetics_midterm.pdf` | 13 | Exam PDF inspected |
-| `2025_genetics_final.pdf` | 18 | Exam PDF inspected |
+| `2016_fall_genetics_exam1.pdf` | 13 | Exam PDF inspected |
+| `2016_fall_genetics_exam2.pdf` | 11 | Exam PDF inspected |
+| `2017_fall_genetics_exam1.pdf` | 13 | Exam PDF inspected |
+| `2018_fall_genetics_exam2.pdf` | 16 | Exam PDF inspected |
+| `2019_fall_genetics_exam1.pdf` | 14 | Exam PDF inspected |
+| `2019_fall_genetics_exam2.pdf` | 18 | Exam PDF inspected |
+| `2025_fall_genetics_exam1.pdf` | 13 | Exam PDF inspected |
+| `2025_fall_genetics_exam2.pdf` | 18 | Exam PDF inspected |
 | `genetics_tasks1.csv`, `genetics_tasks2.csv` | n/a | Configured BPQ task inventories inspected |
 | 2019/2025 ODT and DOCX sources; `genetics_exam_sources.tsv` | n/a | Not supplied, not inspected |
 | BPQ Python/YAML implementations and generated output | n/a | Not supplied, not inspected |

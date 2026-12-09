@@ -32,7 +32,7 @@ spacing:
   # its own line, so it needs no lead-in space and only a thin gap below.
   heading_space_before: 0.0
   heading_space_after: 0.04
-  # Question Heading indent/hanging match ARTIFACTS exam1.odt (0.2 in / -0.2 in).
+  # Question Heading indent/hanging match ARTIFACTS 2020_unknown_cellular-molecular-biology_exam1.odt (0.2 in / -0.2 in).
   question_indent: 0.2
   question_hanging: -0.2
   # space_before 0.12 in and space_after 0.05 in mirror the artifact's

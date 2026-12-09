@@ -17,6 +17,7 @@ python3 converters/bbq_tasks_to_exam_yaml.py --exam \
 python3 converters/yaml_to_exam_docx.py --keep-questions-together --paper-size letter \
 	-i "$stage_dir/$stem.yaml" -o "$stage_dir/$stem.docx"
 python3 builders/add_exam_fun_points_page.py "$stage_dir/$stem.docx" "$stage_dir/$stem-key.txt"
+python3 converters/make_editable_exam_copy.py "$stage_dir/$stem.docx" "$stage_dir/${stem}_editable.docx"
 bash converters/docx_to_pdf.sh "$stage_dir/$stem.docx" "$stage_dir" 300
 
 if [[ -d "generated/${stem}_files" ]]; then
@@ -24,3 +25,4 @@ if [[ -d "generated/${stem}_files" ]]; then
 fi
 mv "$stage_dir/${stem}_files" generated/
 mv -f "$stage_dir/$stem".{yaml,docx,pdf} "$stage_dir/$stem-key.txt" generated/
+mv -f "$stage_dir/${stem}_editable.docx" generated/

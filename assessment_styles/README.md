@@ -47,16 +47,17 @@ Local task CSVs hold only assessment-specific selections and settings.
 
 ## Reference archive names
 
-Name assessment files in `ARTIFACTS/` as `YEAR_subject_assessment.ext`, using lowercase
-subject and assessment names with underscores. Use the year printed in the exam title,
-not an export date or the folder where an old exam was reused. Examples:
-`2019_genetics_midterm.pdf`, `2026_biochemistry_exam1.docx`, and
-`2019_biochemistry_final_part_a.pdf`. Corresponding PDF, DOCX, and ODT files share a stem.
-Use meaningful qualifiers such as `part_a`; omit workflow labels such as `edit` or `best_version`.
+Name past exams in `ARTIFACTS/` and `past-exams/` as
+`YEAR_semester_coursename_testname_part.ext`, omitting the part when unnecessary.
+Use underscores between fields and hyphens within fields. Use the exam's own year and
+semester; use `undated` or `unknown` when unestablished. An export date or the folder
+where an old exam was reused does not establish its date. Examples:
+`2019_fall_genetics_exam1.pdf`, `2026_spring_biochemistry_exam1.docx`, and
+`2019_fall_biochemistry_exam2_part-a.pdf`. Corresponding PDF, DOCX, and ODT files share a stem.
+Keep the current corrected copy under the plain name. Retain distinct forms and parts
+with qualifiers such as `form-a` or `part-a`; remove superseded copies and workflow labels.
+See the [past-exam index](../past-exams/README.md) for courses and searchable text.
 
-For the genetics archive curation, retain complete representative exams and group alternate
-forms and revised exports by substantive content. Set-aside imports are preserved outside
-ARTIFACTS in `output_genetics_archive_review/set_aside/`. The archive's
-`genetics_exam_sources.tsv` records imported source paths, and `artifact_renames.tsv`
-records the naming migration. The 2018 midterm is set aside because its export has only
-10 of its stated 11 pages.
+This is a working collection of past exams, rather than a history of edits. Check exam
+titles and content when consolidating copies reused across course folders. Checksum
+ledgers, rename maps and fidelity records are not part of the collection.

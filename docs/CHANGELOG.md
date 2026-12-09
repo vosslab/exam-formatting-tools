@@ -4,6 +4,18 @@
 
 ### Additions and New Features
 
+- Embed full static Atkinson Hyperlegible Next and Mono faces in generated DOCX exams,
+  including bold and italic faces, with Noto Sans for Greek notation. Bundle upstream
+  fonts and licenses; retain complete fonts for editing and subsequent Word saves.
+- Build a Genetics Final editable sharing copy with a removable Mac font-installation
+  note explaining Atkinson's distinctive characters. Keep the student booklet separate.
+- Consolidate past exams in tracked `past-exams/` with 45 searchable companions and
+  course indexes. Include BIOL 301, undated biochemistry drafts, Blackboard inventories
+  and a scanned instructor key alongside genetics and biochemistry exams.
+- Apply `YEAR_semester_coursename_testname_part` names to Markdown and `ARTIFACTS/`
+  sources. Keep corrected versions under plain names, remove superseded copies and
+  import receipts, and retain distinct forms and parts. Mark unestablished dates as
+  `undated` or `unknown`; update links and source-file line-limit overrides.
 - Rename the reusable Fun Points page builder to `builders/add_exam_fun_points_page.py`
   and update the Genetics Final caller for use across exams and classes.
 - Draw the Genetics Final's nonmatching Fun Points items from BPQ's bonus generators.
@@ -19,6 +31,7 @@
 
 ### Fixes and Maintenance
 
+- Mark the reusable Fun Points page builder executable to match its command-line shebang.
 - Preserve prose that begins with a bold phrase when compacting the printed exam.
 - Let headless LibreOffice use Homebrew's font configuration to resolve the installed
   assessment fonts during PDF export, and use a named Greek-symbol fallback to keep
@@ -329,7 +342,7 @@
   alongside the previously converted later revisions, and label their differences.
   Record source mappings in `ARTIFACTS/biochemistry_exam_sources.tsv`; update the index.
 - Recover the distinct 2018 genetics midterm from the original course folder and retain its
-  PDF/ODT in `ARTIFACTS/`, with `past-exams/2018_genetics_midterm.md`. The October 22,
+  PDF/ODT in `ARTIFACTS/`, with `past-exams/2018_fall_genetics_exam1.md`. The October 22,
   2018 PDF contains 89 MC and three SA prompts on ten pages labeled 1-10 of 11.
   Preserve later native bonus content/changed skip instructions separately; update the index,
   archive mappings and audit to ten genetics exams/141 PDF pages.

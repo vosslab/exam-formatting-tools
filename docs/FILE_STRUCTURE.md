@@ -22,6 +22,8 @@ exam-formatting-tools/
 +- converters/
 +- task_files/
 +- assessment_styles/
++- assets/fonts/
++- past-exams/
 +- tests/
 +- devel/
 +- tools/
@@ -37,6 +39,8 @@ exam-formatting-tools/
 | [../converters/](../converters/) | General-purpose format converters and validators |
 | [../task_files/](../task_files/) | Assessment task CSV selections |
 | [../assessment_styles/](../assessment_styles/) | Assessment creation, styling, planning, and decision documents plus formatting YAML |
+| [../past-exams/](../past-exams/) | Searchable Markdown and course indexes for current corrected past exams; binary sources stay in ignored `ARTIFACTS/` |
+| [../assets/fonts/README.md](../assets/fonts/README.md) | Bundled editable fonts and licenses for DOCX embedding |
 | [../tests/](../tests/) | Fast tests, explicit E2E checks, and repository gates |
 | [../devel/](../devel/) | Maintainer, calibration, changelog, and release scripts |
 | [../tools/](../tools/) | Standalone utilities; keep repo-package imports out of this directory |

@@ -15,6 +15,9 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Give root-level build scripts descriptive names and organize them by their purpose.
 - Prefer flat shell scripts for assessment generation. Put reusable complexity in common tools.
 - I handle Git and staging myself. Keep agent work focused on the requested files and checks.
+- `ARTIFACTS/` is my collection of past exams, not a historical record. Keep the updated
+  corrected copy and distinct forms or parts. I do not need checksum ledgers, rename maps
+  or fidelity tracking. Use the naming convention in [assessment_styles/README.md](../assessment_styles/README.md).
 - My quizzes have a style and my exams have a style. Document those general conventions
   separately from the subject or individual assessment.
 - There are no calculators on quizzes or exams. Show the arithmetic and evaluated results

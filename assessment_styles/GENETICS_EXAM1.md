@@ -64,7 +64,7 @@ principles, and trait/genotype vocabulary; the cross-outcome bank tests predicte
 ## Historical midterm coverage audit
 
 Compared the actual October 12 generated questions with
-`ARTIFACTS/2025_genetics_midterm.pdf`, including its short-answer section.
+`ARTIFACTS/2025_fall_genetics_exam1.pdf`, including its short-answer section.
 This comparison preceded the later archive import and applies only to the 2025 midterm.
 Historical references below use its printed question numbers; current-question references
 in this historical table refer to the original 84-row draft.

@@ -230,7 +230,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2016 midterm
 
-[2016_genetics_midterm.md](../past-exams/2016_genetics_midterm.md), 13 PDF pages.
+[2016_fall_genetics_exam1.md](../past-exams/2016_fall_genetics_exam1.md), 13 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -247,7 +247,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2016 final
 
-[2016_genetics_final.md](../past-exams/2016_genetics_final.md), 11 PDF pages.
+[2016_fall_genetics_exam2.md](../past-exams/2016_fall_genetics_exam2.md), 11 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -262,7 +262,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2017 midterm
 
-[2017_genetics_midterm.md](../past-exams/2017_genetics_midterm.md), 13 PDF pages.
+[2017_fall_genetics_exam1.md](../past-exams/2017_fall_genetics_exam1.md), 13 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -277,7 +277,7 @@ separate proposed generators. Each exam heading links its searchable companion.
 
 ### 2017 final
 
-[2017_genetics_final.md](../past-exams/2017_genetics_final.md), 15 PDF pages.
+[2017_fall_genetics_exam2.md](../past-exams/2017_fall_genetics_exam2.md), 15 PDF pages.
 This whole exam was absent from the prior audit's inventory.
 
 | Location | Content accounted for |
@@ -294,24 +294,22 @@ This whole exam was absent from the prior audit's inventory.
 
 ### 2018 midterm
 
-[2018_genetics_midterm.md](../past-exams/2018_genetics_midterm.md), ten physical PDF pages dated
-October 22, 2018, labeled pages 1-10 of 11. All 89 MC and three SA prompts are present. The source
-is distinct from 2017; the 2018 folder's `old_exam1-midterm.pdf` is a 2017 legacy copy.
+[2018_fall_genetics_exam1.md](../past-exams/2018_fall_genetics_exam1.md), 12 PDF pages in the current corrected copy. All 89 MC and three SA prompts are present, followed by Fun Points.
 
-| Location | Content accounted for |
+| Question group | Content accounted for |
 | --- | --- |
-| p1, Q1-12 | Genetics/genomics/gene/genotype/genome terminology, mutant-screen inference, complementarity and Chargaff; C02,C04-C05 |
-| p2-3, Q13-30 | PCR primer/amplification and gene-product concepts, SNP terminology, single/double-enzyme linear/circular/long-strand maps, HLA, paternity/forensic gels and palindromes; C07-C09,C11 and historical molecular material |
-| p4-5, Q31-55 | AB-negative agglutination, dominance/F2 inference, ABO probability after family evidence, gamete/genotype/phenotype counts, albinism carrier, epistasis/testcross, inheritance interaction vocabulary and binomial sex count; C10,C12-C18,C27 |
-| p6-7, Q56-79 | Sex-determination systems, pedigree-pattern matching, X-linked statements, combined ABO + XLR genotype inference and sex-conditioned probabilities; C16,C20,C22-C24,C28 |
-| p8, Q80-89 | X-linked reciprocal fly cross and complete chi-square hypothesis/statistic/df/critical-value/p-interval/decision sequence; C22,C30 |
-| p9, SA1-2 | Drosophila sex/fertility from XX/XY/XXY/XO and intersex; explain Mendel's four principles with modern counterexamples; C12,C39 |
-| p10, SA3 | Z-linked lethal pigeon cross, gametes, sex-specific survival and carrier fractions; C25 |
-| ODT only | Fun Points: dwarves, surgeon riddle, peanuts puzzle, Star Wars matching and an omitted image. Later native skip instructions also differ. These are not merged into the dated PDF or treated as recovered PDF page 11 |
+| Q1-12 | Genetics/genomics/gene/genotype/genome terminology, mutant-screen inference, complementarity and Chargaff; C02,C04-C05 |
+| Q13-30 | PCR primer/amplification and gene-product concepts, SNP terminology, single/double-enzyme linear/circular/long-strand maps, HLA, paternity/forensic gels and palindromes; C07-C09,C11 and historical molecular material |
+| Q31-55 | AB-negative agglutination, dominance/F2 inference, ABO probability after family evidence, gamete/genotype/phenotype counts, albinism carrier, epistasis/testcross, inheritance interaction vocabulary and binomial sex count; C10,C12-C18,C27 |
+| Q56-79 | Sex-determination systems, pedigree-pattern matching, X-linked statements, combined ABO + XLR genotype inference and sex-conditioned probabilities; C16,C20,C22-C24,C28 |
+| Q80-89 | X-linked reciprocal fly cross and complete chi-square hypothesis/statistic/df/critical-value/p-interval/decision sequence; C22,C30 |
+| SA1-2 | Drosophila sex/fertility from XX/XY/XXY/XO and intersex; explain Mendel's four principles with modern counterexamples; C12,C39 |
+| SA3 | Z-linked lethal pigeon cross, gametes, sex-specific survival and carrier fractions; C25 |
+| Fun Points | Dwarves, surgeon riddle, peanuts puzzle, Star Wars matching and an omitted image; excluded bonus |
 
 ### 2018 final
 
-[2018_genetics_final.md](../past-exams/2018_genetics_final.md), 16 PDF pages.
+[2018_fall_genetics_exam2.md](../past-exams/2018_fall_genetics_exam2.md), 16 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -327,7 +325,7 @@ is distinct from 2017; the 2018 folder's `old_exam1-midterm.pdf` is a 2017 legac
 
 ### 2019 midterm
 
-[2019_genetics_midterm.md](../past-exams/2019_genetics_midterm.md), 14 PDF pages.
+[2019_fall_genetics_exam1.md](../past-exams/2019_fall_genetics_exam1.md), 14 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
@@ -342,7 +340,7 @@ is distinct from 2017; the 2018 folder's `old_exam1-midterm.pdf` is a 2017 legac
 
 ### 2019 final
 
-[2019_genetics_final.md](../past-exams/2019_genetics_final.md), 18 PDF pages;
+[2019_fall_genetics_exam2.md](../past-exams/2019_fall_genetics_exam2.md), 18 PDF pages;
 DOCX and ODT corroborate the additional draft material as well as the main exam.
 
 | Location | Content accounted for |
@@ -360,24 +358,24 @@ DOCX and ODT corroborate the additional draft material as well as the main exam.
 
 ### 2025 midterm
 
-[2025_genetics_midterm.md](../past-exams/2025_genetics_midterm.md), 13 PDF pages.
+[2025_fall_genetics_exam1.md](../past-exams/2025_fall_genetics_exam1.md), 14 PDF pages in the current corrected copy.
 
-| Location | Content accounted for |
+| Question group | Content accounted for |
 | --- | --- |
-| p1-2, Q1-20 | Disorder/terminology matching, nutrient rescue, DNA percentages/structure/complement/nucleotide, palindromes/cut/overhang; C01-C03,C05-C07 |
-| p2-3, Q21-29 | Finite-fragment digests, paternity/forensic gels, blood typing/invalid control, HLA; C08-C11 |
-| p4-5, Q30-55 | Mendel/crosses, unique counts, albinism independence, dominance/disorder inference, epistasis/F2-testcross/ratio matching, chromosome-combination count; C12-C18 |
-| p6-7, Q56-80 | Dominance displays, pedigrees, ABO, lethal survival, roan probability, Z-linked codominance, interaction vocabulary, recessive disease probability, mitosis/meiosis/sex systems; C15-C18,C20,C25,C28 |
-| p8, Q81-84 | Reverse fly-parent inference; AR + XLR mutation/carrier probability and grandson; C22,C24 |
-| p8-9, Q92-100 | Plant-cross hypothesis/expected count, then rabbit sex-ratio chi-square calculation/table/conclusion; C30. Q85-91 are absent, not silently reconstructed |
-| p10, SA1 | Z-linked lethal pigeon cross and sex-specific survival/carriers; C25 |
-| p11, SA2 | Four-generation family narrative, consanguinity, pedigree drawing, pattern exclusion, obligate carriers, Kathy's carrier probability; C20-C21. No inbreeding coefficient is requested |
-| p12, SA3 | Epistasis with incomplete dominance, full Punnett square, phenotype assignment, F2 and testcross ratios; C19 |
-| p13, Fun 1-4 | Princesses, Jon Snow, nugget counts, parking puzzle; excluded bonus |
+| Q1-20 | Disorder/terminology matching, nutrient rescue, DNA percentages/structure/complement/nucleotide, palindromes/cut/overhang; C01-C03,C05-C07 |
+| Q21-29 | Finite-fragment digests, paternity/forensic gels, blood typing/invalid control, HLA; C08-C11 |
+| Q30-55 | Mendel/crosses, unique counts, albinism independence, dominance/disorder inference, epistasis/F2-testcross/ratio matching, chromosome-combination count; C12-C18 |
+| Q56-80 | Dominance displays, pedigrees, ABO, lethal survival, roan probability, Z-linked codominance, interaction vocabulary, recessive disease probability, mitosis/meiosis/sex systems; C15-C18,C20,C25,C28 |
+| Q81-84 | Reverse fly-parent inference; AR + XLR mutation/carrier probability and grandson; C22,C24 |
+| Q92-100 | Plant-cross hypothesis/expected count, then rabbit sex-ratio chi-square calculation/table/conclusion; C30. Q85-91 are absent, not silently reconstructed |
+| SA1 | Z-linked lethal pigeon cross and sex-specific survival/carriers; C25 |
+| SA2 | Four-generation family narrative, consanguinity, pedigree drawing, pattern exclusion, obligate carriers, Kathy's carrier probability; C20-C21. No inbreeding coefficient is requested |
+| SA3 | Epistasis with incomplete dominance, full Punnett square, phenotype assignment, F2 and testcross ratios; C19 |
+| Fun 1-4 | Princesses, Jon Snow, nugget counts, parking puzzle; excluded bonus |
 
 ### 2025 final
 
-[2025_genetics_final.md](../past-exams/2025_genetics_final.md), 18 PDF pages.
+[2025_fall_genetics_exam2.md](../past-exams/2025_fall_genetics_exam2.md), 18 PDF pages.
 
 | Location | Content accounted for |
 | --- | --- |
