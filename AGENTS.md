@@ -4,8 +4,9 @@ On this macOS host, LibreOffice crashes when launched inside the sandbox. Run ev
 that can invoke LibreOffice outside the sandbox (`sandbox_permissions="require_escalated"`),
 using the provided repository scripts. This includes PDF builds/exports and conversion tests.
 
-## Temporary files
-Use `_temp/` at the repository root for temporary scripts, renders, and review artifacts.
+## Generated output and scratch files
+Write assessments, previews, renders, and review artifacts directly under `generated/`.
+Reserve `_temp/` for disposable scratch scripts, rather than generated output.
 
 # Repository rules
 

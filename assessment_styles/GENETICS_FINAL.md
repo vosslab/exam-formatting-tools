@@ -17,6 +17,7 @@ question, and a procedural puzzle from BPQ's `problems/bonus-problems/` folder. 
 puzzles favor pigeonhole-style insights alongside river crossings and nugget orders;
 they ask for short answers, rather than proofs. The mental-rotation
 figure uses original grayscale cube chains with one rotated match among four choices.
+The riddle appears in a grayscale monorail's speech bubble, filled from the YAML bank.
 The historical scoring instructions cap this page at one point.
 The DOCX, PDF, and instructor key include the page. The YAML contains the genetics
 questions; run the final builder to add a fresh Fun Points page to a regenerated DOCX.

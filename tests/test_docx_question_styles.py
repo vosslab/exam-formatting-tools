@@ -1,5 +1,7 @@
 """Tests for accessible question text and label formatting in DOCX output."""
 
+import base64
+
 import docx
 
 import builders.add_exam_fun_points_page
@@ -25,6 +27,27 @@ def test_fun_points_preserve_emphasis_verse_and_one_answer_blank(tmp_path: objec
 		assert text.count('Answer: ____________________') == 1
 		assert any(run.text == 'clue' and run.bold
 			for paragraph in document.paragraphs for run in paragraph.runs)
+
+
+#============================================
+def test_bonus_illustrations_keep_distinct_source_files(tmp_path: object) -> None:
+	"""A riddle image must survive saving the mental-rotation image beside it."""
+	document = docx.Document()
+	paths = []
+	for code, label in (('1111_2222', 'riddle'), ('3333_4444', 'rotation')):
+		svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="24px" '
+			f'viewBox="0 0 64 24"><text x="0" y="18">{label}</text></svg>')
+		encoded = base64.b64encode(svg.encode()).decode()
+		record = ef_tools.bbq_parse.parse_bbq_line(
+			f'FIB\t<p>{code}</p><p><img src="data:image/svg+xml;base64,{encoded}"/></p>'
+			'<p>Answer the question.</p>\tsolution', handout=True)
+		builders.add_exam_fun_points_page.add_generated_question(
+			document, label, record, tmp_path / 'files')
+		image = next(block['image'] for block in record['question']['statement'] if 'image' in block)
+		paths.append(tmp_path / image)
+	assert paths[0] != paths[1]
+	assert '>riddle<' in paths[0].read_text()
+	assert '>rotation<' in paths[1].read_text()
 
 
 #============================================

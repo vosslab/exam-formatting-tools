@@ -60,4 +60,6 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Keep assessment files directly under `generated/`, using distinctive assessment filenames.
   Shared folders such as `generated/matching_sets/` are fine; avoid a folder per assessment
   or handout. Keep shell builders flat and let Python handle processing logic.
+- Write generated assessment files directly to `generated/`; keep build output paths there
+  throughout generation, rather than staging exams in `_temp/` and moving them afterward.
 - Rebuild generated outputs in place. Replace the previous generated files directly.

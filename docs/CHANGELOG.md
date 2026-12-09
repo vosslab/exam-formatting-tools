@@ -4,6 +4,8 @@
 
 ### Additions and New Features
 
+- Print BPQ riddles as a sinister monorail speaking the selected YAML riddle in an
+  editable SVG bubble. Give each bonus image its own question-code filename.
 - Draw the fourth Fun Points item from BPQ's generated procedural puzzles, favoring
   pigeonhole problems alongside nugget orders and river crossings. Print an open-answer
   blank and keep the generated key independent of the puzzle's units.
@@ -36,6 +38,8 @@
 
 ### Fixes and Maintenance
 
+- Build the Genetics Final YAML, DOCX, sharing copy, key, PDF and media directly in
+  `generated/`, removing the temporary staging directory and final move operations.
 - Mark the reusable Fun Points page builder executable to match its command-line shebang.
 - Preserve prose that begins with a bold phrase when compacting the printed exam.
 - Let headless LibreOffice use Homebrew's font configuration to resolve the installed

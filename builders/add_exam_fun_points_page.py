@@ -38,7 +38,8 @@ def add_generated_question(document: docx.Document, heading: str, record: dict,
 		media_dir: Path) -> None:
 	"""Print a BPQ bonus item with an answer blank and native SVG artwork."""
 	add_paragraph(document, heading, True)
-	ef_tools.bbq_parse.render_record_tables(record, None, str(media_dir), 'fun_rotation')
+	ef_tools.bbq_parse.render_record_tables(
+		record, None, str(media_dir), f"fun_{record['answer']['code']}")
 	for block in record['question']['statement']:
 		if 'text' in block:
 			add_paragraph(document, block['text'])
