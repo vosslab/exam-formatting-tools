@@ -2,9 +2,29 @@
 
 import docx
 
+import builders.add_exam_fun_points_page
+import ef_tools.bbq_parse
 import ef_tools.docx_builder
 import ef_tools.style_loader
 import yaml_to_exam_docx
+
+
+#============================================
+def test_fun_points_preserve_emphasis_verse_and_one_answer_blank(tmp_path: object) -> None:
+	"""Bonus stems render their markup and preserve the existing handout response space."""
+	for kind, answer in (('NUM', '43\t0'), ('FIB', 'solution')):
+		record = ef_tools.bbq_parse.parse_bbq_line(
+			f'{kind}\t<p>First <strong>clue</strong>,<br/>second clue?</p>\t{answer}',
+			handout=True)
+		document = docx.Document()
+		builders.add_exam_fun_points_page.add_generated_question(
+			document, '4. Procedural puzzle.', record, tmp_path)
+		text = '\n'.join(paragraph.text for paragraph in document.paragraphs)
+		assert 'First clue,\nsecond clue?' in text
+		assert '<strong>' not in text
+		assert text.count('Answer: ____________________') == 1
+		assert any(run.text == 'clue' and run.bold
+			for paragraph in document.paragraphs for run in paragraph.runs)
 
 
 #============================================

@@ -24,9 +24,14 @@ def generate_record(script: str, arguments: list, pythonpath: str) -> dict:
 def add_paragraph(document: docx.Document, text: str, bold: bool = False) -> None:
 	paragraph = document.add_paragraph()
 	paragraph.paragraph_format.space_after = Pt(3)
-	run = paragraph.add_run(text)
-	run.bold = bold
-	run.font.size = Pt(9)
+	for index, line in enumerate(text.split('\n')):
+		if index:
+			paragraph.add_run().add_break()
+		ef_tools.docx_builder.add_rich_text_runs(paragraph, line)
+	for run in paragraph.runs:
+		if bold:
+			run.bold = True
+		run.font.size = Pt(9)
 
 
 def add_generated_question(document: docx.Document, heading: str, record: dict,
@@ -45,8 +50,6 @@ def add_generated_question(document: docx.Document, heading: str, record: dict,
 				paragraph.add_run(), str(image_path), width=Inches(6.5))
 	if record['answer']['type'] == 'MC':
 		add_paragraph(document, 'Answer (A-D): ______')
-	else:
-		add_paragraph(document, 'Answer: ____________________')
 
 
 def main() -> None:
