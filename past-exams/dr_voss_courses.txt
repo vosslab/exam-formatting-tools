@@ -1,0 +1,23 @@
+courses with exams:
+bchm_355/455-lecture
+bchm_357/457-lecture
+bchm_364/464-protein_struct
+biol_111-lecture
+biol_202-lecture
+biol_301-lecture
+biol_351/451-genetics
+biol_453-molecular
+phys_202
+
+courses with quizzes:
+biol_301-lab
+biol_361/461-information
+biol_318/418-biostatistics
+biol_480-biotech
+biol_483-medical_devices
+
+courses without written assessment
+bchm_356/456-lab
+bchm_393/493-seminar
+biol_111-lab
+biol_483-film_ethics
