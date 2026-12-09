@@ -83,6 +83,19 @@ def test_matching_and_ordering_keys_survive_choice_shuffle() -> None:
 
 
 #============================================
+def test_reused_matching_answers_share_a_letter() -> None:
+	line = ('MAT\t<p>Classify each set. Letters may repeat.</p>'
+		'\tSet 1\tPD\tSet 2\tTT\tSet 3\tNPD\tSet 4\tPD\tSet 5\tTT\tSet 6\tNPD')
+	record = ef_tools.bbq_parse.parse_bbq_line(line)
+	question = record['question']
+	letters = record['answer']['letters']
+	assert len(question['prompts_list']) == len(letters) == 6
+	assert set(question['choices_list']) == {'PD', 'TT', 'NPD'}
+	assert [question['choices_list'][LETTERS.index(letter)] for letter in letters] == [
+		'PD', 'TT', 'NPD', 'PD', 'TT', 'NPD']
+
+
+#============================================
 def test_handout_keeps_numeric_and_multi_blank_questions_with_prompt_blanks() -> None:
 	"""Handout blanks stay in their authored prompt paragraphs."""
 	assert ef_tools.bbq_parse.parse_bbq_line(NUM_LINE) is None

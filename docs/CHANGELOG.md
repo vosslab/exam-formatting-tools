@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+### Documentation
+
+- Add an implementation plan for shared-setup BPQ groups in print and Blackboard Ultra.
+  [bpq_multipart_assessments.md](active_plans/active/bpq_multipart_assessments.md)
+
 ### Fixes and Maintenance
 
 - Use three choices for the distance-matrix tree and a complete two-by-two grid for the
@@ -45,6 +50,13 @@
 - Update the Genetics Final and Quiz 5 task lists to use the renamed BPQ cytogenetics scripts.
 
 ### Additions and New Features
+
+- Include the Quiz 1 DNA–RNA statement bank and share one cross across the three
+  Mendelian count questions on the Genetics Final.
+
+- Add a shared dihybrid chi-square test alongside the lab-partner analysis question.
+  Use one unordered tetrad table for classification and map distance for all three
+  gene pairs, with reusable matching letters.
 
 - Add three chromosome-count questions to the Genetics Final draft and use
   notation-to-description for the disorder question.

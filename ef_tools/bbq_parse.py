@@ -119,15 +119,28 @@ def _parse_mc(parts: list, rendered_images: dict, question_code: str,
 
 
 #============================================
-def _shuffled_matching(prompts: list, answers: list) -> tuple:
+def _shuffled_matching(prompts: list, answers: list, *, reuse_text: bool = False) -> tuple:
 	"""Build prompts_list/choices_list with shuffled letters and the key.
 
 	answers[i] is the correct option for prompts[i]. The returned letters
 	give, for each prompt in order, the letter of its option after shuffling.
 	"""
-	order = random.sample(range(len(answers)), len(answers))
-	choices_list = [answers[i] for i in order]
-	letters = [LETTERS[order.index(i)] for i in range(len(answers))]
+	choices = []
+	answer_indices = []
+	text_indices = {}
+	for answer in answers:
+		# BBQ repeats a match in each pair. One printed letter can serve all
+		# identical text matches. Drawings retain their separate identities.
+		if reuse_text and isinstance(answer, str):
+			index = text_indices.setdefault(answer, len(choices))
+		else:
+			index = len(choices)
+		if index == len(choices):
+			choices.append(answer)
+		answer_indices.append(index)
+	order = random.sample(range(len(choices)), len(choices))
+	choices_list = [choices[i] for i in order]
+	letters = [LETTERS[order.index(i)] for i in answer_indices]
 	question = {'prompts_list': prompts, 'choices_list': choices_list}
 	return question, letters
 
@@ -142,7 +155,7 @@ def _parse_mat(parts: list, rendered_images: dict, question_code: str,
 	matches, choice_tables = _clean_choice_fields(
 		parts[3::2], rendered_images, f"question {question_code} choice",
 		math_renderer)
-	question, letters = _shuffled_matching(prompts, matches)
+	question, letters = _shuffled_matching(prompts, matches, reuse_text=True)
 	return question, letters, choice_tables, prompt_tables
 
 

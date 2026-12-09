@@ -4,6 +4,7 @@ genetics,01. Genetic Disorders,{bp_root}/molecular_biology-problems/beadle_tatum
 ,,,,,,,,
 genetics,02. DNA Structure,YMCS,-c 5,{bp_mcs}/biochemistry/dna_structure-biol_351.yml,,dna-composition,genetics_tasks1.csv:5,
 genetics,02. DNA Structure,YMCS,-c 4,{bp_mcs}/biochemistry/nucleotide_components.yml,,dna-composition,genetics_tasks1.csv:6,
+genetics,02. DNA Structure,YMCS,-c 4,{bp_mcs}/biochemistry/rna_v_dna.yml,,dna-composition,genetics_tasks1.csv:7,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/chargaff_dna_percent.py,,,,dna-composition,genetics_tasks1.csv:8,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/complementary_sequences.py,--mc --directionless,,,dna-composition,genetics_tasks1.csv:9,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/complementary_sequences.py,--mc --prime,,,dna-composition,genetics_tasks1.csv:10,
@@ -31,9 +32,7 @@ genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/monohybrid_cr
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/punnett_choice.py, -c 5,,,monohybrid-crosses,genetics_tasks1.csv:42,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/monohybrid_litter_inference.py,,,,monohybrid-crosses,genetics_tasks1.csv:43,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/monohybrid_litter_inference.py,,,Alternate draw,monohybrid-crosses,genetics_tasks1.csv:43,
-genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_gametes.py,--hint --num_genes 4,,,multigene-crosses,genetics_tasks1.csv:44,2
-genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_cross_genotypes.py,--hint --num_genes 4 --num-choices 5,,,multigene-crosses,genetics_tasks1.csv:45,
-genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/unique_cross_phenotypes.py,--hint --num_genes 4 --num-choices 5,,,multigene-crosses,genetics_tasks1.csv:46,
+genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/shared_cross_counts.py,,,Shared four-gene cross,multigene-crosses,BPQ,,3
 ,,,,,,,,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/lethal_allele_survival.py,,,,blood-groups-and-lethality,genetics_tasks1.csv:48,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/blood_type_mother.py,,,,blood-groups-and-lethality,genetics_tasks1.csv:49,
@@ -60,8 +59,9 @@ genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/sex_determination.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:85,
 genetics,06. Chromosomal Inheritance,YMCS,-c 5,{bp_mcs}/cell_biology/mitosis_and_meiosis.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:86,
 ,,,,,,,,
-genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/probabiliy_of_progeny.py,,,,offspring-probabilities,genetics_tasks1.csv:76,
+genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-dihybrid_steps.py,,,Shared chi-square test,calculations-and-conclusions,BPQ,,8
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-find_errors.py,,,,calculations-and-conclusions,genetics_tasks1.csv:91,
+genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/probabiliy_of_progeny.py,,,,offspring-probabilities,genetics_tasks1.csv:76,
 genetics,07. Chi Square Analysis,YMATCH,-c 4,{bp_match}/biostatistics/chi-square_terms.yml,,hypotheses-and-terms,genetics_tasks1.csv:92,
 genetics,07. Chi Square Analysis,YMCS,-c 5,{bp_mcs}/biostatistics/chi-square.yml,,hypotheses-and-terms,genetics_tasks1.csv:93,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-select_hypothesis.py,--kind null,,,hypotheses-and-terms,genetics_probability_tasks.csv:2,
@@ -78,7 +78,7 @@ genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies_shar
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/flies_shared_testcross.py,--genes 3,,Shared three-point cross,three-and-four-point-crosses,BPQ,,2
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_ordered-centromere_distance.py,--mc -c 5,,,ordered-tetrads,genetics_tasks2.csv:20,
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_2_gene-test_linkage.py,,,,unordered-tetrads,genetics_tasks2.csv:24,
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_3_gene-find_one_distance.py,--mc -c 5,,,unordered-tetrads,BPQ,
+genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_3_gene-all_pairs.py,,,Classifications and distances for all three pairs,unordered-tetrads,BPQ,,6
 ,,,,,,,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_proximity.py,,,,cytogenetic-notation,genetics_topic09.csv:8,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,,,,cytogenetic-notation,genetics_topic09.csv:7,
