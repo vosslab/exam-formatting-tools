@@ -15,6 +15,8 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 - Give root-level build scripts descriptive names and organize them by their purpose.
 - Prefer flat shell scripts for assessment generation. Put reusable complexity in common tools.
 - I handle Git and staging myself. Keep agent work focused on the requested files and checks.
+- Disney bonus matching usually has 10-12 items. Use short lettered choices and longer numbered prompts for matching.
+- Make the Fun Points disclaimer prominent; my established treatment is white text on black.
 - The four Fun Points categories are Disney, riddle, spatial reasoning and procedural.
   I especially like Putnam-style pigeonhole puzzles, with short answers rather than proofs.
 - `ARTIFACTS/` is my collection of past exams, not a historical record. Keep the updated
@@ -33,6 +35,8 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   (H0) rather than a standalone H0. Follow `chi-square_terms.yml` for statistical term colors.
 - Apply KISS aggressively. Add mechanisms and configuration only for demonstrated needs;
   prefer sensible fixed behavior for internal decisions.
+- Keep question tables simple and readable; relax formatting requirements that complicate
+  the output or cause clipping.
 - Ground acceptance checks in actual requirements and known failures. Byte or pixel equality
   and arbitrary performance thresholds should not constrain useful improvements.
   Use version gates only for demonstrated compatibility needs.
@@ -53,6 +57,10 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   requires ODT modification.
 - Reusable document formatting should live in named styles so I can change choice layouts manually.
   A 0.10-inch inset for choices is enough; use the genetics midterm for varied layout review.
+- Use two-column `Choices 2` rows for pedigree and chromosome answer choices.
+- Center tables and images wider than 3 inches in question setups.
+- Use the printable page width for setup graphics wider than a 23:9 aspect ratio;
+  preserve shared scale when diagrams in the setup or choices must be compared.
 - I handle page boundaries in post-edits. Preserve the question content and formatting in the
   build and let the document flow. I print duplex because ink is cheaper than paper.
 

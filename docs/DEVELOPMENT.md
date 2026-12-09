@@ -7,8 +7,9 @@ This guide covers local validation and maintainer workflows for the Python CLI r
 - Use Bash with Python 3.12 and run Python through `source source_me.sh && python3`.
 - Install runtime and development dependencies from [../pip_requirements.txt](../pip_requirements.txt) and [../pip_requirements-dev.txt](../pip_requirements-dev.txt).
 - Install Chromium when running table rendering or the real-generator E2E workflow.
-- Keep temporary scripts, reproductions, and review renders under repository-root `_temp/`.
-- Keep generated DOCX, YAML, media folders, and smoke outputs in the ignored paths described in [FILE_STRUCTURE.md](FILE_STRUCTURE.md).
+- Keep disposable scratch scripts under repository-root `_temp/`.
+- Write generated DOCX, YAML, media folders, renders, and review artifacts directly under
+  `generated/`, as described in [FILE_STRUCTURE.md](FILE_STRUCTURE.md).
 
 ## Test lanes
 
@@ -60,9 +61,30 @@ version number. The write path requires a clean committed checkout. Human mainta
   inspect both dense text rows and drawing/matching questions.
 - Use [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) for font measurement and tab-slot ownership.
   Run its focused tests when changing measurement or selection.
+- Review ordinary text choices, matching rows, and image-choice rows. Also check centered
+  wide setup media and shared-scale diagram comparisons when those behaviors change.
 - Export through [../converters/docx_to_pdf.sh](../converters/docx_to_pdf.sh). Commands that can
   invoke LibreOffice must run outside the sandbox on this macOS host.
 - Inspect the resulting PDF; synthetic geometry tests do not verify final line wrapping.
 - Inspect fresh full-suite failures before classifying them. Report environment failures and
   unrelated lint failures separately from focused layout validation; dated run results belong
   in [CHANGELOG.md](CHANGELOG.md).
+
+## Refresh README screenshots
+
+Capture the current PDF after inspecting the relevant questions. Page positions can change with
+new question draws; select them from the current PDF rather than reusing older page numbers.
+Keep disposable captures in `generated/` and reviewed documentation images in `docs/screenshots/`.
+
+```bash
+mkdir -p generated/screenshot_docs_review
+page=1
+pdftoppm -f "$page" -l "$page" -png -scale-to 1920 -singlefile \
+    generated/genetics_final_draft.pdf generated/screenshot_docs_review/example
+cwebp -q 90 generated/screenshot_docs_review/example.png \
+    -o generated/screenshot_docs_review/example.webp
+```
+
+For a short answer-bank view, capture a document region with `pdftoppm`'s `-x`, `-y`, `-W`, and
+`-H` arguments instead of including unused paper. Inspect the final WebP at its displayed size,
+then replace the corresponding asset and alt text inside the README screenshot markers.

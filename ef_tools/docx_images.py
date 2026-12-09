@@ -169,7 +169,7 @@ class DrawingSizer:
 			image_path = ef_tools.layout.choice_image(choice)
 			if not image_path:
 				continue
-			if self.width_inches(image_path) > budget:
+			if docx.shared.Inches(self.width_inches(image_path)) > docx.shared.Inches(budget):
 				return False
 		return True
 

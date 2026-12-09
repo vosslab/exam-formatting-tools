@@ -10,7 +10,8 @@ the machine-readable values.
 - Quizzes and exams do not permit calculators. Show the arithmetic and its evaluated result
   in calculation choices so students choose the correct setup without lengthy computation.
 - Use ZipGrade-compatible questions with at most five lettered choices: A, B, C, D, E.
-  This limit includes matching answer banks and multiple-answer questions.
+  This limit includes matching answer banks and multiple-answer questions in scored exam rows.
+  Separate Fun Points matching banks are outside ZipGrade and may contain more choices.
 - Prefer MATCH over WOMC when both assess the same content.
 - Choose the version that covers the required material without repeating narrower variants.
   Retain separate questions when they assess different reasoning.
@@ -73,8 +74,10 @@ These settings apply to both exams and quizzes.
 
 Regular text, headings, choices, and page headers use Atkinson Hyperlegible Next. Inline `<code>` and
 `<tt>` text uses the Regular face of Atkinson Hyperlegible Mono to make upright-face selection
-explicit in the DOCX. The DOCX records font names without embedding the font files, so both families
-must be installed wherever the exam is opened. For text-only choices that need a narrower face, an
+explicit in the DOCX. The DOCX embeds complete static faces of both Atkinson families and the Noto Sans fallback,
+including regular, bold, italic, and bold italic, so later editing can use additional characters.
+Installing the fonts locally is still useful for consistent editor behavior; the Genetics Final
+sharing copy includes Mac installation instructions. For text-only choices that need a narrower face, an
 instructor can set `choice_font: IBM Plex Sans Condensed` on that question in exam YAML or the task
 CSV. This is a manual override and leaves other questions on Atkinson Hyperlegible Next. Page
 margins are 0.6 inches, and the header distance is 0.3 inches.
@@ -117,21 +120,22 @@ The layout algorithm measures complete formatted answers in the installed font a
 
 ### Images and tables
 
-- Ordinary images use fit boxes: standalone question images are capped at 5.6
-  inches wide; image choices use a 3.40 inch width and 2.00 inch height
-  ceiling; matching-prompt images use a 1.40 inch height cap. Wide one-row
-  sequence strips with an aspect ratio of at least 4.0 use a 0.40 inch height
-  cap.
-- Rendered table drawings use the resolution recorded in each PNG multiplied
-  by `table_image_scale`. They are not clamped to a page-role maximum, so an
-  unusually wide drawing can overflow the text column. For fixed-scale image
-  choices, per-column budgets decide whether a row fits; rows that do not fit
-  are stacked instead of shrinking the drawings.
-- Full-width image choices require the more conservative `choice_strip_min_aspect` threshold (8.0 in the shipped style), keeping shorter matching panels in the ordinary choice layout.
-- Question-level data tables are built as DOCX tables; native HTML table conversion is isolated in `docx_table_builder.py` and is opt-in. The native backup accepts simple logical cell grids, while browser-positioned drawings and `colgroup` layout tables retain their PNG fallback.
-- HTML drawing tables rasterized through Chromium use Atkinson Hyperlegible Next for regular
-  table text and Atkinson Hyperlegible Mono for code or explicitly monospace content. Both fonts
-  must be installed on the machine generating the PNGs.
+- Ordinary setup images normally use the configured 5.6-inch fit box. Setup images and
+  tables wider than 3 inches are centered; cell text keeps its existing alignment.
+- A single setup graphic wider than 23:9 fills the printable page width. Explicit block
+  `width_inches` remains authoritative. Diagram choices and multiple setup images keep
+  their comparison scale instead of stretching individual images.
+- Captured table drawings use SVG CSS dimensions or recorded PNG density, multiplied by
+  `table_image_scale`. With `layout: 2`, oversized drawing choices and the setup use one
+  common reduction factor to fit the 3.30-inch column budget. Other drawing rows that
+  exceed their column budget stack at the existing scale.
+- Ordinary image choices fit their column boxes. Wide strips use a separate full-width
+  path when no explicit column count is supplied. Explicit two-column layouts also apply
+  to captioned image choices. See [CHOICE_FORMATTING.md](../docs/CHOICE_FORMATTING.md).
+- Native data tables remain editable Word tables. `--native-tables` is an optional backup
+  for preserved simple HTML tables; nested and browser-positioned drawings retain captures.
+- Chromium capture uses installed Atkinson fonts. DOCX embedding does not replace the
+  generator's local font-installation requirement.
 
 ### Page header
 

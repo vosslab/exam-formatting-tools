@@ -12,6 +12,7 @@ rm -rf -- "${stem}_files"
 python3 converters/bbq_tasks_to_exam_yaml.py --exam \
 	--title 'Genetics Final - Review Draft' \
 	-i task_files/genetics_final.csv -o "$stem.yaml"
+rm -f -- "$stem.docx"
 python3 converters/yaml_to_exam_docx.py --keep-questions-together --paper-size letter \
 	-i "$stem.yaml" -o "$stem.docx"
 python3 builders/add_exam_fun_points_page.py "$stem.docx" "$stem-key.txt"

@@ -48,11 +48,11 @@ genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,,,epistasis,genetics_tasks1.csv:58,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,,,epistasis,genetics_tasks1.csv:59,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--forward -c 5,,,epistasis,genetics_tasks1.csv:60,
-genetics,05. Gene Interactions,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --autosomal,,,autosomal-pedigrees,genetics_tasks1.csv:63,
+genetics,05. Gene Interactions,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --autosomal,,,autosomal-pedigrees,genetics_tasks1.csv:63,2
 ,,,,,,,,
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:70,
+genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:70,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pattern_to_pedigree.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:73,2
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,
+genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive.py,,,,sex-linked-crosses,genetics_tasks1.csv:78,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive_variations.py,,,,sex-linked-crosses,genetics_tasks1.csv:79,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/poisson_flies.py,,,,sex-linked-crosses,genetics_tasks1.csv:80,
@@ -96,13 +96,13 @@ genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_vis
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc --num-genes 5 -c 5,,Alternate medium draw,deletion-mapping,genetics_topic09.csv:7,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --words --mc -c 5,,,deletion-mapping,genetics_topic09.csv:8,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_color.py,,,,translocations,genetics_topic09.csv:11,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:12,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:14,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:15,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,chromosome-structure,genetics_topic09.csv:16,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--peri-only,,,inversions,genetics_topic09.csv:17,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--para-only,,,inversions,genetics_topic09.csv:18,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/robertsonian_gametes.py,,,,translocations,genetics_topic09.csv:19,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:12,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:14,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:15,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,chromosome-structure,genetics_topic09.csv:16,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--peri-only,,,inversions,genetics_topic09.csv:17,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--para-only,,,inversions,genetics_topic09.csv:18,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/robertsonian_gametes.py,,,,translocations,genetics_topic09.csv:19,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-gametes.py,,,,polyploidy,genetics_topic09.csv:21,
 genetics,09. Chromosomal Disorders,YMATCH,-c 5,{bp_match}/inheritance/chromosome_alterations.yml,,chromosome-structure,genetics_topic09.csv:23,
 genetics,09. Chromosomal Disorders,YMATCH,-c 5,{bp_match}/inheritance/chromosome_shapes.yml,,chromosome-structure,genetics_topic09.csv:24,

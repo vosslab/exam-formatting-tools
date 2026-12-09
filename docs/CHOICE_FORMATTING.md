@@ -115,8 +115,21 @@ Image choices use the separate sizing and placement rules in
 [../ef_tools/docx_images.py](../ef_tools/docx_images.py) and
 [../ef_tools/docx_choice_builder.py](../ef_tools/docx_choice_builder.py).
 The text-width selector does not replace image-column fit checks, wide-strip stacking,
-caption handling, or fixed-scale drawing sizing. The optional native-table path also remains
+caption handling, or drawing sizing. The optional native-table path also remains
 separate. All shared picture insertion paths explicitly zero image edge distances.
+
+An explicit `layout: 2` requests two columns for pedigree and chromosome choices,
+including captioned images. When captured drawing choices are too wide, the converter
+reduces `table_image_scale` for that question by one common factor. Its setup, matching
+prompts and drawing choices keep their relative sizes. The two-column width budget is
+3.30 inches; comparisons use the DOCX's integer length units to avoid rounding a fitting
+image into the stacking path. Other column counts keep their existing fit/stack behavior.
+
+For newly authored matching content, put short terms in the lettered choice bank and
+longer descriptions next to the numbered blanks. The generic renderer preserves the
+source orientation; reversing a bank also requires reversing its answer mapping. The
+Fun Points builder does this explicitly for Disney's twelve title/clue pairs and prints
+the title bank in two columns.
 
 An "actual slot" means the configured DOCX geometry, not a slot measured from a rendered
 LibreOffice page. Pillow and LibreOffice are different layout engines. Font substitution,

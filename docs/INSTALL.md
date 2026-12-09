@@ -1,21 +1,21 @@
 # Install
 
-Installation prepares the local converter commands. The supported printable path is YAML to DOCX, then direct DOCX to PDF with LibreOffice; it does not create or modify an ODT intermediate. The core HTML, DOCX, and Oklahoma conversions use [../pip_requirements.txt](../pip_requirements.txt); task-CSV generation additionally uses sibling repositories.
+Installation makes the local conversion commands available. The standard output is an editable
+DOCX; PDF export uses the repository's macOS LibreOffice script.
 
 ## Requirements
 
-- Python 3.12 is the documented working runtime.
-- Bash is required for [../source_me.sh](../source_me.sh), which loads the repository environment and sets `PYTHONPATH`.
-- Runtime packages come from [../pip_requirements.txt](../pip_requirements.txt); development tools come from [../pip_requirements-dev.txt](../pip_requirements-dev.txt).
-- Playwright Chromium is needed to capture HTML tables, MathML, and JavaScript canvases.
-- Poppler's `pdftocairo` enables SVG capture (`brew install poppler` on macOS,
-  or `apt install poppler-utils` on Debian). Without it, captures use PNG and report a warning.
-- PDF export requires LibreOffice installed at `/Applications/LibreOffice.app`; the supplied export script invokes that application directly.
-- Fontconfig is required for automatic text-choice layout. The repository [../Brewfile](../Brewfile) declares `fontconfig`; `fc-match` resolves the installed assessment font faces that Pillow measures.
+- Python 3.12 and Bash.
+- Runtime packages in [../pip_requirements.txt](../pip_requirements.txt); development packages in
+  [../pip_requirements-dev.txt](../pip_requirements-dev.txt).
+- Playwright Chromium for HTML tables, MathML, and JavaScript canvas capture.
+- Poppler's `pdftocairo` for SVG capture. Without it, capture falls back to PNG with a warning.
+- Fontconfig for automatic text-choice measurement. [../Brewfile](../Brewfile) declares it.
+- LibreOffice at `/Applications/LibreOffice.app` to create PDFs on this macOS host.
 
 ## Install steps
 
-From the repository root, install runtime and development dependencies:
+From the repository root, install the Python packages and browser used by the renderer:
 
 ```bash
 source source_me.sh
@@ -24,31 +24,34 @@ python3 -m pip install -r pip_requirements-dev.txt
 playwright install chromium
 ```
 
-The `playwright install chromium` step is needed for table-image rendering and the real-generator E2E workflow. It is not needed for a YAML-to-DOCX run that already has its image files. On macOS, install the declared system tools with `brew bundle`; install LibreOffice separately if it is not already present.
+On macOS, `brew bundle` installs the system tools declared in [../Brewfile](../Brewfile).
+Install LibreOffice separately when PDF export is needed. Run every command that launches
+LibreOffice outside the sandbox on this host.
 
-## Sibling repositories
+## Generator checkouts
 
-Formatting saved BBQ or HTML content does not require QPM or Biology Problems. Task-CSV generation still runs BP generators, which depend on QPM:
+Formatting existing YAML, BBQ, or HTML does not need a Biology Problems checkout. Generating an
+exam from a task CSV does. [../bbq_settings.yml](../bbq_settings.yml) defines paths to the sibling
+Biology Problems and QTI Package Maker repositories; pass `-s` to the task-CSV converter to use a
+different settings file.
 
-- The configured `paths.qti_package_maker` checkout is added only to generator subprocesses' `PYTHONPATH`.
-- The `paths` section of [../bbq_settings.yml](../bbq_settings.yml) points at the `biology-problems` generator tree and can be overridden with `-s`.
-- The HTML-to-YAML and YAML-to-DOCX paths do not require the biology-problems generator tree.
+The Genetics Final recipe draws its main questions from the sibling Biology Problems generators and
+its Fun Points from their bonus and matching generators. The recipe reads
+`task_files/genetics_final.csv` in this repository.
+
+## Fonts and sharing
+
+The converter bundles and fully embeds Atkinson Hyperlegible Next, Atkinson Hyperlegible Mono, and
+Noto Sans faces. Atkinson makes characters such as `I`, `l`, `1`, `O`, and `0` easier to tell apart;
+Noto Sans supplies Greek symbols. Generated DOCX files therefore remain editable when the recipient
+does not already have those fonts installed.
+
+The optional sharing-copy command adds a removable Mac note: download the static Next and Mono font
+files from the Braille Institute, open them in Finder, click **Install** in Font Book, then restart
+Word. Install Regular, Bold, Italic, and Bold Italic for each family.
 
 ## Verify install
 
-Check the runtime imports and the DOCX launcher:
-
 ```bash
-source source_me.sh && python3 -c "import lxml, PIL, docx, yaml, playwright"
 source source_me.sh && python3 converters/yaml_to_exam_docx.py --help
 ```
-
-For the repository test lane, use the commands in [DEVELOPMENT.md](DEVELOPMENT.md).
-
-## Choice font measurement
-
-Keep the configured fonts installed on the generation and LibreOffice machines; substituted fonts may have different widths. Text-choice layout measures the resolved regular, bold, italic, and monospace faces, including named variable-font instances. See [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) for the measurement and slot-selection rules.
-
-## Known gaps
-
-- TODO: verify the documented LibreOffice application path if PDF export is needed on a nonstandard macOS installation.

@@ -4,6 +4,12 @@
 
 ### Additions and New Features
 
+- Refresh the riddle artwork with MONO approaching head-on in weathered blue steel; retain the selected riddle and key.
+
+- Use twelve Disney matches with short lettered movie choices, numbered plot clues, and a nine-of-twelve key.
+
+- Format mental rotation with a separate reference and lettered Choices 4 images.
+
 - Print BPQ riddles as a sinister monorail speaking the selected YAML riddle in an
   editable SVG bubble. Give each bonus image its own question-code filename.
 - Draw the fourth Fun Points item from BPQ's generated procedural puzzles, favoring
@@ -38,6 +44,28 @@
 
 ### Fixes and Maintenance
 
+- Refresh the README, workflow and format references, architecture, release summaries,
+  assessment notes and current output screenshots. Document font embedding, image sizing,
+  matching orientation, the revised Fun Points page, and direct `generated/` output.
+- Verify the README quick start through PDF export and pass 366 documentation checks.
+
+- Make the Fun Points disclaimer a padded black block with white 11-point text,
+  using an editable named paragraph style in current and future DOCX exams.
+
+- Remove the redundant procedural answer instruction and retain one answer blank.
+- Use two-column Choices 2 rows for chromosome diagrams, scaling each question
+  consistently across its setup and choices when needed to fit the columns.
+
+- Expand setup graphics wider than 23:9 to the printable page width. Retain the
+  existing scale for diagram choices and multiple setup diagrams, and refresh the final.
+- Refresh Genetics Final Questions 108-111 with BPQ's compact three-column,
+  two-row dice tables, retaining their existing data, stems and answer keys.
+- Center setup images and tables wider than 3 inches in DOCX generation, including
+  captured and native tables, and center the full-width Fun Points artwork.
+- Give every Genetics Final pedigree task a two-column choice layout, including
+  inheritance-pattern answers and the matching answer bank; refresh the current copies.
+- Complete repeat Genetics Final builds by removing the previous generated DOCX
+  immediately before recreating it. Refresh the plant-question setup and full tables.
 - Prefix numbered task section headings with `Topic`, such as
   `Topic 04. Mendelian Genetics`, in newly generated exams and the current final draft.
 - Clarify Atkinson's limited Greek coverage: the bundled Next and Mono fonts include

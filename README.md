@@ -1,6 +1,6 @@
 # Exam formatting tools
 
-A Python CLI pipeline that turns biology question banks into editable DOCX exams, quizzes, and handouts, with named LibreOffice styles, measured answer-choice layouts, and direct PDF export.
+A Python CLI pipeline for instructors who turn biology question banks into editable DOCX exams, quizzes, and handouts, with readable named styles, measured answer layouts, embedded fonts, and direct PDF export.
 
 ## From question bank to exam day
 
@@ -15,19 +15,22 @@ The pipeline is especially useful when an exam includes visual evidence. Table d
 - Preserve table drawings and image-capable matching prompts in the printed document.
 - Produce a separate answer key for BBQ and task-CSV workflows.
 - Check ZipGrade compatibility without silently deleting a distractor or changing authored content.
+- Keep the final DOCX editable when a colleague opens it on another computer: complete Atkinson Hyperlegible Next and Mono faces are embedded, with Noto Sans available for Greek symbols.
 
 ## Evidence and validation
 
-The converter keeps authored questions in inspectable YAML, applies named DOCX styles, measures complete formatted choices against their tab slots, and sends the resulting document directly through LibreOffice. The test suite covers parsing, YAML, and DOCX behavior; review the final PDF visually in LibreOffice because fast tests do not exercise the actual PDF export.
+The converter keeps authored questions in inspectable YAML, applies named DOCX styles, measures complete formatted choices against their tab slots, and sends the resulting document directly through LibreOffice. Setup graphics wider than 3 inches are centered; a single setup graphic wider than 23:9 fills the printable width while comparison diagrams retain their shared scale. The test suite covers parsing, YAML, and DOCX behavior; review the final PDF visually in LibreOffice because fast tests do not exercise the actual PDF export.
 
 Time-specific changes and validation results belong in [docs/CHANGELOG.md](docs/CHANGELOG.md) and [docs/RELEASE_HISTORY.md](docs/RELEASE_HISTORY.md), rather than tying this guide to one current assessment.
 
 ## Screenshots
 
 <!-- screenshots:begin (managed by screenshot-docs) -->
-![Example genetics assessment with matching prompts, multiple-choice rows, and named styles](docs/screenshots/genetics_midterm_page1.webp)
+![Current Genetics Final chromosome-rearrangement questions with shared-scale diagrams and two-column choices](docs/screenshots/genetics_final_chromosome_choices.webp)
 
-![Rendered gel-electrophoresis problem asset from a generated exam](docs/screenshots/reference_generated_exam_gel.webp)
+![Current Genetics Final Fun Points page with its high-contrast one-point notice, twelve-movie matching item, and blue-steel MONO riddle train](docs/screenshots/genetics_final_fun_points.webp)
+
+![Current Genetics Final mental-rotation choices with four labeled alternatives](docs/screenshots/genetics_final_mental_rotation.webp)
 <!-- screenshots:end -->
 
 ## Quick start
@@ -36,8 +39,8 @@ Install the dependencies in [docs/INSTALL.md](docs/INSTALL.md), then create and 
 
 ```bash
 source source_me.sh
-mkdir -p _temp/docset_example
-cat > _temp/docset_example/example.yaml <<'YAML'
+mkdir -p generated
+cat > generated/readme_example.yaml <<'YAML'
 title: Example assessment
 sections:
   - questions:
@@ -50,13 +53,13 @@ sections:
           - "16"
 YAML
 python3 converters/yaml_to_exam_docx.py \
-    -i _temp/docset_example/example.yaml \
-    -o _temp/docset_example/example.docx
+    -i generated/readme_example.yaml \
+    -o generated/readme_example.docx
 bash converters/docx_to_pdf.sh \
-    _temp/docset_example/example.docx _temp/docset_example 150
+    generated/readme_example.docx generated 150
 ```
 
-This writes `example.docx` and `example.pdf` beneath `_temp/docset_example/`. Open the DOCX directly in LibreOffice Writer for any final edits; the PDF path does not create or modify an ODT intermediate. Choose a new `_temp/` directory or remove these two generated files before rerunning the example.
+This writes `readme_example.docx` and `readme_example.pdf` directly under `generated/`. Open the DOCX directly in LibreOffice Writer for any final edits; the PDF path does not create or modify an ODT intermediate. The DOCX converter refuses to replace an existing file, so choose a new filename or deliberately remove the earlier generated copy before rerunning.
 
 ## A typical instructor workflow
 
@@ -75,12 +78,20 @@ For a quiz generated from your own `tasks.csv`, follow the task-CSV contract in 
 ```bash
 source source_me.sh && python3 converters/bbq_tasks_to_exam_yaml.py -q -t "Example quiz" \
     -i tasks.csv \
-    -o output_example/assessment.yaml
+    -o generated/example_quiz.yaml
 source source_me.sh && python3 converters/yaml_to_exam_docx.py \
-    -i output_example/assessment.yaml
+    -i generated/example_quiz.yaml
 ```
 
 Each resolved task contributes one question when a usable candidate is generated. Exam mode keeps only questions that satisfy the ZipGrade A-E rules; skipped tasks are reported on stderr. See [docs/USAGE.md](docs/USAGE.md) for answer keys, alternative input formats, and filtering details.
+
+## Genetics Final: generated draft and Fun Points
+
+[`builders/build_genetics_final.sh`](builders/build_genetics_final.sh) draws a fresh, deliberately over-100-question Genetics Final review draft from Biology Problems Website tasks every time it runs. It writes the YAML, media, DOCX, PDF, instructor key, and an editable sharing copy directly under `generated/`; use the review draft to select the 100 ZipGrade rows for the finished form. The course-specific scope and editorial workflow are in [assessment_styles/GENETICS_FINAL.md](assessment_styles/GENETICS_FINAL.md).
+
+The builder appends a regenerated Fun Points page outside the ZipGrade score: twelve Disney matches with short lettered movie titles and longer numbered clues, a riddle in an editable blue-steel MONO train SVG, a four-choice mental-rotation item, and a short-answer procedural puzzle. Its high-contrast white-on-black notice makes the one-point maximum unmistakable.
+
+Both generated DOCX files are editable. The `_editable.docx` copy is for sharing with another instructor and includes a removable Mac font-installation note; the regular booklet and PDF omit that note. Pedigree and chromosome diagram answers use two-column `Choices 2` rows, while the mental-rotation choices use a separate `Choices 4` row. See [assessment_styles/EXAM_STYLE.md](assessment_styles/EXAM_STYLE.md) for the reusable layout rules.
 
 ## Documentation for instructors
 

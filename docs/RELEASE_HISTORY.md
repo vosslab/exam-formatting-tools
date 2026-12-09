@@ -1,5 +1,40 @@
 # Release history
 
+## v26.12 - 2026-12-09
+
+### Highlights
+
+- Add a regenerable Genetics Final editorial draft sourced entirely from Biology Problems tasks.
+  It favors medium questions in Topics 01-09, adds two easy Gene Trees questions, and deliberately
+  exceeds 100 ZipGrade rows so an instructor can make editorial cuts.
+- Build the booklet, instructor key, editable sharing copy, PDF, YAML, and media directly in
+  `generated/`. The editable copy includes a removable Mac font-installation note for a colleague.
+- Rename the reusable Fun Points builder to
+  [../builders/add_exam_fun_points_page.py](../builders/add_exam_fun_points_page.py). Its
+  one-point page now combines twelve-item Disney matching, YAML-selected riddles in an editable
+  MONO train SVG, original cube-chain mental rotation, and generated short-answer procedural
+  puzzles.
+- Bundle full static Atkinson Hyperlegible Next and Mono faces, including bold and italic, with
+  their licenses for editable DOCX sharing. Consolidate 45 corrected, searchable past-exam
+  companions under [../past-exams/](../past-exams/) and use course-aware filenames.
+
+### Notable fixes
+
+- Rebuild the Genetics Final in place by removing the preceding generated DOCX before conversion;
+  no final assessment output is staged under `_temp/`.
+- Prefix generated numbered sections with `Topic`, center wide setup tables and graphics, give
+  pedigree and chromosome choices two columns, use a compact 3-by-2 dice layout, and expand
+  exceptionally wide setup graphics to the printable page width.
+- Give the Fun Points disclaimer an editable black, white-text paragraph style and remove the
+  duplicate procedural-puzzle answer instruction.
+
+### Compatibility notes
+
+- Atkinson Hyperlegible Next and Mono cover delta, omega, mu, and pi but not alpha, beta, or chi;
+  generated documents retain Noto Sans as the Greek-symbol fallback.
+- Cumulative genetics and biochemistry assessments use `final`; BIOL 301's noncumulative final
+  third remains `exam3` in the archived assessment names.
+
 ## v26.11 - 2026-11-04
 
 ### Highlights

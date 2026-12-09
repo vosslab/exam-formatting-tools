@@ -1,5 +1,18 @@
 # News
 
+## v26.12 - 2026-12-09
+
+### Highlights
+
+- Generate a fresh, editorial Genetics Final draft from Biology Problems tasks, with its
+  booklet, instructor key, editable sharing copy, PDF, and media written directly to `generated/`.
+- Add a reusable Fun Points page with Disney matching, a sinister riddle train, mental rotation,
+  and procedural puzzles.
+- Embed editable Atkinson Hyperlegible Next and Mono faces in generated DOCX exams, with Noto
+  Sans used when Greek characters need a fallback.
+- Consolidate 45 corrected, searchable past-exam companions under `past-exams/` with consistent
+  course-aware names.
+
 ## v26.11 - 2026-11-04
 
 ### Highlights

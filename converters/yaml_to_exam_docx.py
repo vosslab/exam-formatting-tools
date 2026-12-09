@@ -16,6 +16,7 @@ import yaml
 import docx
 import docx.shared
 import docx.enum.text
+import docx.enum.table
 
 # Local Repo Modules
 import ef_tools.choice_measurement
@@ -287,6 +288,8 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	# size and are scaled to fill their slot.
 	statement_fit = ef_tools.docx_images.FitSizer(
 		styles['page']['image_max_width'])
+	full_width_fit = ef_tools.docx_images.FitSizer(
+		(section.page_width - section.left_margin - section.right_margin) / 914400)
 	choice_fit = ef_tools.docx_images.FitSizer(
 		styles['page']['choice_image_max_width'],
 		styles['page']['choice_image_max_height'])
@@ -377,6 +380,20 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			# images, rendered source tables, and structured data tables.
 			statement = ef_tools.compact.statement(question.get('statement', []), compact)
 			ef_tools.statement_content.validate(statement)
+			shared_image_scale = (
+				has_image_choice(question.get('choices', question.get('choices_list', [])))
+				or sum('image' in block for block in statement) > 1)
+			question_drawing_sizer = drawing_sizer
+			if question.get('layout') == 2:
+				image_choices = resolve_choice_images(
+					question.get('choices', question.get('choices_list', [])), base_dir)
+				widths = [drawing_sizer.width_inches(choice['image'])
+					for choice in image_choices if isinstance(choice, dict)
+					and choice.get('image') and choice.get('html_table')]
+				budget = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[2]
+				if widths and max(widths) > budget:
+					question_drawing_sizer = ef_tools.docx_images.DrawingSizer(
+						drawing_sizer.scale * budget / max(widths))
 			fib_plus_writing = question.get('question_type') == 'FIB_PLUS'
 			heading_written = False
 			for block in statement:
@@ -411,24 +428,33 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					table_data = block['table']
 					table_bg = styles['colors']['table_header_bg'].lstrip('#')
 					center_header = flags['table_header_centered']
-					ef_tools.docx_builder.add_table(
+					table = ef_tools.docx_builder.add_table(
 						doc, table_data['columns'], table_data['rows'],
 						header_bg=table_bg, center_header=center_header)
+					if sum(column.width for column in table.columns) > docx.shared.Inches(3):
+						table.alignment = docx.enum.table.WD_TABLE_ALIGNMENT.CENTER
 					prev_element = 'table'
 					continue
 				table_html = block.get('html_table')
 				if (native_tables and table_html
 						and ef_tools.docx_table_builder.supports_html_table(table_html)):
-					ef_tools.docx_table_builder.add_html_table(doc, table_html)
+					table = ef_tools.docx_table_builder.add_html_table(doc, table_html)
+					if sum(column.width for column in table.columns) > docx.shared.Inches(3):
+						table.alignment = docx.enum.table.WD_TABLE_ALIGNMENT.CENTER
 					prev_element = 'table'
 					continue
 				resolved_image_path = resolve_media_path(block['image'], base_dir)
 				if os.path.isfile(resolved_image_path):
 					paragraph = doc.add_paragraph()
 					paragraph.style = doc.styles['Normal']
-					statement_sizer = drawing_sizer if table_html else statement_fit
+					statement_sizer = question_drawing_sizer if table_html else statement_fit
+					width, height = ef_tools.docx_images.image_pixel_size(resolved_image_path)
+					if not shared_image_scale and width / height > 23 / 9:
+						statement_sizer = full_width_fit
 					if 'width_inches' in block:
 						statement_sizer = statement_fit.narrowed(block['width_inches'])
+					if statement_sizer.width_inches(resolved_image_path) > 3:
+						paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 					ef_tools.docx_images.add_picture(
 						paragraph.add_run(), resolved_image_path,
 						**statement_sizer.kwargs(resolved_image_path))
@@ -437,14 +463,14 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			# lettered (A)/(B)/... choices come FIRST as the answer key,
 			# then numbered blanks the student fills in.
 			choices_list = resolve_choice_images(question.get('choices_list', []), base_dir)
-			choice_sizer = pick_sizer(choices_list, drawing_sizer, choice_fit)
+			choice_sizer = pick_sizer(choices_list, question_drawing_sizer, choice_fit)
 			if try_add_native_table_choices(doc, choices_list, native_tables):
 				prev_element = 'choices'
 			elif choices_list and has_image_choice(choices_list):
 				ef_tools.docx_choice_builder.add_image_choices_tabbed(
 					doc, choices_list, choice_sizer,
 					wide_sizer=pick_sizer(
-						choices_list, drawing_sizer, choice_strip_fit),
+						choices_list, question_drawing_sizer, choice_strip_fit),
 					wide_image_min_aspect=choice_strip_min_aspect,
 					columns=question.get('layout'),
 				)
@@ -460,7 +486,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				resolved_prompts = resolve_choice_images(prompts_list, base_dir)
 				ef_tools.docx_choice_builder.add_matching_prompts(
 					doc, resolved_prompts, question_number,
-					sizer=pick_sizer(resolved_prompts, drawing_sizer, prompt_fit),
+					sizer=pick_sizer(resolved_prompts, question_drawing_sizer, prompt_fit),
 					native_tables=native_tables)
 				prev_element = 'choices'
 			# choices (image paths resolved against the YAML directory)
@@ -468,14 +494,14 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			if choices is not None:
 				choices = resolve_choice_images(choices, base_dir)
 			if choices is not None and len(choices) > 0:
-				choice_sizer = pick_sizer(choices, drawing_sizer, choice_fit)
+				choice_sizer = pick_sizer(choices, question_drawing_sizer, choice_fit)
 				if try_add_native_table_choices(doc, choices, native_tables):
 					prev_element = 'choices'
 				elif has_image_choice(choices):
 					ef_tools.docx_choice_builder.add_image_choices_tabbed(
 						doc, choices, choice_sizer,
 						wide_sizer=pick_sizer(
-							choices, drawing_sizer, choice_strip_fit),
+							choices, question_drawing_sizer, choice_strip_fit),
 						wide_image_min_aspect=choice_strip_min_aspect,
 						columns=question.get('layout'),
 					)

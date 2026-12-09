@@ -244,7 +244,7 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 				for choice in choices)):
 		_add_wide_image_choices_stacked(doc, choices, wide_sizer)
 		return
-	if _captioned_choices_need_stacking(choices):
+	if columns is None and _captioned_choices_need_stacking(choices):
 		_add_captioned_image_choices_stacked(
 			doc, choices,
 			sizer.narrowed(

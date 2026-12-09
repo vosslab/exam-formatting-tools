@@ -18,21 +18,21 @@ Visitors use this repository to turn biology question-bank sources into printabl
 - Why visitors may care: It provides the biology generator scripts that task-CSV workflows run to produce one question per task for a quiz or exam.
 - Evidence: [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) resolves generator paths from [bbq_settings.yml](../bbq_settings.yml); the [official README](https://github.com/vosslab/biology-problems) documents standalone biology question generators and their BBQ/QTI outputs.
 
-### biology-problems-website
+### Biology Problems OER
 
 - Relationship: same-workflow implementation
-- Link: https://github.com/vosslab/biology-problems-website
-- Why visitors may care: Its task CSV and alias settings are the input contract for batch-selecting biology generators before printing the resulting exam.
-- Evidence: [bbq_tasks.py](../ef_tools/bbq_tasks.py) explicitly mirrors the website task-CSV contract; the [official README](https://github.com/vosslab/biology-problems-website) describes downloadable question banks and teaching workflows.
+- Link: https://biologyproblems.org/
+- Why visitors may care: Its task CSV and alias settings batch-select biology generators before this repository prints the resulting exam; the live collection also lets instructors preview and download the source material.
+- Evidence: [bbq_tasks.py](../ef_tools/bbq_tasks.py) explicitly mirrors the website task-CSV contract; the [project source README](https://github.com/vosslab/biology-problems-website) documents the downloadable question banks and teaching workflows.
 
 ## Possible related projects
 
 ### 1EdTech QTI specification
 
 - Relationship: domain standard/resource
-- Link: https://www.1edtech.org/standards/qti/index
+- Link: https://www.1edtech.org/standards/qti
 - Why visitors may care: Instructors who also move a question bank between LMSs can use the QTI specifications to understand the interchange formats produced by qti-package-maker before bringing BBQ content into this print workflow.
-- Evidence: The [1EdTech QTI overview](https://www.1edtech.org/standards/qti/index) defines QTI as an exchange format for assessment content; qti-package-maker's [official README](https://github.com/vosslab/qti-package-maker) lists QTI exports alongside BBQ and exam YAML.
+- Evidence: The [1EdTech QTI overview](https://www.1edtech.org/standards/qti) defines QTI as an exchange format for assessment content; qti-package-maker's [official README](https://github.com/vosslab/qti-package-maker) lists QTI exports alongside BBQ and exam YAML.
 - Confidence: medium; this repository does not itself write QTI packages.
 
 ## Evidence notes

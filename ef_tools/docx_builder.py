@@ -580,8 +580,8 @@ def add_first_page_heading(doc: docx.Document, title: str, name_line: str,
 
 #============================================
 def add_table(doc: docx.Document, columns: list, rows: list,
-	header_bg: str = 'F2F2F2', center_header: bool = True) -> None:
-	"""Add a table with a styled header row.
+	header_bg: str = 'F2F2F2', center_header: bool = True) -> object:
+	"""Add and return a table with a styled header row.
 
 	The header row uses bold text with a background color.
 
@@ -614,3 +614,4 @@ def add_table(doc: docx.Document, columns: list, rows: list,
 			cell_para = table.rows[ri + 1].cells[ci].paragraphs[0]
 			cell_para.style = 'Table Text'
 			add_rich_text_runs(cell_para, cell_text)
+	return table

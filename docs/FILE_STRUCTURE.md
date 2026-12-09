@@ -1,6 +1,8 @@
 # File structure
 
-This map shows where runtime code, converter entry points, generated artifacts, tests, and documentation belong. See [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) for responsibilities and data flow.
+This map identifies the runtime code, assessment inputs, generated output, and
+maintainer records. See [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) for the
+component responsibilities and the Genetics Final data flow.
 
 ## Top-level layout
 
@@ -8,167 +10,127 @@ This map shows where runtime code, converter entry points, generated artifacts, 
 exam-formatting-tools/
 +- README.md
 +- AGENTS.md
-+- CLAUDE.md
-+- VERSION
-+- REPO_TYPE
 +- bbq_settings.yml
-+- LICENSE.LGPL-3.0
-+- LICENSE.CC-BY-4.0
 +- source_me.sh
-+- pip_requirements*.txt
-+- Brewfile
-+- ef_tools/
++- assets/fonts/
++- assessment_styles/
 +- builders/
 +- converters/
-+- task_files/
-+- assessment_styles/
-+- assets/fonts/
-+- past-exams/
-+- tests/
 +- devel/
-+- tools/
-`- docs/
++- docs/
++- ef_tools/
++- generated/
++- past-exams/
++- task_files/
++- tests/
+`- tools/
 ```
 
 | Path | Purpose |
 | --- | --- |
-| [../bbq_settings.yml](../bbq_settings.yml) | Default paths and script aliases for website task CSVs |
-| [../source_me.sh](../source_me.sh) | Bash bootstrap and sibling-checkout `PYTHONPATH` setup |
-| [../ef_tools/](../ef_tools/) | Shared parsing, validation, layout, and rendering modules |
-| [../builders/](../builders/) | Dedicated shell recipes for individual assessments |
-| [../converters/](../converters/) | General-purpose format converters and validators |
-| [../task_files/](../task_files/) | Assessment task CSV selections |
-| [../assessment_styles/](../assessment_styles/) | Assessment creation, styling, planning, and decision documents plus formatting YAML |
-| [../past-exams/](../past-exams/) | Searchable Markdown and course indexes for current corrected past exams; binary sources stay in ignored `ARTIFACTS/` |
-| [../assets/fonts/README.md](../assets/fonts/README.md) | Bundled editable fonts and licenses for DOCX embedding |
-| [../tests/](../tests/) | Fast tests, explicit E2E checks, and repository gates |
-| [../devel/](../devel/) | Maintainer, calibration, changelog, and release scripts |
-| [../tools/](../tools/) | Standalone utilities; keep repo-package imports out of this directory |
-| [docs](.) | User, maintainer, and repository guidance |
+| [../bbq_settings.yml](../bbq_settings.yml) | BPQ paths, aliases, and generator environment settings |
+| [../source_me.sh](../source_me.sh) | Python environment setup and sibling-checkout import paths |
+| [../assets/fonts/](../assets/fonts/) | Static editable font faces and licensing information |
+| [../assessment_styles/](../assessment_styles/) | YAML format, document style settings, and assessment decisions |
+| [../builders/](../builders/) | Course- and assessment-specific assembly recipes |
+| [../converters/](../converters/) | General-purpose CLI converters, validators, and exports |
+| [../ef_tools/](../ef_tools/) | Shared Python parsing, rendering, layout, media, and font modules |
+| `generated/` | Local assessment YAML, DOCX, PDF, keys, media, and review output |
+| [../past-exams/](../past-exams/) | Tracked Markdown collection of the current corrected past-exam texts |
+| [../task_files/](../task_files/) | Task CSV selections and matching-set maps |
+| [../tests/](../tests/) | Unit, integration, repository, and explicit E2E checks |
+| [../tools/](../tools/) | Standalone utilities that do not depend on repository packages |
 
 ## Key subtrees
 
-### `converters/`
-
-General-purpose Python CLIs provide converters and validators. Run them through
-`source source_me.sh && python3 converters/<script>.py`; see [USAGE.md](USAGE.md) for examples.
-
-These application-facing commands may import `ef_tools/`. The separate `tools/` directory
-remains for standalone utilities independent of repository-local packages.
-
 ### `builders/`
 
-Builders are either task-CSV wrappers or custom composition scripts. Both write canonical YAML,
-then call the shared DOCX renderer and optional [docx_to_pdf.sh](../converters/docx_to_pdf.sh)
-export. The root retains `source_me.sh` for environment setup. Current assessment-specific
-selection and presentation decisions belong in [../assessment_styles/](../assessment_styles/).
+Builders coordinate a specific assessment rather than defining general document
+behavior. [../builders/build_genetics_final.sh](../builders/build_genetics_final.sh)
+is the Genetics Final recipe: it creates the editorial draft, appends the Fun
+Points page through [../builders/add_exam_fun_points_page.py](../builders/add_exam_fun_points_page.py),
+creates the colleague copy, and exports a PDF. Start a simple shell recipe from
+[../builders/TEMPLATE.sh](../builders/TEMPLATE.sh); put reusable processing in
+Python modules instead.
 
-Start new shell recipes from [TEMPLATE.sh](../builders/TEMPLATE.sh). Keep them as flat command
-sequences; put processing, validation, and reusable behavior in Python. Use distinctive assessment
-filenames directly under `generated/`, rather than creating a folder for every assessment.
+### `converters/` and `ef_tools/`
 
-[../builders/make_genetics_quiz3.py](../builders/make_genetics_quiz3.py) is an example custom
-composition script; it is an alternative to task-CSV input, not a separate document pipeline.
+`converters/` is the CLI boundary. Its scripts can import `ef_tools/`; the
+shared package never imports a converter. The core DOCX modules are
+[../ef_tools/docx_builder.py](../ef_tools/docx_builder.py),
+[../ef_tools/docx_choice_builder.py](../ef_tools/docx_choice_builder.py),
+[../ef_tools/docx_images.py](../ef_tools/docx_images.py), and
+[../ef_tools/docx_fonts.py](../ef_tools/docx_fonts.py).
 
-### `task_files/`
+### `task_files/` and external BPQ content
 
-Task CSVs select the question generators for each course and assessment. Dedicated build scripts
-refer to these files explicitly; `bbq_settings.yml` resolves their source paths and aliases.
-Keep curated assessment selections here; reference full BPW catalogs directly under
-`~/nsh/PROBLEMS/biology-problems-website/task_files/`. Handout selections use the same directory
-and are rendered by the common pipeline with `document_type: handout`.
+Task CSVs identify the generators and per-question options for a curated exam.
+[../task_files/genetics_final.csv](../task_files/genetics_final.csv) is a
+medium-level Genetics Final draft covering topics 01 through 09 and a small
+topic-11 gene-tree component. The external BPQ bank remains the authority for
+question content, including fun-point riddles, mental rotation, procedural
+puzzles, matching data, and the riddle-train SVG.
 
-`task_files/matching_sets/` holds JSON split mappings. Their YAML outputs go under
-`generated/matching_sets/`.
-Curate wording in the original BPQ banks and group membership or metadata in the JSON maps.
-[split_matching_yaml.py](../tools/split_matching_yaml.py) refreshes the outputs; assessment recipes
-run it before drawing questions. Review upstream changes using the source and comparison revision
-in each JSON map. See [SPLITTING_MATCHING_BANKS.md](SPLITTING_MATCHING_BANKS.md).
+`task_files/matching_sets/` contains local JSON maps used by
+[../tools/split_matching_yaml.py](../tools/split_matching_yaml.py). Its generated
+matching YAML belongs in `generated/matching_sets/`.
 
-### `ef_tools/`
+### `past-exams/`
 
-Modules are single-purpose and imported directly. Add a matching test named `tests/test_<module>.py` when a new stable behavior warrants permanent coverage.
+[../past-exams/](../past-exams/) is a Git-tracked, searchable Markdown
+collection of corrected current exam copies, with course indexes and a naming
+contract. See [../past-exams/README.md](../past-exams/README.md) for the
+`YEAR_semester_coursename_testname_part.md` convention. Local binary references
+remain under ignored `ARTIFACTS/`; this collection is not a checksum archive of
+superseded source copies.
 
-DOCX assembly and shared text formatting live in `docx_builder.py`; answer choices and matching prompts live in `docx_choice_builder.py`; image sizing and native table conversion each have their own modules.
-[../ef_tools/choice_measurement.py](../ef_tools/choice_measurement.py) measures formatted text choices, while
-[../ef_tools/layout.py](../ef_tools/layout.py) tests each measurement against the configured tab slot and chooses a named choice style.
+### `tests/` and `devel/`
 
-### `tests/`
-
-Fast unit and integration tests live at the top level, including a synthetic
-HTML-to-YAML-to-DOCX pipeline. The real-generator workflow runs through
-[../tests/e2e/e2e_bbq_tasks_quiz.py](../tests/e2e/e2e_bbq_tasks_quiz.py), outside
-the ordinary pytest lane. Browser-specific tests belong under `tests/playwright/`.
-
-### `devel/`
-
-Maintainer scripts include changelog rotation and release preparation, version helpers, Playwright setup, Markdown diagnostics, and image-choice calibration. They are not the runtime path for exam conversion.
+Fast tests live at the root of `tests/`; explicit real-generator checks live
+under `tests/e2e/`. `devel/` holds maintainer utilities such as release,
+documentation, and calibration helpers and is not in the normal build path.
 
 ## Generated artifacts
 
-The following outputs are ignored by Git and should not be used as committed fixtures:
+`generated/` is Git-ignored. Write every generated assessment, preview, render,
+and review artifact there. A build normally produces a YAML file, `-key.txt`
+answer key, DOCX, PDF, optional editable-sharing DOCX, and a `<stem>_files/`
+media directory beside the YAML.
 
-- `ARTIFACTS/` for local reference DOCX/ODT samples.
-- `generated/ASSESSMENT.*` for assessment YAML, DOCX, PDF, keys, and setup snapshots, using
-  distinctive assessment prefixes.
-- `generated/matching_sets/` for matching banks created from local JSON maps.
-- Existing `output*/` directories for historical or smoke-test runs; new assessment builders use `generated/`.
-- `*.docx`, `*.yaml`, and `*.odt` for local artifacts, except the tracked style YAML under `assessment_styles/`.
-- Root `images/`, `report_*.txt`, and LibreOffice lock files.
-
-Converters may create `<stem>_files/` media directories beside YAML. Put those outputs under
-`generated/`, alongside the assessment YAML, unless the media is intentionally tracked. The
-repository does not use a blanket `<stem>_files/` ignore. Python cache contents are local
-byproducts; `.pytest_cache/` carries its own nested ignore file, while `__pycache__/` is not a
-repository `.gitignore` rule.
-
-Tracked configuration is the exception to the broad YAML ignore: [../assessment_styles/exam_styles.yaml](../assessment_styles/exam_styles.yaml) remains committed.
-
-To clean generated assessment files, remove `generated/` or one assessment's prefixed files and
-its media folder. Shared folders such as `generated/matching_sets/` are appropriate; a separate
-folder for each assessment or handout is unnecessary.
-Build recipes recreate their outputs and required split banks. Save any manually edited documents
-or fixed classroom versions elsewhere before cleanup.
+`_temp/` is reserved for disposable scratch scripts, not staged exams or
+rendered outputs. `ARTIFACTS/` is an ignored local reference collection for
+binary past exams. The repository also ignores ordinary local products such as
+PDF, DOCX, ODT, root `images/`, temporary output directories, and LibreOffice
+lock files; see [../.gitignore](../.gitignore).
 
 ## Documentation map
 
-| Document | Audience and purpose |
+| Document | Purpose |
 | --- | --- |
-| [README.md](../README.md) | Newcomer overview and first successful workflow |
-| [INSTALL.md](INSTALL.md) | Dependencies, sibling repositories, and install verification |
-| [USAGE.md](USAGE.md) | CLI workflows and examples |
+| [../README.md](../README.md) | Repository overview and first successful workflow |
+| [INSTALL.md](INSTALL.md) | Dependencies, sibling repositories, and installation checks |
+| [USAGE.md](USAGE.md) | Converter and builder workflows |
 | [FILE_FORMATS.md](FILE_FORMATS.md) | Input and output artifact reference |
-| [YAML_EXAM_FORMAT.md](../assessment_styles/YAML_EXAM_FORMAT.md) | Canonical exam YAML schema |
-| [EXAM_STYLE.md](../assessment_styles/EXAM_STYLE.md) | Exam presentation, ZipGrade rules, and shared DOCX formatting |
-| [QUIZ_STYLE.md](../assessment_styles/QUIZ_STYLE.md) | Subject-independent quiz presentation and scoring conventions |
-| [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) | Named choice styles, formatted-answer measurement, tab slots, and LibreOffice editing |
-| [assessment_styles/README.md](../assessment_styles/README.md) | Assessment-specific selection, coverage, and presentation records |
-| [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) | Components and data flow |
-| [WORKFLOW_LOGIC_AUDIT.md](WORKFLOW_LOGIC_AUDIT.md) | Converter ownership, output publication, and follow-up priorities |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Symptoms, causes, and recovery steps |
-| [FAQ.md](FAQ.md) | Short answers to recurring workflow questions |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | Test, documentation, and release workflows |
-| [ROADMAP.md](ROADMAP.md) | Forward-looking work and scope boundaries |
-| [RELATED_PROJECTS.md](RELATED_PROJECTS.md) | Upstream content and companion tooling |
-| [NEWS.md](NEWS.md) | Curated release highlights |
-| [RELEASE_HISTORY.md](RELEASE_HISTORY.md) | Detailed release record |
+| [CODE_ARCHITECTURE.md](CODE_ARCHITECTURE.md) | Components and end-to-end data flow |
+| [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) | Choice measurement, layouts, and LibreOffice editing |
+| [../assessment_styles/YAML_EXAM_FORMAT.md](../assessment_styles/YAML_EXAM_FORMAT.md) | Canonical exam YAML schema |
+| [../assessment_styles/README.md](../assessment_styles/README.md) | Assessment-specific selection and presentation records |
+| [../past-exams/README.md](../past-exams/README.md) | Past-exam naming and collection policy |
 | [CHANGELOG.md](CHANGELOG.md) | Dated implementation history |
 | [REPO_STYLE.md](REPO_STYLE.md) | Repository organization and naming rules |
-| [PYTHON_STYLE.md](PYTHON_STYLE.md) | Python coding conventions |
-| [PYTEST_STYLE.md](PYTEST_STYLE.md) | Permanent-test policy and pytest lanes |
-| [MARKDOWN_STYLE.md](MARKDOWN_STYLE.md) | Markdown formatting conventions |
 
 ## Where to add new work
 
 | Adding... | Place it in... |
 | --- | --- |
 | Input-format converter | `converters/<format>_to_exam_yaml.py` |
-| Course build recipe | `builders/build_<course>_<assessment>.sh` |
-| Assessment question selection | `task_files/<selection>.csv` |
-| Assessment selection/coverage notes | `assessment_styles/<ASSESSMENT>.md` |
-| Shared parser or renderer | `ef_tools/<module>.py` |
-| DOCX style value | [../assessment_styles/exam_styles.yaml](../assessment_styles/exam_styles.yaml) |
-| Focused unit test | `tests/test_<module>.py` |
-| Whole-system test | `tests/e2e/e2e_<name>.{sh,py}` |
-| Maintainer or calibration script | `devel/<script>.py` |
-| Durable documentation | `docs/<TOPIC>.md` using uppercase underscores |
+| Assessment build recipe | `builders/build_<course>_<assessment>.sh` |
+| Curated question selection | `task_files/<assessment>.csv` |
+| New BPQ question, riddle, or bonus artwork | sibling `biology-problems` bank |
+| Shared parser or DOCX behavior | `ef_tools/<module>.py` |
+| Document-wide style value | `assessment_styles/exam_styles.yaml` |
+| Assessment-specific decision record | `assessment_styles/<ASSESSMENT>.md` |
+| Focused regression test | `tests/test_<module>.py` |
+| Whole-workflow test | `tests/e2e/e2e_<name>.{sh,py}` |
+| Tracked past-exam text | `past-exams/YEAR_semester_coursename_testname_part.md` |
+| Durable maintainer documentation | `docs/<TOPIC>.md` |

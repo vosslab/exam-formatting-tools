@@ -17,8 +17,11 @@ Use this guide for failures reported by the converters or by the repository's do
 
 ## Output path collisions
 
-- Some converters refuse to overwrite an existing output, while others replace it. Check the selected launcher's behavior before reusing a path.
-- For an output that must be preserved, choose a new `-o` path and compare the generated artifact before replacing the original.
+- `yaml_to_exam_docx.py` refuses to replace an existing DOCX. Choose a distinct filename under
+  `generated/` when preserving a comparison copy, or intentionally remove the old DOCX first.
+- Assessment builders can replace their own canonical outputs. For example,
+  `build_genetics_final.sh` removes the prior `generated/genetics_final_draft.docx` and media
+  directory before rebuilding. Keep manual edits outside those generated filenames.
 
 ## No usable questions
 
@@ -45,7 +48,8 @@ Use this guide for failures reported by the converters or by the repository's do
   it outside the sandbox using the repository scripts, including PDF conversion checks.
 - Chromium's `bootstrap_check_in ... Permission denied` can also be a macOS sandbox restriction.
   Distinguish that error from an absent browser installation before changing dependencies.
-- Preserve source documents and use repository-root `_temp/` for reproduction files and renders.
+- Preserve source documents. Use `_temp/` only for disposable scratch scripts; put generated
+  reproductions, renders, and review artifacts under `generated/`.
 
 ## Choice wrapping or spacing
 
@@ -57,3 +61,5 @@ Use this guide for failures reported by the converters or by the repository's do
   rules. Retain the exact YAML and paper size when reproducing a bad row.
 - New choice paragraphs inherit spacing from named styles. Older generated documents may retain
   direct overrides; rebuilding does not migrate an instructor-edited DOCX in place.
+- Centering setup media wider than 3 inches and filling the page for a single very wide setup
+  graphic are deliberate defaults. Preserve a shared scale when diagrams must be compared.

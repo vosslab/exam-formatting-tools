@@ -156,8 +156,9 @@ or `colgroup` layout tables continue to use their captured images.
 
 Ordinary image-choice widths are fitted to per-column limits owned by
 `ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS`. Renderer-produced
-drawings keep their configured fixed scale; the same limits are a fit check
-that stacks a row when a drawing would push the cursor past its tab stop:
+drawings normally keep their configured scale. With `layout: 2`, the converter applies
+one common reduction to the question's setup and drawing choices when needed to fit.
+For other column counts, these limits are a fit check that can stack a drawing row:
 
 | Columns | Image width cap |
 | --- | --- |
@@ -203,21 +204,24 @@ Matching questions use `prompts_list` (the numbered items students label) and
 
 ```yaml
 - statement:
-    - text: "Match each functional group with its description."
+    - text: "Match each description with its functional group."
   prompts_list:
-    - "Phosphate"
-    - "Carboxyl"
-  choices_list:
     - "Energy transfer"
     - "C-terminus"
+  choices_list:
+    - "Phosphate"
+    - "Carboxyl"
 ```
 
 If this question starts at number 5, the DOCX builder renders:
 
-- header `Q5-6. Match each functional group with its description.`
-- lettered options `(A) Energy transfer  (B) C-terminus` (auto-laid-out like MC)
-- numbered blanks `______ 5. Phosphate` and `______ 6. Carboxyl` on one two-column row when both prompts are plain text
+- header `Q5-6. Match each description with its functional group.`
+- lettered options `(A) Phosphate  (B) Carboxyl` (auto-laid-out like MC)
+- numbered blanks `______ 5. Energy transfer` and `______ 6. C-terminus` on one two-column row when both prompts are plain text
 - the next question starts at 7.
+
+Prefer short terms as lettered choices and longer descriptions as numbered prompts.
+The renderer preserves the supplied orientation and does not infer or rewrite the key.
 
 The lettered choices render before the numbered blanks so students see the
 answer key first, matching the reference exam style in `ARTIFACTS/`.
@@ -281,13 +285,17 @@ Override with an explicit `layout` value when needed:
 
 Images are embedded in the DOCX with their original aspect ratio preserved. A relative statement image path is resolved against the directory of the YAML file, so a YAML and its `<stem>_files/` folder move together. Absolute paths pass through unchanged. Statement images remain between their surrounding text blocks.
 
-SVG table drawings use their recorded CSS dimensions (96 pixels per inch).
-PNG fallback drawings use the resolution recorded in each PNG. Both apply the single `table_image_scale` value in
-`assessment_styles/exam_styles.yaml`. They are not clamped to page-role width or height
-limits; unusually wide drawings can extend beyond the text column. Fixed-scale
-image-choice rows that exceed their per-column fit budget are stacked rather
-than shrunk. Ordinary images use their configured fit boxes and strip-height
-limits instead.
+SVG table drawings use their recorded CSS dimensions (96 pixels per inch); PNG captures
+use their recorded resolution. Both start with `table_image_scale` from
+[exam_styles.yaml](exam_styles.yaml). Setup images and native tables wider than 3 inches
+are centered without changing cell text alignment.
+
+A single setup image wider than a 23:9 aspect ratio fills the printable page width,
+including captured table images. Questions containing diagram choices or multiple setup
+images retain their comparison scale. An explicit block `width_inches` takes precedence.
+For captured drawings with `layout: 2`, oversized choices and the setup share a common
+reduction factor. Other drawing choice rows can stack when they exceed their column budget.
+Ordinary images use configured fit boxes and strip-height limits.
 
 bptools drawing tables (gels, chi-square critical values, test-cross counts, metabolic pathways, genotype grids) are rendered to SVG by [bbq_to_exam_yaml.py](../converters/bbq_to_exam_yaml.py) and [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) through Chromium PDF capture and Poppler conversion. If SVG export fails, that element uses a 600-DPI PNG instead. Each drawing occupies an image block at its authored position; its source HTML is kept on that block for the optional native-table path. The existing `image` field names the selected file; no companion image or additional YAML field is required.
 
@@ -326,7 +334,7 @@ The builder applies these named paragraph styles automatically:
 | Chapter Heading | Chapter headings (`chapter` field) -- 14pt bold, dark purple #6600cc |
 | Question Heading | Questions following other questions or choices (normal flow) |
 | Question Follow | Questions following an image, table, or heading (after a visual break) |
-| Choices3 / Choices4 / Choices5 | Multiple choice answer rows |
+| Choices 2 / Choices 3 / Choices 4 / Choices 5 | Multiple choice answer rows |
 | Matching Prompt | Numbered fill-in lines for matching questions (`______ N. text`); two-column tab stops at 0.5" and 3.5", inherits from Question Heading. See `ARTIFACTS/2019_fall_genetics_final.docx` |
 | Standard | Default body text |
 

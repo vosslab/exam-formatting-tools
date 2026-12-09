@@ -12,14 +12,24 @@ tasks and caps printed choice banks at A-E. It omits configurations that emit fr
 responses or diagrams the exam converter cannot print in the needed layout.
 Use the medium presets where BPQ offers difficulty levels. The introductory Gene
 Trees items are the exception. Omit rigorous and bonus difficulty presets.
-The separate Fun Points page is optional extra credit and is scored outside the exam.
+The separate Fun Points page offers optional extra credit outside the exam row count.
 It draws Disney matching from BPQ's matching bank and a riddle, a 3D mental-rotation
 question, and a procedural puzzle from BPQ's `problems/bonus-problems/` folder. Procedural
 puzzles favor pigeonhole-style insights alongside river crossings and nugget orders;
 they ask for short answers, rather than proofs. The mental-rotation
 figure uses original grayscale cube chains with one rotated match among four choices.
-The riddle appears in a grayscale monorail's speech bubble, filled from the YAML bank.
-The historical scoring instructions cap this page at one point.
+The riddle appears in MONO's white speech bubble, filled from the YAML bank. MONO is
+a blue-steel monorail seen from low in front, with a broad nose and amber-rimmed headlights.
+The historical scoring instructions cap this page at one point. Their exact wording appears
+in the editable `Fun Points Notice` paragraph style: white 11-point text on a padded black block.
+
+- Disney has 12 matches. Short movie titles form the lettered A-L bank in `Choices 2`;
+  longer plot clues have numbered blanks. Nine correct matches earn the Disney point,
+  preserving the earlier 75-percent threshold. This bank is outside the ZipGrade A-E limit.
+- Mental rotation has one reference image in the setup and four separate lettered images
+  in a `Choices 4` row. All five objects use the same cube scale.
+- The procedural item has one answer prompt and blank. Its YAML/NUM key remains separate
+  from the printed question.
 The DOCX, PDF, and instructor key include the page. The YAML contains the genetics
 questions; run the final builder to add a fresh Fun Points page to a regenerated DOCX.
 
@@ -39,7 +49,8 @@ All generated DOCX exams embed complete Regular, Bold, Italic and Bold Italic fa
 Atkinson Hyperlegible Next and Mono, plus Noto Sans for Greek notation. The builder also
 creates `generated/genetics_final_draft_editable.docx` for sharing with another instructor.
 It includes a short Mac font-installation note to remove before printing. The student
-booklet and PDF have no instructor note. The sharing copy contains the same question draw
+booklet and PDF have no instructor note. Both DOCX files are editable and contain the embedded fonts; `_editable` identifies the
+sharing copy with installation instructions. The sharing copy contains the same question draw
 and Fun Points page as the booklet.
 
 ## Review the draft
@@ -53,3 +64,17 @@ Adjacent tasks marked as alternate draws in the CSV are candidates for the same 
 Keep a copy of the generated YAML, its media directory, and the key when making edits to a
 specific draw. To omit question families from future draws, edit the task list before
 rerunning the builder.
+
+## Visual layout rules
+
+Setup images and tables wider than 3 inches are centered. A single setup graphic wider
+than a 23:9 aspect ratio fills the printable page width unless its block specifies
+`width_inches`. Diagram choices or multiple setup diagrams retain their comparison scale.
+For example, deletion-map setups can fill the width, while chromosome comparisons keep
+consistent proportions.
+
+Pedigree and chromosome answer banks request `layout: 2` in the task list. Captured
+chromosome drawings shrink by a common factor across the setup and choices when needed
+for the two-column width budget. Longer chromatids can therefore have smaller lettering.
+The layout preserves the selected data and answer order. The instructor handles page
+boundaries and final pagination after generation.

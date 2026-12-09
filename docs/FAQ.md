@@ -22,6 +22,18 @@ Table-cell drawings such as gels, pedigrees, and sequence strips carry visual me
 
 The two-step HTML-to-YAML-to-DOCX path keeps parsing and document layout independently testable. The former direct HTML-to-DOCX path was removed because it duplicated that pipeline.
 
+## Why are there two Genetics Final DOCX files?
+
+Both are editable documents with embedded fonts. The standard draft is the student booklet. Its
+`_editable` sharing copy has the same questions and Fun Points page, plus a removable Mac
+font-installation note for a colleague. See [../assessment_styles/GENETICS_FINAL.md](../assessment_styles/GENETICS_FINAL.md).
+
+## Will a shared DOCX keep its typeface?
+
+Generated DOCX files embed the complete static Atkinson Hyperlegible Next and Mono faces and
+the Noto Sans Greek fallback. Installing those bundled fonts remains useful for consistent
+editing behavior; see [../assets/fonts/README.md](../assets/fonts/README.md).
+
 
 ## Rendering and editing
 
