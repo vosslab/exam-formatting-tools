@@ -90,7 +90,8 @@ genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_no
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_gamete_fusion_zygote_count.py,,,Predict the zygote chromosome count and condition,polyploidy,genetics_topic09.csv:6,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-gametes.py,,,,polyploidy,genetics_topic09.csv:26,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-monoploid_v_haploid.py,--scenario-select random -c 5,,,polyploidy,genetics_topic09.csv:27,
-genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations.yml,,chromosome-structure,genetics_topic09.csv:28,
+genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations_basic.yml,,chromosome-structure,genetics_topic09.csv:28,
+genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations_advanced.yml,,chromosome-structure,genetics_topic09.csv:28,
 genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_shapes.yml,,chromosome-structure,genetics_topic09.csv:29,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,,,chromosome-structure,genetics_topic09.csv:2,2
 ,,,,,,,,

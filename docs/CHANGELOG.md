@@ -14,6 +14,9 @@
 
 ### Fixes and Maintenance
 
+- Update the Genetics Final task list to use the renamed basic chromosome
+  alterations matching bank.
+
 - Use one five-prompt pedigree matching block on the Genetics Final.
 
 - Draw four terms directly from BPQ's meiosis matching bank in the Genetics Final.
