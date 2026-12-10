@@ -72,40 +72,65 @@ def add_matching_prompt(doc: object, prompt: object, prefix: str,
 
 
 #============================================
-def _matching_prompt_fits(prompt: object, number: int, slot: float, styles: dict,
-		sizer: object, native_tables: bool) -> bool:
-	"""Check the printed width of a prompt and its numbered blank."""
+def _matching_content_width(number: int, slot: float, styles: dict) -> float:
+	"""Return the inches left in a column after the numbered blank and gap."""
 	size = styles['sizes']['question']
 	family = styles['fonts']['primary']
 	prefix_width = ef_tools.choice_measurement.text_width(f"______ {number}. ", family, size)
+	return slot - (prefix_width + size / 2) / 72
+
+
+#============================================
+def _matching_image(prompt: object, native_tables: bool) -> str | None:
+	"""Return the path if this prompt can render as an inline image alone."""
+	if not isinstance(prompt, dict) or prompt.get('text'):
+		return None
+	if (native_tables and prompt.get('html_table')
+			and ef_tools.docx_table_builder.supports_html_table(prompt['html_table'])):
+		return None
+	return prompt.get('image')
+
+
+#============================================
+def _matching_prompt_fits(prompt: object, number: int, slot: float, styles: dict,
+		sizer: object, native_tables: bool) -> bool:
+	"""Check the printed width of a prompt and its numbered blank."""
+	budget = _matching_content_width(number, slot, styles)
 	if isinstance(prompt, str):
 		if ef_tools.text_utils.contains_hard_break(prompt):
 			return False
-		width = ef_tools.choice_measurement.formatted_text_width(prompt, styles, family, size=size)
-	elif (not isinstance(prompt, dict) or not prompt.get('image') or prompt.get('text')
-			or sizer is None or (native_tables and prompt.get('html_table')
-			and ef_tools.docx_table_builder.supports_html_table(prompt['html_table']))):
-		return False
-	else:
-		width = 72 * sizer.width_inches(prompt['image'])
-	return prefix_width + width + size / 2 <= slot * 72
+		width = ef_tools.choice_measurement.formatted_text_width(
+			prompt, styles, styles['fonts']['primary'], size=styles['sizes']['question'])
+		return width <= 72 * budget
+	image = _matching_image(prompt, native_tables)
+	return bool(image and sizer is not None and sizer.width_inches(image) <= budget)
 
 
 #============================================
 def add_matching_prompts(doc: object, prompts: list, start_number: int, styles: dict,
-		sizer: object = None, native_tables: bool = False) -> None:
+		sizer: object = None, native_tables: bool = False, two_columns: bool = False) -> None:
 	"""Use the same two columns for every pair, or give every prompt a full row."""
 	column = styles['matching_prompt_tab_stops'][-1]
 	page = styles['page']
 	spacing = styles['spacing']
 	left_slot = column - spacing['matching_prompt_indent'] - spacing['matching_prompt_hanging']
 	right_slot = page['width'] - 2 * page['margin'] - column
-	paired = all(
-		isinstance(prompts[i], str) == isinstance(prompts[i + 1], str)
-		and _matching_prompt_fits(prompts[i], start_number + i, left_slot, styles, sizer, native_tables)
-		and _matching_prompt_fits(
-			prompts[i + 1], start_number + i + 1, right_slot, styles, sizer, native_tables)
-		for i in range(0, len(prompts) - 1, 2))
+	images = [_matching_image(prompt, native_tables) for prompt in prompts] if two_columns else []
+	if len(images) > 1 and all(images) and isinstance(sizer, ef_tools.docx_images.DrawingSizer):
+		# Keep every captured drawing at the same scale, including the final unpaired one.
+		slots = (left_slot, right_slot)
+		scale_factors = [
+			_matching_content_width(start_number + i, slots[i % 2], styles)
+			/ sizer.width_inches(image) for i, image in enumerate(images)]
+		sizer = ef_tools.docx_images.DrawingSizer(sizer.scale * min(1, *scale_factors))
+		paired = True
+	else:
+		paired = all(
+			isinstance(prompts[i], str) == isinstance(prompts[i + 1], str)
+			and _matching_prompt_fits(prompts[i], start_number + i, left_slot, styles, sizer, native_tables)
+			and _matching_prompt_fits(
+				prompts[i + 1], start_number + i + 1, right_slot, styles, sizer, native_tables)
+			for i in range(0, len(prompts) - 1, 2))
 	for index in range(0, len(prompts), 2 if paired else 1):
 		prompt = prompts[index]
 		number = start_number + index

@@ -9,6 +9,32 @@
 
 ### Fixes and Maintenance
 
+- Apply the Greek font fallback only to Greek glyphs in formatted DOCX text.
+
+- Include both lab-partner chi-square questions with compact critical-value tables on the
+  Genetics Final.
+
+- Draw one combined autosomal-dominant and X-linked recessive probability question on the
+  Genetics Final, using the generator with varied scenarios.
+
+- Use the color HLA genotyping question with markers A, B, and C on the Genetics Final.
+
+- Use Quiz 4's two-across ordered tetrad table on the Genetics Final.
+
+- Use the linked two-gene tetrad chain in the Genetics Final.
+
+- Keep small Fun Points illustrations at their authored size.
+
+- Put the handout answer blank below an image-only prompt, including the Fun Points riddle.
+
+- Draw one Genetics Final hypothesis question using BPQ's random null-or-alternative mode.
+
+- Print the five numbered Genetics Final pedigree matches in two columns, scaling their
+  drawings together to fit beside the answer blanks.
+
+- Draw each Genetics Final restriction digest, litter inference, dice chi-square calculation,
+  progeny probability, deletion map, and reciprocal translocation in one version.
+
 - Size the Genetics Final's marked data tables to at least 10 pt where they fit within the
   printable width. Keep the existing scale for unmarked illustrations.
 
@@ -56,6 +82,8 @@
 
 - Draw a six-gene worksheet with `multigene_cross_counts_chain.py -g 6` for the three shared
   Mendelian count questions on the Genetics Final.
+
+- Give each parent a separate gamete-count question on the shared six-gene Genetics Final worksheet.
 
 - Read native BPQ chains from task CSV rows with `generator_format=chain`. Format the shared
   setup once and preserve ordered MC, MA, and reusable matching keys. Use five new chain

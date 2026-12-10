@@ -222,7 +222,7 @@ def _heading_text(line: str) -> str:
 
 #============================================
 def _append_handout_blank(statement: list) -> None:
-	"""Append one paper blank to the final non-hint prompt line.
+	"""Append one paper blank to the final non-hint prompt line or below its image.
 
 	NUM and FIB BBQ records provide answers separately and reserve no prompt
 	placeholder syntax. The exact printed blank is the only recognized existing
@@ -247,6 +247,9 @@ def _append_handout_blank(statement: list) -> None:
 			if line.strip() and section_heading not in ef_tools.compact.HINT_HEADINGS:
 				candidate = (block, line_index)
 	if candidate is None:
+		if statement and all('image' in block for block in statement):
+			statement.append({'text': f'Answer: {HANDOUT_BLANK}'})
+			return
 		raise ValueError('NUM/FIB handout question has no prose prompt for its answer blank')
 	block, line_index = candidate
 	lines = block['text'].split('\n')

@@ -22,6 +22,9 @@ import ef_tools.layout
 import ef_tools.text_utils
 
 
+_GREEK_RUN = re.compile(r'((?:[\u0370-\u03ff][\u0300-\u036f]*)+)')
+
+
 #============================================
 def keep_question_together(doc: object, first_block: int) -> None:
 	"""Keep newly rendered question blocks together, including table paragraphs.
@@ -441,7 +444,8 @@ def add_rich_text_runs(para: object, text: str,
 	"""
 	# decode HTML entities first, then parse rich text tags
 	decoded = ef_tools.text_utils.decode_html_entities(text)
-	segments = ef_tools.text_utils.parse_rich_text(decoded)
+	segments = ((piece, tags) for segment, tags in ef_tools.text_utils.parse_rich_text(decoded)
+		for piece in _GREEK_RUN.split(segment))
 	for segment_text, tags in segments:
 		# drop hard-break segments and collapse stray newlines to spaces;
 		# paragraph-level splitting belongs to add_rich_text_paragraphs
@@ -451,13 +455,15 @@ def add_rich_text_runs(para: object, text: str,
 		if not flat_text:
 			continue
 		run = para.add_run(flat_text)
-		if re.search(r'[\u0370-\u03ff]', flat_text):
+		is_greek = _GREEK_RUN.fullmatch(flat_text) is not None
+		if is_greek:
 			run.style = para.part.styles['Exam Symbols']
-		if font_family and 'code' not in tags:
+		elif font_family and 'code' not in tags:
 			run.font.name = font_family
 		if 'code' in tags:
-			code_style = para.part.styles['Exam Code']
-			set_run_font_from_style(run, code_style)
+			if not is_greek:
+				code_style = para.part.styles['Exam Code']
+				set_run_font_from_style(run, code_style)
 			if 'i' not in tags:
 				style = para.style
 				inherited_italic = False

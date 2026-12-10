@@ -128,6 +128,8 @@ image into the stacking path. Other column counts keep their existing fit/stack 
 Numbered matching prompts use two columns when every complete pair fits, including the numbered
 blanks and the printed widths of text or pictures. One wide prompt in a pair gives the entire
 response block a single column. An odd final prompt can occupy the left column by itself.
+For a matching block made entirely of captured drawings, `layout: 2` keeps that two-column
+grid and reduces all prompt drawings by the same factor as needed to fit beside their blanks.
 
 For newly authored matching content, put short terms in the lettered choice bank and
 longer descriptions next to the numbered blanks. The generic renderer preserves the

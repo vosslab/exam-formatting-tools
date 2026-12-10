@@ -52,15 +52,20 @@ def test_bonus_illustrations_keep_distinct_source_files(tmp_path: object) -> Non
 
 #============================================
 def test_greek_notation_uses_a_font_with_greek_glyphs() -> None:
-	"""Greek letters must survive PDF export when the body face lacks them."""
+	"""Greek glyphs use the fallback while surrounding colored text inherits its face."""
 	doc = docx.Document()
 	styles = ef_tools.style_loader.load_styles()
 	ef_tools.docx_builder.setup_styles(doc, styles)
 	paragraph = doc.add_paragraph()
-	ef_tools.docx_builder.add_rich_text_runs(paragraph, 'chi-square (&chi;<sup>2</sup>)')
-	assert paragraph.text == 'chi-square (\u03c72)'
-	greek_run = next(run for run in paragraph.runs if '\u03c7' in run.text)
-	assert greek_run.style.font.name == styles['fonts']['symbols']
+	ef_tools.docx_builder.add_rich_text_runs(paragraph,
+		'<span style="color: #a719db;">level of significance (&alpha;)</span> and chi-square (&chi;<sup>2</sup>)')
+	assert paragraph.text == 'level of significance (\u03b1) and chi-square (\u03c72)'
+	greek_runs = [run for run in paragraph.runs if run.style.name == 'Exam Symbols']
+	assert [run.text for run in greek_runs] == ['\u03b1', '\u03c7']
+	assert all(run.style.font.name == styles['fonts']['symbols'] for run in greek_runs)
+	colored = [run.text for run in paragraph.runs if str(run.font.color.rgb) == 'A719DB']
+	assert colored == ['level of significance (', '\u03b1', ')']
+	assert any(run.text == '2' and run.font.superscript for run in paragraph.runs)
 
 
 #============================================

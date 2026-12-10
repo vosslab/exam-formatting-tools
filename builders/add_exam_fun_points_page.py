@@ -84,8 +84,12 @@ def add_generated_question(document: docx.Document, heading: str, record: dict,
 			paragraph.paragraph_format.space_after = Pt(2)
 			paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 			image_path = media_dir.parent / block['image']
-			ef_tools.docx_images.add_picture(
-				paragraph.add_run(), str(image_path), width=Inches(1.49 if image_choices else 6.5))
+			width = 1.49
+			if not image_choices:
+				pixels = ef_tools.docx_images.image_pixel_size(str(image_path))[0]
+				dpi = ef_tools.docx_images.drawing_resolution(str(image_path), default_dpi=96)
+				width = min(6.5, pixels / dpi)
+			ef_tools.docx_images.add_picture(paragraph.add_run(), str(image_path), width=Inches(width))
 	if image_choices:
 		resolved = [dict(c, image=str(media_dir.parent / c['image'])) for c in choices]
 		ef_tools.docx_choice_builder.add_image_choices_tabbed(

@@ -528,7 +528,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				ef_tools.docx_choice_builder.add_matching_prompts(
 					doc, resolved_prompts, question_number, styles,
 					sizer=pick_sizer(resolved_prompts, question_drawing_sizer, prompt_fit),
-					native_tables=native_tables)
+					native_tables=native_tables, two_columns=question.get('layout') == 2)
 				prev_element = 'choices'
 			# choices (image paths resolved against the YAML directory)
 			choices = question.get('choices', None)

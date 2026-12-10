@@ -132,6 +132,16 @@ def test_handout_blank_precedes_trailing_hints_and_preserves_an_explicit_blank()
 
 
 #============================================
+def test_handout_places_answer_blank_below_an_image_only_prompt() -> None:
+	line = ('FIB\t<p>f123</p><p><img src="data:image/svg+xml,%3Csvg%2F%3E" '
+		'alt="Riddle"/></p>\tsolution')
+	record = ef_tools.bbq_parse.parse_bbq_line(line, handout=True)
+	assert record['question']['statement'] == [
+		{'image': 'rendered:1'}, {'text': 'Answer: ____________________'}]
+	assert record['answer']['answer_text'] == 'solution'
+
+
+#============================================
 @pytest.mark.parametrize('extension', ['png', 'svg'])
 def test_tables_in_statement_choice_and_prompt_become_images(
 		tmp_path: object, extension: str) -> None:

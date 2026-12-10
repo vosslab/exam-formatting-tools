@@ -66,6 +66,35 @@ def test_numbered_matching_drawings_use_one_grid(
 
 
 #============================================
+def test_explicit_matching_grid_scales_captured_drawings_together(tmp_path: object) -> None:
+	"""An explicit two-column layout fits every numbered drawing beside its blank."""
+	import PIL.Image
+	widths = [380, 440, 305, 330, 460]
+	prompts = []
+	for width in widths:
+		path = tmp_path / f"diagram_{width}.png"
+		PIL.Image.new("RGB", (width, 160)).save(path, dpi=(96, 96))
+		prompts.append({'image': str(path), 'html_table': '<table></table>'})
+	exam = {'sections': [{'questions': [{
+		'statement': [{'text': 'Match each diagram.'}],
+		'number': 66,
+		'choices_list': ['A', 'B', 'C', 'D', 'E'],
+		'prompts_list': prompts,
+		'layout': 2,
+	}]}]}
+	output = tmp_path / 'matching_drawings.docx'
+	converters.yaml_to_exam_docx.build_document(exam, str(output))
+	doc = docx.Document(output)
+	assert [p.text.strip() for p in doc.paragraphs if p.style.name == 'Matching Prompt'] == [
+		'______ 66. \t______ 67.', '______ 68. \t______ 69.', '______ 70.',
+	]
+	assert len(doc.inline_shapes) == len(prompts)
+	scales = [shape.width.inches / width for shape, width in zip(doc.inline_shapes, widths)]
+	assert scales == pytest.approx([scales[0]] * len(widths), rel=1e-5)
+	assert doc.inline_shapes[-1].width.inches < 3
+
+
+#============================================
 def test_wide_matching_text_uses_full_width_for_every_prompt() -> None:
 	"""Check the rendered text width before assigning matching columns."""
 	doc = _make_styled_doc()
