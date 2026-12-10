@@ -25,7 +25,7 @@ def capture_metadata(locator: object) -> str:
 			const parent = node.parentElement;
 			if (!/[\\p{L}\\p{N}]/u.test(node.textContent) ||
 				!parent.closest('td, th, caption, p') ||
-				parent.closest('sup, sub, script, style')) continue;
+				parent.closest('sup, sub, script, style, svg')) continue;
 			const style = getComputedStyle(parent);
 			if (style.visibility !== 'visible' || !parent.getClientRects().length) continue;
 			sizes.push(Number.parseFloat(style.fontSize));

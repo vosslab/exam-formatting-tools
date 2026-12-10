@@ -8,6 +8,7 @@ genetics,02. DNA Structure,YMCS,-c 4,{bp_mcs}/biochemistry/rna_v_dna.yml,,dna-co
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/chargaff_dna_percent.py,,,,dna-composition,genetics_tasks1.csv:8,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/complementary_sequences.py,--mc --directionless,,,dna-composition,genetics_tasks1.csv:9,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/complementary_sequences.py,--mc --prime,,,dna-composition,genetics_tasks1.csv:10,
+genetics,02. DNA Structure,YMCS,-c 5,{bp_mcs}/english_palindromes.yml,,palindromes,genetics_tasks1.csv:11,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/palindrome_sequence_match.py,,,,palindromes,genetics_tasks1.csv:12,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/restriction_enzymes/overhang_sequence.py,--mc -c 5,,,restriction-cuts,genetics_tasks1.csv:13,
 genetics,02. DNA Structure,{bp_root}/molecular_biology-problems/restriction_enzymes/overhang_type.py,--end-type,,,restriction-cuts,genetics_tasks1.csv:14,
@@ -41,16 +42,13 @@ genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,,,epistasis,genetics_tasks1.csv:59,,,,1 2
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--forward -c 5,,,epistasis,genetics_tasks1.csv:60,,,,1 2
 ,,,,,,,,
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --autosomal,,,autosomal-pedigrees,genetics_tasks1.csv:63,2
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_to_pattern.py,--medium --random-color --sex-linked,,,pedigrees,genetics_tasks1.csv:70,2
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pattern_to_pedigree.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:73,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,2
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive_variations.py,,,,sex-linked-crosses,genetics_tasks1.csv:79,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/poisson_flies.py,,,,sex-linked-crosses,genetics_tasks1.csv:80,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/x_linked_reciprocal_cross.py,,,,sex-linked-crosses,genetics_tasks1.csv:81,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/x_linked_tortoiseshell.py,,,,sex-linked-crosses,genetics_tasks1.csv:82,
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_prophase_1.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:83,
-genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_terms.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:84,
+genetics,06. Chromosomal Inheritance,YMATCH,--num-choices 4,{bp_match}/inheritance/meiosis_terms.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:84,
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/sex_determination.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:85,
 genetics,06. Chromosomal Inheritance,YMCS,-c 5,{bp_mcs}/cell_biology/mitosis_and_meiosis.yml,,meiosis-and-sex-determination,genetics_tasks1.csv:86,
 ,,,,,,,,
@@ -71,7 +69,7 @@ genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/two_point_
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/three_point_testcross_chain.py,,,Shared three-point cross,three-and-four-point-crosses,BPQ,,,chain,1
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/tetrad_ordered-centromere_distance.py,--mc -c 5 --two-across,,,ordered-tetrads,genetics_tasks2.csv:20,,,,1
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/two_gene_tetrad_chain.py,,,Classify tetrads and determine linkage and distance,unordered-tetrads,genetics_tasks2.csv:24,,,chain,1
-genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/three_gene_tetrad_chain.py,,,Classifications and distances for all three pairs,unordered-tetrads,BPQ,,,chain,1
+genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/three_gene_tetrad_chain.py,,,Classifications and distances for all three pairs and gene order,unordered-tetrads,BPQ,,,chain,1
 ,,,,,,,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_proximity.py,,,,cytogenetic-notation,genetics_topic09.csv:8,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,,,,cytogenetic-notation,genetics_topic09.csv:7,
@@ -81,16 +79,17 @@ genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_no
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,,,deletion-mapping,genetics_topic09.csv:12,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--rigorous -c 5,,,deletion-mapping,BPQ,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:17,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:19,2
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:20,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--matching,,,chromosome-structure,genetics_topic09.csv:19-20,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,,,chromosome-structure,genetics_topic09.csv:21,1
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--peri-only,,,inversions,genetics_topic09.csv:22,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/inversion_meiosis.py,--para-only,,,inversions,genetics_topic09.csv:23,2
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/translocation_meiosis_gametes.py,-c 5,,,translocations,genetics_topic09.csv:25,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/robertsonian_gametes.py,,,,translocations,genetics_topic09.csv:24,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_vs_polyploidy.py,,,Classify whole-set versus single-chromosome changes,polyploidy,genetics_topic09.csv:4,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_nondisjunction_from_gamete_counts.py,,,Infer the meiotic division from gamete counts,polyploidy,genetics_topic09.csv:5,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_gamete_fusion_zygote_count.py,,,Predict the zygote chromosome count and condition,polyploidy,genetics_topic09.csv:6,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-gametes.py,,,,polyploidy,genetics_topic09.csv:26,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/polyploid/polyploid-monoploid_v_haploid.py,--scenario-select random -c 5,,,polyploidy,genetics_topic09.csv:27,
 genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations.yml,,chromosome-structure,genetics_topic09.csv:28,
 genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome_shapes.yml,,chromosome-structure,genetics_topic09.csv:29,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,,,chromosome-structure,genetics_topic09.csv:2,2

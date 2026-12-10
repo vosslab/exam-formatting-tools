@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-10
+
+### Additions and New Features
+
+- Add BPQ's `polyploid-monoploid_v_haploid.py` beside `polyploid-gametes.py` in the
+  Genetics Final's polyploidy group.
+
+- Use BPQ's complete three-point fruit fly testcross worksheet in the Genetics Final.
+
+- Add BPW's English Palindrome Identification question and the middle-gene inference
+  to the Genetics Final.
+
+### Fixes and Maintenance
+
+- Use one five-prompt pedigree matching block on the Genetics Final.
+
+- Draw four terms directly from BPQ's meiosis matching bank in the Genetics Final.
+
 ## 2026-12-09
 
 ### Documentation
@@ -11,6 +29,14 @@
   [bpq_multipart_assessments.md](active_plans/active/bpq_multipart_assessments.md)
 
 ### Fixes and Maintenance
+
+- Exclude SVG illustration labels when measuring printed data-table text.
+
+- Include a five-choice balanced reciprocal-translocation meiosis question on the
+  Genetics Final.
+
+- Replace the two Genetics Final chromosome alteration MCs with one four-prompt
+  BPQ matching question.
 
 - Add a rigorous nine-gene deletion mapping question to the Genetics Final alongside
   the six-gene question.
