@@ -14,6 +14,8 @@ An optional ``group_size`` takes that many consecutive questions from one draw.
 The first BBQ record ends its shared setup with a visual followed by the first stem.
 Set ``generator_format`` to ``chain`` for a BPQ JSON chain with an explicit shared
 setup and ordered parts. Leave ``group_size`` blank for chains.
+An optional ``data_table_images`` column lists the one-based image positions in
+the statement (or the shared setup) that contain data tables for print sizing.
 
 Path aliases ({bp_root}, {bp_match}, ...) and script aliases come from
 bbq_settings.yml. A script alias may expand to several scripts; each becomes
@@ -197,6 +199,10 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 			if layout and layout not in ('1', '2', '3', '4', '5'):
 				raise ValueError(f"{csv_path}:{reader.line_num}: layout must be an integer from 1 to 5")
 			group_size = (row.get('group_size') or '').strip()
+			data_tables = (row.get('data_table_images') or '').split()
+			if any(not index.isascii() or not index.isdecimal() or int(index) < 1
+					for index in data_tables):
+				raise ValueError(f"{csv_path}:{reader.line_num}: data_table_images needs positive integers")
 			generator_format = (row.get('generator_format') or '').strip()
 			if generator_format and generator_format != 'chain':
 				raise ValueError(
@@ -233,6 +239,8 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 					task['group_size'] = int(group_size)
 				if generator_format:
 					task['generator_format'] = generator_format
+				if data_tables:
+					task['data_table_images'] = [int(index) for index in data_tables]
 				tasks.append(task)
 	return tasks
 

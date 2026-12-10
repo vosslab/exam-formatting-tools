@@ -165,6 +165,13 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 				if not setup or 'image' not in setup[-1] or not stem[0].get('text'):
 					raise ValueError(f"{task['label']}: group setup must end with a visual before the first stem")
 				first['statement'] = stem
+			if task.get('data_table_images'):
+				statement = setup or records[0]['question']['statement']
+				images = [block for block in statement if 'image' in block]
+				for position in task['data_table_images']:
+					if position > len(images):
+						raise ValueError(f"{task['label']}: data table image {position} is missing")
+					images[position - 1]['data_table'] = True
 			new_topic = task['topic'] != current_topic
 			if new_topic or not sections or setup or 'setup' in sections[-1]:
 				section = {'questions': []}

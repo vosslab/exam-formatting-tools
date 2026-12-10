@@ -57,6 +57,15 @@ def print_font_sizes(data: bytes, width_inches: float) -> tuple | None:
 
 
 #============================================
+def data_table_width(width: float, available_width: float, smallest_pt: float,
+			minimum_pt: float) -> float:
+	"""Enlarge a data table as far as its available width permits."""
+	if 0 < smallest_pt < minimum_pt:
+		return max(width, min(available_width, width * minimum_pt / smallest_pt))
+	return width
+
+
+#============================================
 def write_report(docx_path: str, report_path: str, minimum: float) -> int:
 	"""Report captured table text at its final DOCX size in document order."""
 	document = docx.Document(docx_path)

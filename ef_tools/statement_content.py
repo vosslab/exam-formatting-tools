@@ -38,11 +38,13 @@ def validate(statement: list) -> None:
 		keys = set(block)
 		if keys == {'text'} and isinstance(block['text'], str) and block['text'].strip():
 			continue
-		if keys in ({'image'}, {'image', 'html_table'}, {'image', 'width_inches'}):
+		if keys - {'data_table'} in ({'image'}, {'image', 'html_table'}, {'image', 'width_inches'}):
 			if not isinstance(block['image'], str) or not block['image'].strip():
 				raise ValueError(f"Statement block {index} image must be a non-empty path string")
 			if 'html_table' in block and not isinstance(block['html_table'], str):
 				raise TypeError(f"Statement block {index} html_table must be a string")
+			if 'data_table' in block and type(block['data_table']) is not bool:
+				raise TypeError(f"Statement block {index} data_table must be a boolean")
 			if 'width_inches' in block:
 				width = block['width_inches']
 				if type(width) not in (int, float) or not 0 < width < float('inf'):

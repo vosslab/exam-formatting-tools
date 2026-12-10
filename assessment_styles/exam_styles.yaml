@@ -19,6 +19,7 @@ sizes:
   question: 11
   choice: 10
   table_minimum: 9
+  data_table_minimum: 10
   header: 8
 
 colors:

@@ -9,6 +9,9 @@
 
 ### Fixes and Maintenance
 
+- Size the Genetics Final's marked data tables to at least 10 pt where they fit within the
+  printable width. Keep the existing scale for unmarked illustrations.
+
 - Use three choices for the distance-matrix tree and a complete two-by-two grid for the
   four topology choices.
 

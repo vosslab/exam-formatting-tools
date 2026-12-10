@@ -488,6 +488,16 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 								styles['sizes']['question'] / table_fonts[2],
 								styles['sizes']['table_minimum'] / table_fonts[1])
 							statement_sizer = statement_sizer.narrowed(max(base_width, limit))
+						if block.get('data_table') and table_fonts and table_fonts[1]:
+							placed_width = statement_sizer.width_inches(resolved_image_path)
+							minimum = styles['sizes']['data_table_minimum']
+							smallest = table_fonts[1] * placed_width / fit_width
+							target_width = ef_tools.table_fonts.data_table_width(
+								placed_width, full_width_fit.max_width, smallest, minimum)
+							if target_width > placed_width:
+								statement_sizer = ef_tools.docx_images.FitSizer(target_width)
+							if round(smallest * target_width / placed_width, 1) < minimum:
+								print(f"Data table falls below {minimum:g} pt: {resolved_image_path}", file=sys.stderr)
 					if statement_sizer.width_inches(resolved_image_path) > 3:
 						paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 					ef_tools.docx_images.add_picture(

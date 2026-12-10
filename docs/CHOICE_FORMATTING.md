@@ -151,6 +151,8 @@ use the normal body font size for their largest text when space permits. When th
 figure rule enlarges a compact setup table short of page width, its largest text limits
 the enlargement toward the question font size. The table keeps at least its base scale
 and enough width to meet the minimum font size when the available space permits.
+The Genetics Final marks selected statement captures as data tables for a separate 10 pt
+target. The 9 pt advisory continues to cover all captured visuals.
 
 Use the same representative assessment YAML and media for before/after comparisons, so random
 question generation does not obscure layout changes. Include short and long answers, matching

@@ -522,11 +522,16 @@ def test_paired_setup_tables_use_body_size_and_report_placed_fonts(tmp_path: obj
 	data = {'sections': [{'questions': [
 		{'statement': [{'text': 'Read both tables.'}, {'image': str(capture)}]},
 		{'statement': [{'text': 'Read the compact table.'},
-			{'image': str(compact), 'html_table': '<table></table>'}]}]}]}
+			{'image': str(compact), 'html_table': '<table></table>'}]},
+		{'statement': [{'text': 'Read the data tables.'},
+			{'image': str(capture), 'data_table': True}]}]}]}
 	converters.yaml_to_exam_docx.build_document(data, str(path))
-	normal_size = ef_tools.style_loader.load_styles()['sizes']['normal']
+	sizes = ef_tools.style_loader.load_styles()['sizes']
+	normal_size = sizes['normal']
+	data_minimum = sizes['data_table_minimum']
 	widths = [shape.width.inches for shape in docx.Document(path).inline_shapes]
-	assert widths == pytest.approx([480 * normal_size / (16 * 72), 2])
+	assert widths == pytest.approx([480 * normal_size / (16 * 72), 2,
+		480 * data_minimum / (12 * 72)])
 	report = tmp_path / 'font-sizes.csv'
 	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 1
 	assert f'1,tables.svg,{normal_size * 12 / 16:.1f},{normal_size:.1f},below 9 pt' in report.read_text()

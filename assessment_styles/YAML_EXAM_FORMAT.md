@@ -293,6 +293,10 @@ A single setup image wider than 23:9 uses the smaller of the printable page widt
 and twice its normal print width. Captured tables start from their scaled drawing width.
 Ordinary images use their intrinsic width (96 pixels per inch when density is absent).
 Questions containing diagram choices or multiple setup images retain their comparison scale. An explicit block `width_inches` takes precedence.
+Use `data_table: true` on a captured statement image to enlarge its smallest measured
+cell text to `sizes.data_table_minimum` when the table fits within the printable width.
+In a task CSV, `data_table_images` lists the one-based positions among statement images,
+separated by spaces. Count images within the shared setup for a grouped or chain task.
 For captured drawings with `layout: 2`, oversized choices and the setup share a common
 reduction factor. Other drawing choice rows can stack when they exceed their column budget.
 Ordinary images use configured fit boxes and strip-height limits.

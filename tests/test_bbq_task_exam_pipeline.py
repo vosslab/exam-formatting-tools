@@ -202,6 +202,8 @@ def test_chain_preserves_setup_and_keyed_parts(
 	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_lines', generate_lines)
 	chain_task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
 		'generator_format': 'chain', 'topic': 'crosses'}
+	if setup_table:
+		chain_task['data_table_images'] = [1]
 	tasks = [{'label': 'Before', 'topic': 'crosses'}, chain_task,
 		{'label': 'After', 'topic': 'crosses'}]
 	sections, answers, sources, skipped = bbq_tasks_to_exam_yaml.collect_questions(
@@ -215,6 +217,7 @@ def test_chain_preserves_setup_and_keyed_parts(
 		'Shared evidence.', 'Read all of the evidence.']
 	if setup_table:
 		assert (tmp_path / setup[2]['image']).is_file()
+		assert setup[2]['data_table'] is True
 		assert setup[3] == {'text': 'Read all of the evidence.'}
 	mc, match, ma = sections[1]['questions']
 	assert mc['choices'] == ['First', 'Second']
