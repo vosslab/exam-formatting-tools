@@ -57,7 +57,7 @@ Each question object represents a single exam item.
 | `choices` | list of strings or choice objects | no | -- | Answer choices (plain text, no letter prefixes), optionally with image paths |
 | `prompts_list` | list of strings or choice objects | no | -- | Numbered matching prompts; each consumes one question number and renders as `______ N.`; a `{text, image}` object puts a drawing (DNA strip, pedigree) beside the blank |
 | `choices_list` | list of strings or choice objects | no | -- | Lettered matching choices rendered as `(A) (B) (C) ...` below the prompts; image objects use the tabbed image-choice layout |
-| `layout` | integer | no | auto | Choices per row, from 1 to 5 |
+| `layout` | integer | no | auto | Choices per row, from 1 to 5. For matching prompts consisting entirely of captured drawings, `2` also pairs the numbered response blanks and fits the drawings at a shared scale. |
 | `choice_font` | string | no | inherited | Optional font-family override for text-only `choices` or `choices_list` paragraphs; for example, `IBM Plex Sans Condensed` |
 
 ### Statement text
@@ -301,7 +301,7 @@ For captured drawings with `layout: 2`, oversized choices and the setup share a 
 reduction factor. Other drawing choice rows can stack when they exceed their column budget.
 Ordinary images use configured fit boxes and strip-height limits.
 
-bptools drawing tables (gels, chi-square critical values, test-cross counts, metabolic pathways, genotype grids) are rendered to SVG by [bbq_to_exam_yaml.py](../converters/bbq_to_exam_yaml.py) and [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) through Chromium PDF capture and Poppler conversion. If SVG export fails, that element uses a 600-DPI PNG instead. Each drawing occupies an image block at its authored position; its source HTML is kept on that block for the optional native-table path. The existing `image` field names the selected file; no companion image or additional YAML field is required.
+bptools drawing tables (gels, chi-square critical values, test-cross counts, metabolic pathways, genotype grids) are rendered to SVG by [bbq_to_exam_yaml.py](../converters/bbq_to_exam_yaml.py) and [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) through Chromium PDF capture and Poppler conversion. If SVG export fails, that element uses a 600-DPI PNG instead. Each drawing occupies an image block at its authored position. The `image` field names the selected file, and the block retains source HTML for the optional native-table path.
 
 For cleaned Blackboard HTML exports, use [html_to_exam_yaml.py](../converters/html_to_exam_yaml.py) to create YAML first; it preserves the DOM order of statement text and images and keeps image-based answer choices as structured choice objects.
 

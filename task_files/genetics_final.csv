@@ -57,15 +57,15 @@ genetics,06. Chromosomal Inheritance,YMCS,-c 5,{bp_mcs}/cell_biology/mitosis_and
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/dihybrid_chi_square_chain.py,,,Shared chi-square test,calculations-and-conclusions,BPQ,,,chain,1
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-find_errors.py,,,,calculations-and-conclusions,genetics_tasks1.csv:91,,,,1
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-choose_table.py,--num-choices 5,,,calculations-and-conclusions,BPQ,,,,1
-genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/probabiliy_of_progeny.py,,,,offspring-probabilities,genetics_tasks1.csv:76,
 genetics,07. Chi Square Analysis,YMATCH,-c 4,{bp_match}/biostatistics/chi-square_terms.yml,,hypotheses-and-terms,genetics_tasks1.csv:92,
 genetics,07. Chi Square Analysis,YMCS,-c 5,{bp_mcs}/biostatistics/chi-square.yml,,hypotheses-and-terms,genetics_tasks1.csv:93,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-select_hypothesis.py,--mix,,,hypotheses-and-terms,genetics_probability_tasks.csv:2-3,,,,1
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-analyze_dice.py,--kind expected-count,,,calculations-and-conclusions,genetics_probability_tasks.csv:4,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-analyze_dice.py,--kind degrees-free,,,calculations-and-conclusions,genetics_probability_tasks.csv:5,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-analyze_dice.py,--kind row-calc,,,calculations-and-conclusions,genetics_probability_tasks.csv:6,
-genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/progeny_probability_practice.py,,,,offspring-probabilities,genetics_probability_tasks.csv:8,,,,1
-genetics,07. Chi Square Analysis,{bp_root}/inheritance-problems/binomial/pascal_triangle.py,,,,offspring-probabilities,genetics_probability_tasks.csv:9,
+genetics,Binomial Probability,{bp_root}/inheritance-problems/binomial/probabiliy_of_progeny.py,,,,offspring-probabilities,genetics_tasks1.csv:76,
+genetics,Binomial Probability,{bp_root}/inheritance-problems/binomial/progeny_probability_practice.py,,,,offspring-probabilities,genetics_probability_tasks.csv:8,,,,1
+genetics,Binomial Probability,{bp_root}/inheritance-problems/binomial/pascal_triangle.py,,,,offspring-probabilities,genetics_probability_tasks.csv:9,
 ,,,,,,,,
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/two_point_testcross_chain.py,,,Shared two-point cross,two-point-crosses,BPQ,,,chain,1
 genetics,08. Gene Mapping,{bp_root}/inheritance-problems/gene_mapping/three_point_testcross_chain.py,,,Shared three-point cross,three-and-four-point-crosses,BPQ,,,chain,1
@@ -79,6 +79,7 @@ genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_no
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_rearrangement_karyotypes.py,,,,cytogenetic-notation,genetics_topic09.csv:10,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_label_parts.py,,,,cytogenetic-notation,genetics_topic09.csv:11,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,,,deletion-mapping,genetics_topic09.csv:12,
+genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--rigorous -c 5,,,deletion-mapping,BPQ,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,,,,translocations,genetics_topic09.csv:17,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc,,,chromosome-structure,genetics_topic09.csv:19,2
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--mc --flip,,,chromosome-structure,genetics_topic09.csv:20,2

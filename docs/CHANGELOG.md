@@ -4,10 +4,23 @@
 
 ### Documentation
 
+- Mark the multipart plan totals as the initial rollout and document two-column matching
+  drawing behavior in the exam YAML reference.
+
 - Add an implementation plan for shared-setup BPQ groups in print and Blackboard Ultra.
   [bpq_multipart_assessments.md](active_plans/active/bpq_multipart_assessments.md)
 
 ### Fixes and Maintenance
+
+- Add a rigorous nine-gene deletion mapping question to the Genetics Final alongside
+  the six-gene question.
+
+- Prune redundant chain validation cases and parse DOCX font test fixtures with lxml.
+
+- Use the BPQ-authored monospace Chargaff choices in Genetics Quiz 1.
+
+- Group the Genetics Final's binomial probability questions under their own heading after
+  Chi Square Analysis.
 
 - Apply the Greek font fallback only to Greek glyphs in formatted DOCX text.
 

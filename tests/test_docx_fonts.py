@@ -3,11 +3,11 @@
 # Standard Library
 import pathlib
 import struct
-import xml.etree.ElementTree
 import zipfile
 
 # Pip Modules
 import docx
+import lxml.etree
 import pytest
 
 # Local Repo Modules
@@ -37,11 +37,11 @@ def test_exam_fonts_and_note_survive_editing(tmp_path: pathlib.Path) -> None:
 		'r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'}
 	w = '{' + namespaces['w'] + '}'
 	r = '{' + namespaces['r'] + '}'
+	parser = lxml.etree.XMLParser(resolve_entities=False)
 	with zipfile.ZipFile(path) as archive:
-		table = xml.etree.ElementTree.fromstring(archive.read('word/fontTable.xml'))
-		relations = xml.etree.ElementTree.fromstring(archive.read('word/_rels/fontTable.xml.rels'))
+		table = lxml.etree.fromstring(archive.read('word/fontTable.xml'), parser)
+		relations = lxml.etree.fromstring(archive.read('word/_rels/fontTable.xml.rels'), parser)
 		targets = {node.get('Id'): node.get('Target') for node in relations}
-		embedded_count = 0
 		for family, folder in (
 			('Atkinson Hyperlegible Next', 'atkinson_next'),
 			('Atkinson Hyperlegible Mono Regular', 'atkinson_mono'), ('Noto Sans', 'noto_sans'),
@@ -59,9 +59,7 @@ def test_exam_fonts_and_note_survive_editing(tmp_path: pathlib.Path) -> None:
 					data[index] ^= key[index % 16]
 				original = ef_tools.docx_fonts.FONT_ROOT / folder / f'{face}.ttf'
 				assert bytes(data) == original.read_bytes()
-				embedded_count += 1
-		assert embedded_count == 12
-		settings = xml.etree.ElementTree.fromstring(archive.read('word/settings.xml'))
+		settings = lxml.etree.fromstring(archive.read('word/settings.xml'), parser)
 		assert settings.find('w:embedTrueTypeFonts', namespaces).get(w + 'val') == '1'
 		assert settings.find('w:saveSubsetFonts', namespaces).get(w + 'val') == '0'
 

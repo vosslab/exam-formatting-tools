@@ -3,6 +3,10 @@
 The manager accepted the completed implementation and print review. Test results, audit reports,
 and generated artifacts are recorded in the [execution ledger](../workstreams/bpq_multipart_execution.md).
 
+The counts below describe that initial rollout. Later Genetics Final edits added the linked
+two-gene tetrad chain as a sixth group, selected six genes for the multigene cross, and added
+a separate gamete-count question for the second parent.
+
 ## Context
 
 The Genetics Final uses one scenario for several questions on crosses, chi-square analysis, and

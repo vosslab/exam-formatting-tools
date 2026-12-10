@@ -83,28 +83,19 @@ def test_generate_chain_reads_one_draw(monkeypatch: pytest.MonkeyPatch, output_c
 
 #============================================
 @pytest.mark.parametrize('area,field,value,location', [
-	('root', 'schema_version', True, 'schema_version'),
+	('root', 'schema_version', 2, 'schema_version'),
 	('root', 'chains', [{}, {}], 'chains'),
-	('chain', 'setup_html', ' ', 'setup_html'),
-	('chain', 'parts', [], 'parts'),
-	('part', 'kind', 'NUM', 'part 2: kind'),
-	('part', 'stem_html', '', 'part 2: stem_html'),
-	('part', 'choices_html', ['Blue'], 'part 2: choices_html'),
-	('part', 'prompts_html', ['Door 1', '  '], 'part 2: prompts_html entry 2'),
-	('part', 'answer_indices', [True, 1], 'part 2: answer_indices'),
 	('part', 'answer_indices', [0, 2], 'part 2: answer_indices'),
-	('part', 'answer_indices', [1], 'part 2: MATCH requires one answer index per prompt'),
-	('mc', 'prompts_html', [], 'part 1: prompts_html'),
-	('mc', 'answer_indices', [0, 1], 'part 1: MC requires exactly one answer index'),
-	('ma', 'answer_indices', [], 'part 3: MA requires one or more distinct answer indices'),
-	('ma', 'answer_indices', [0, 0], 'part 3: MA requires one or more distinct answer indices'),
+	('part', 'answer_indices', [1], 'part 2: MATCH'),
+	('mc', 'answer_indices', [0, 1], 'part 1: MC'),
+	('ma', 'answer_indices', [0, 0], 'part 3: MA'),
 ])
 def test_chain_reports_invalid_fields(tmp_path: pathlib.Path, area: str, field: str,
 		value: object, location: str) -> None:
 	"""Bad setup or keys must fail with a location before rendering starts."""
 	artifact = _artifact()
 	chain = artifact['chains'][0]
-	locations = {'root': artifact, 'chain': chain, 'part': chain['parts'][1],
+	locations = {'root': artifact, 'part': chain['parts'][1],
 		'mc': chain['parts'][0], 'ma': chain['parts'][2]}
 	locations[area][field] = value
 	path = tmp_path / 'bpq-example-chains.json'

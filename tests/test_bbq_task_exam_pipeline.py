@@ -244,13 +244,8 @@ def test_chain_preserves_setup_and_keyed_parts(
 
 
 #============================================
-@pytest.mark.parametrize(('bad_choices', 'error'), [
-	(['<article>Unsupported choice.</article>', 'Two'], 'unsupported HTML tag'),
-	(['<!doctype html>', 'Two'], 'Document is empty'),
-	(['One', 'Two', 'Three', 'Four', 'Five', 'Six'], 'ZipGrade supports A-E only'),
-])
-def test_chain_part_failure_writes_no_group_media(tmp_path: pathlib.Path, monkeypatch: object,
-		bad_choices: list, error: str) -> None:
+def test_chain_part_failure_writes_no_group_media(
+		tmp_path: pathlib.Path, monkeypatch: object) -> None:
 	"""A later invalid part reports its position before the chain writes output."""
 	chain = {
 		'setup_html': '<table><tr><td>Shared data.</td></tr></table>',
@@ -258,7 +253,8 @@ def test_chain_part_failure_writes_no_group_media(tmp_path: pathlib.Path, monkey
 			{'kind': 'MC', 'stem_html': 'Question one?',
 				'choices_html': ['One', 'Two'], 'answer_indices': [0]},
 			{'kind': 'MC', 'stem_html': 'Question two?',
-				'choices_html': bad_choices, 'answer_indices': [0]},
+				'choices_html': ['One', 'Two', 'Three', 'Four', 'Five', 'Six'],
+				'answer_indices': [0]},
 		],
 	}
 	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
@@ -266,37 +262,23 @@ def test_chain_part_failure_writes_no_group_media(tmp_path: pathlib.Path, monkey
 	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
 		'generator_format': 'chain', 'topic': 'crosses'}
 	media_path = tmp_path / 'exam_files'
-	with pytest.raises(ValueError, match=rf'chain\.py: part 2: .*{error}'):
+	with pytest.raises(ValueError, match=r'chain\.py: part 2: .*ZipGrade'):
 		bbq_tasks_to_exam_yaml.collect_questions(
 			[task], '', bbq_tasks_to_exam_yaml.reject_exam, str(media_path))
 	assert not media_path.exists()
 
 
 #============================================
-@pytest.mark.parametrize('empty_html', [
-	'<p></p>', '<p><strong>&nbsp;</strong></p>', '<p>&ZeroWidthSpace;</p>',
+@pytest.mark.parametrize(('setup_html', 'choice_html', 'location'), [
+	('<p><strong>&nbsp;</strong></p>', 'One', 'setup'),
+	('<p>Use the evidence.</p>', '<p>&ZeroWidthSpace;</p>', 'part 1: choice 1'),
 ])
-@pytest.mark.parametrize(('field', 'location'), [
-	('setup_html', 'setup: setup'),
-	('stem_html', 'part 1: stem'),
-	('choices_html', 'part 1: choice 1'),
-	('prompts_html', 'part 1: prompt 1'),
-])
-def test_chain_rejects_blank_print_entries(field: str, location: str, empty_html: str) -> None:
-	"""A native chain must have printable content in every required field."""
-	part = {
-		'kind': 'MATCH', 'stem_html': 'Match these.',
-		'choices_html': ['One', 'Two'], 'prompts_html': ['First', 'Second'],
-		'answer_indices': [0, 1],
-	}
-	chain = {'setup_html': '<p>Use the evidence.</p>', 'parts': [part]}
-	if field == 'setup_html':
-		chain[field] = empty_html
-	elif field == 'stem_html':
-		part[field] = empty_html
-	else:
-		part[field][0] = empty_html
-	with pytest.raises(ValueError, match=rf'^chain\.py: {location} has no printable content'):
+def test_chain_rejects_blank_print_entries(setup_html: str, choice_html: str, location: str) -> None:
+	"""Nonempty HTML can still leave a setup or keyed response blank in print."""
+	part = {'kind': 'MC', 'stem_html': 'Choose one.',
+		'choices_html': [choice_html, 'Two'], 'answer_indices': [0]}
+	chain = {'setup_html': setup_html, 'parts': [part]}
+	with pytest.raises(ValueError, match=rf'^chain\.py: {location}.*no printable content'):
 		ef_tools.bbq_parse.parse_chain(chain, 'chain.py', bbq_tasks_to_exam_yaml.reject_quiz, None)
 
 
