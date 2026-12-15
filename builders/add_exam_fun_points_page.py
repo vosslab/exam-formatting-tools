@@ -130,7 +130,7 @@ def add_riddle_layout(document: docx.Document, path: Path) -> None:
 
 
 def fun_points_matching_style(document: docx.Document) -> str:
-	"""Keep the standard matching indent with compact bonus-page spacing."""
+	"""Use the exam's matching line spacing at the bonus page's text size."""
 	name = 'Fun Points Matching Prompt'
 	if name not in document.styles:
 		style = document.styles.add_style(name, docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
@@ -138,7 +138,6 @@ def fun_points_matching_style(document: docx.Document) -> str:
 		style.font.size = Pt(9)
 		style.paragraph_format.space_before = Pt(0)
 		style.paragraph_format.space_after = Pt(1)
-		style.paragraph_format.line_spacing = 1.0
 	return name
 
 
