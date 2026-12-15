@@ -143,7 +143,7 @@ def fun_points_matching_style(document: docx.Document) -> str:
 
 
 def add_disney_matching(document: docx.Document, record: dict) -> list:
-	"""Print the Disney bank in the compact Fun Points layout."""
+	"""Print the Disney titles as choices and return their letters in clue order."""
 	question = record['question']
 	titles = question['choices_list']
 	clues = question['prompts_list']

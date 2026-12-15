@@ -57,4 +57,4 @@ genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_v
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,-c 4,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/translocation_meiosis_gametes.py,-c 5,
 
-genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,-l 4 -c 4,
+genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,--medium -c 4,

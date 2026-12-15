@@ -135,10 +135,9 @@ width. The renderer makes room for numbered blanks by reducing all drawings by t
 An odd final drawing keeps that scale on its own row. Wider drawings use the usual fit check.
 An explicit `layout: 2` can request the same grid for a wider set of captured drawings.
 
-For newly authored matching content, put short terms in the lettered choice bank and
-longer descriptions next to the numbered blanks. YMATCH makes keys the choices and draws
-one prompt variant per key. Set `keys as choices: false` for banks whose values are the
-intended choices. The Fun Points builder prints the Disney title bank in two columns.
+YMATCH emits YAML keys as lettered choices and selected values as numbered prompts. The exam
+builder puts the values next to the numbered answer blanks. The Disney Fun Points
+item uses the generator output for both its print layout and its answer key.
 
 An "actual slot" means the configured DOCX geometry, not a slot measured from a rendered
 LibreOffice page. Pillow and LibreOffice are different layout engines. Font substitution,

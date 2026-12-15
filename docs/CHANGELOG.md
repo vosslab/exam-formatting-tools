@@ -5,6 +5,8 @@
 ### Fixes and Maintenance
 
 - Use BPQ's shared `--short-exam` flag for the three-gene tetrad chain on the Genetics Final.
+- Clarify how YAML keys and values map to lettered choices and numbered prompts.
+- Use YMATCH's shared key-to-choice default for exam questions and the Disney Fun Points item.
 
 ## 2026-12-15
 
