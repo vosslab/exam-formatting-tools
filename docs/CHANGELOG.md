@@ -6,6 +6,7 @@
 
 - Use BPQ's shared `--short-exam` flag for the three-gene tetrad chain on the Genetics Final.
 - Inherit standard matching line spacing for the numbered Disney clues on the Fun Points page.
+- Use ten Disney matching pairs and award the point for at least eight correct matches.
 - Clarify how YAML keys and values map to lettered choices and numbered prompts.
 - Use YMATCH's shared key-to-choice default for exam questions and the Disney Fun Points item.
 

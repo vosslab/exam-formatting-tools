@@ -18,6 +18,9 @@ import ef_tools.docx_builder
 import ef_tools.docx_images
 import ef_tools.svg_media
 
+DISNEY_MATCH_COUNT = 10
+DISNEY_REQUIRED_CORRECT = 8
+
 
 def generate_record(script: str, arguments: list, pythonpath: str) -> dict:
 	"""Use the same BPQ generation and parsing path as the exam questions."""
@@ -147,12 +150,17 @@ def add_disney_matching(document: docx.Document, record: dict) -> list:
 	titles = question['choices_list']
 	clues = question['prompts_list']
 	add_paragraph(document, '1. Match the plot clues to the Disney and Pixar movies. '
-		'Get at least nine of twelve correct for the point.', True)
+		f'Get at least {DISNEY_REQUIRED_CORRECT} of {DISNEY_MATCH_COUNT} correct for the point.', True)
 	ef_tools.docx_choice_builder.add_choices_paragraph(document, titles, 2, 2)
 	style = fun_points_matching_style(document)
 	for number, clue in enumerate(clues, 1):
 		ef_tools.docx_builder.add_rich_text_paragraphs(document, style, clue, prefix=f'______ {number}. ')
 	return record['answer']['letters']
+
+
+def format_disney_key(letters: list[str]) -> str:
+	matches = ', '.join(f'{number}={letter}' for number, letter in enumerate(letters, 1))
+	return f'1. Disney matching (at least {DISNEY_REQUIRED_CORRECT} of {DISNEY_MATCH_COUNT}): {matches}\n'
 
 
 def add_rotation_row(document: docx.Document, paths: list[Path]) -> None:
@@ -220,7 +228,8 @@ def main() -> None:
 	paths = ef_tools.bbq_tasks.resolve_alias_map(settings['paths'])
 	pythonpath = ef_tools.bbq_tasks.build_pythonpath(settings)
 	record = generate_record(paths['bp_match'] + '/yaml_match_to_bbq.py',
-		['-c', '12', '-y', paths['bp_match'] + '/bonus_content/disney_movies.yml'], pythonpath)
+		['-c', str(DISNEY_MATCH_COUNT), '-y', paths['bp_match'] + '/bonus_content/disney_movies.yml'],
+		pythonpath)
 	bonus_root = paths['bp_root'] + '/bonus-problems/'
 	riddle = generate_record(bonus_root + 'riddles.py', [], pythonpath)
 	rotation = generate_record(bonus_root + 'mental_rotation.py', [], pythonpath)
@@ -246,9 +255,7 @@ def main() -> None:
 
 	with args.key.open('a') as handle:
 		handle.write('\nFun Points (maximum 1 point)\n')
-		handle.write('1. Disney matching (at least 9 of 12): '
-			+ ', '.join(f'{index + 1}={letter}' for index, letter
-				in enumerate(disney_letters)) + '\n')
+		handle.write(format_disney_key(disney_letters))
 		handle.write(f"2. {riddle['answer']['answer_text']}\n")
 		handle.write(f"3. Object {rotation['answer']['letters'][0]}\n")
 		handle.write(f"4. {float(procedural['answer']['answer_text']):g}\n")
