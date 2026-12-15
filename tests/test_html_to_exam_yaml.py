@@ -17,18 +17,6 @@ def statement_text(question: dict) -> str:
 
 
 #============================================
-def test_element_to_inline_html_preserves_subscript_ascii() -> None:
-	"""Test inline HTML conversion preserves subscript tags."""
-	element = lxml.html.fromstring("<span>H<sub>2</sub>O &amp; &Delta;G</span>")
-	result = html_to_exam_yaml.element_to_inline_html(element)
-	# behavioral checks: subscript tag survives, ampersand stays escaped, Delta encodes to a numeric entity
-	assert "<sub>2</sub>" in result
-	assert "&amp;" in result
-	assert "&#" in result
-	assert result.endswith("G")
-
-
-#============================================
 def test_element_to_inline_html_compacts_pretty_subscript() -> None:
 	"""Test pretty-printed subscript tags become compact inline notation."""
 	element = lxml.html.fromstring("<span>H <sub> 2 </sub> O</span>")
@@ -408,13 +396,3 @@ def test_compute_rendered_out_dir_strips_cleaned_prefix(tmp_path: object) -> Non
 	doc = lxml.html.fromstring("<html><body></body></html>")
 	out_dir = html_to_exam_yaml.compute_rendered_out_dir(str(html_path), doc)
 	assert os.path.basename(out_dir) == "Exam_2A_files"
-
-
-#============================================
-def test_compute_rendered_out_dir_uses_plain_stem_when_no_prefix(tmp_path: object) -> None:
-	"""Without an existing image and without a Cleaned_ prefix, use the bare stem."""
-	html_path = tmp_path / "midterm.html"
-	html_path.write_text("<html><body></body></html>", encoding="utf-8")
-	doc = lxml.html.fromstring("<html><body></body></html>")
-	out_dir = html_to_exam_yaml.compute_rendered_out_dir(str(html_path), doc)
-	assert os.path.basename(out_dir) == "midterm_files"

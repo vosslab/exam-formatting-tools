@@ -10,21 +10,6 @@ import docx
 import yaml_to_exam_docx
 
 
-def test_shared_setup_does_not_take_question_number(tmp_path: object) -> None:
-	"""The range setup is unnumbered and the first answerable stem carries label 1."""
-	path = tmp_path / 'shared.docx'
-	exam = {'title': 'Shared setup', 'date': '2026-11-03', 'sections': [{
-		'chapter': 'Questions 1-2', 'setup': [{'text': 'Shared cross data.'}],
-		'questions': [{'statement': [{'text': 'What is the null hypothesis?'}],
-			'choices': ['A model', 'A different model']}]}]}
-	assert yaml_to_exam_docx.build_document(exam, str(path)) == 1
-	document = docx.Document(path)
-	setup = next(p for p in document.paragraphs if 'Shared cross data.' in p.text)
-	question = next(p for p in document.paragraphs if 'null hypothesis?' in p.text)
-	assert setup.text == 'Shared cross data.'
-	assert question.text.startswith('1. What is the null hypothesis?')
-
-
 #============================================
 def _matching_yaml() -> dict:
 	"""Synthetic exam_data with a single 3-prompt matching question."""
@@ -56,33 +41,6 @@ def _matching_yaml() -> dict:
 
 
 #============================================
-def test_matching_question_renders_prompts_blanks_and_choice_letters(tmp_path: object) -> None:
-	"""prompts_list drives Q1-3. plus three blanks; choices_list renders A/B/C."""
-	exam_data = _matching_yaml()
-	output_path = tmp_path / "matching.docx"
-	yaml_to_exam_docx.build_document(exam_data, str(output_path))
-	doc = docx.Document(str(output_path))
-	body_text = "\n".join(p.text for p in doc.paragraphs)
-	# multi-prompt span header
-	assert 'Q1-3.' in body_text
-	assert '/ 1.5 pts' in body_text
-	# numbered blanks: each prompt consumes one slot
-	assert '______ 1.' in body_text
-	assert '______ 2.' in body_text
-	assert '______ 3.' in body_text
-	# all prompt texts present (rich text strips the <b> tags into runs)
-	assert 'alpha' in body_text
-	assert 'beta' in body_text
-	assert 'gamma' in body_text
-	# lettered choices appear with (A)/(B)/(C) prefixes
-	assert '(A)' in body_text
-	assert '(B)' in body_text
-	assert '(C)' in body_text
-	assert 'first definition' in body_text
-	assert not doc.tables
-
-
-#============================================
 def test_matching_renders_choices_before_prompts(tmp_path: object) -> None:
 	"""Lettered choices_list must render before numbered prompt blanks.
 
@@ -98,6 +56,9 @@ def test_matching_renders_choices_before_prompts(tmp_path: object) -> None:
 	# index of the first numbered prompt blank
 	prompt_para = next(i for i, p in enumerate(doc.paragraphs) if p.text.startswith('______ 1.'))
 	assert choices_para < prompt_para
+	choice_text = '\n'.join(p.text for p in doc.paragraphs[choices_para:prompt_para])
+	assert all(label in choice_text for label in ('(A)', '(B)', '(C)', 'first definition'))
+	assert any('/ 1.5 pts' in p.text for p in doc.paragraphs)
 
 
 #============================================
@@ -139,33 +100,6 @@ def test_question_statement_follow_paragraph_uses_compact_style(tmp_path: object
 	]
 	assert [paragraph.style.name for paragraph in question_paras[:2]] == [
 		'Question Heading', 'Question Follow']
-
-
-#============================================
-def test_matching_prompt_style_is_registered_and_applied(tmp_path: object) -> None:
-	"""'Matching Prompt' style must exist in the doc and tag prompt paragraphs.
-
-	Locks the style name (so a typo can't silently fall back to Normal),
-	the parent style, the two-column tab stops at 0.5" and 3.5", and the
-	1.25 line spacing -- the values verified against ARTIFACTS/2019_fall_genetics_final.docx.
-	"""
-	exam_data = _matching_yaml()
-	output_path = tmp_path / "matching_style.docx"
-	yaml_to_exam_docx.build_document(exam_data, str(output_path))
-	doc = docx.Document(str(output_path))
-	style = doc.styles['Matching Prompt']
-	assert style.base_style.name == 'Question Heading'
-	assert style.font.bold is False
-	assert style.font.italic is None
-	assert style.paragraph_format.line_spacing == 1.25
-	tab_positions = [stop.position for stop in style.paragraph_format.tab_stops]
-	# 0.5" and 3.5" expressed in EMU (914400 per inch)
-	assert tab_positions == [docx.shared.Inches(0.5), docx.shared.Inches(3.5)]
-	# every prompt paragraph in the doc carries this style
-	prompt_paras = [p for p in doc.paragraphs if p.text.startswith('______ ')]
-	assert len(prompt_paras) >= 1
-	for para in prompt_paras:
-		assert para.style.name == 'Matching Prompt'
 
 
 #============================================

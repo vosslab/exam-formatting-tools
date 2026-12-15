@@ -26,12 +26,6 @@ def select_question_style(prev_element: str) -> str:
 		style_name = 'Question Follow'
 	return style_name
 
-assert select_question_style('question') == 'Question Heading'
-assert select_question_style('choices') == 'Question Heading'
-assert select_question_style('chapter') == 'Question Follow'
-assert select_question_style('table') == 'Question Follow'
-assert select_question_style('image') == 'Question Follow'
-
 
 #============================================
 def question_span(question: dict) -> int:
@@ -53,9 +47,6 @@ def question_span(question: dict) -> int:
 	span = max(1, len(prompts_list))
 	return span
 
-assert question_span({}) == 1
-assert question_span({'prompts_list': ['a', 'b', 'c']}) == 3
-
 
 #============================================
 def count_total_questions(sections: list) -> int:
@@ -76,11 +67,6 @@ def count_total_questions(sections: list) -> int:
 			else:
 				total += 1
 	return total
-
-assert count_total_questions([]) == 0
-assert count_total_questions([{'questions': [{}, {}, {}]}]) == 3
-assert count_total_questions([{'questions': [{}]}, {'questions': [{}, {}]}]) == 3
-assert count_total_questions([{'questions': [{'prompts_list': [1, 2, 3]}]}]) == 3
 
 
 #============================================

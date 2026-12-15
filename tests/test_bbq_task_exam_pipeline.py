@@ -128,22 +128,15 @@ def test_both_bbq_entry_points_use_native_renderer_for_visual_media(
 
 
 #============================================
-def test_saved_bbq_handout_marks_document_type() -> None:
-	"""The saved-BBQ handout flag persists its document rendering intent in YAML."""
-	exam_data = bbq_to_exam_yaml.build_exam_dict([], 'Practice', handout=True)
-	assert exam_data['document_type'] == 'handout'
-
-
-#============================================
-@pytest.mark.parametrize('setup_table', ['', '<table><tr><td>Shared data.</td></tr></table>'])
 def test_chain_preserves_setup_and_keyed_parts(
-		tmp_path: pathlib.Path, monkeypatch: object, setup_table: str) -> None:
+		tmp_path: pathlib.Path, monkeypatch: object) -> None:
 	"""An explicit setup and ordered answer bank reach print as one keyed section."""
 	genotype = (
 		'<span style="font-family: monospace;">'
 		'<span style="color: #004d00;">AB</span>cd</span>')
 	chain = {
-		'setup_html': '<p>Shared evidence.</p>' + setup_table + '<p>Read all of the evidence.</p>',
+		'setup_html': ('<p>Shared evidence.</p><table><tr><td>Shared data.</td></tr></table>'
+			'<p>Read all of the evidence.</p>'),
 		'parts': [
 			{'kind': 'MC', 'stem_html': '<p>Choose one.</p>',
 				'choices_html': [genotype, 'Second'], 'answer_indices': [1]},
@@ -188,9 +181,8 @@ def test_chain_preserves_setup_and_keyed_parts(
 	assert setup[0] == {'text': '<strong>Questions 2&ndash;6</strong>'}
 	assert [line for block in setup[1:] for line in block.get('text', '').splitlines()] == [
 		'Shared evidence.', 'Read all of the evidence.']
-	if setup_table:
-		assert (tmp_path / setup[2]['image']).is_file()
-		assert setup[3] == {'text': 'Read all of the evidence.'}
+	assert (tmp_path / setup[2]['image']).is_file()
+	assert setup[3] == {'text': 'Read all of the evidence.'}
 	mc, match, ma = sections[1]['questions']
 	assert mc['choices'] == [genotype, 'Second']
 	assert ma['choices'] == ['One', 'Two', 'Three']

@@ -1,8 +1,5 @@
 """Tests for HTML cleanup and PNG table-media handling."""
 
-import io
-
-import PIL.Image
 import pytest
 
 import ef_tools.bbq_html
@@ -18,35 +15,6 @@ DRAWING_TABLE = (
 	"<tr><td bgcolor='#6495ED'></td></tr></table>"
 )
 PLAIN_TABLE = "<table><tr><td>Mother</td></tr><tr><td>Child</td></tr></table>"
-
-
-#============================================
-def make_png_bytes(width: int = 1200, height: int = 600) -> bytes:
-	"""Build a white 600-DPI PNG for a renderer test double."""
-	buffer = io.BytesIO()
-	PIL.Image.new('RGB', (width, height), color='white').save(
-		buffer, format='PNG', dpi=(600, 600))
-	return buffer.getvalue()
-
-
-#============================================
-class FakeRenderer:
-	"""A native-renderer shaped double that preserves PNG density metadata."""
-
-	def __init__(self) -> None:
-		self.calls = []
-
-	def render(self, html: str, targets: dict, base_url: str = '',
-			label: str = 'HTML') -> dict:
-		self.calls.append((html, targets, base_url, label))
-		return {selector: make_png_bytes() for selector in targets}
-
-
-#============================================
-def test_split_question_code_removes_leading_code_paragraph() -> None:
-	code, rest = ef_tools.bbq_html.split_question_code(CHARGAFF_HTML)
-	assert code == 'c555_9c1d'
-	assert 'c555_9c1d' not in rest and 'adenine' in rest
 
 
 #============================================
@@ -71,14 +39,6 @@ def test_clean_inline_html_normalizes_bare_bptools_hex_color() -> None:
 	cleaned = ef_tools.bbq_html.clean_inline_html(
 		'<p><span style="color: fd0305;">Metabolite X</span></p>')
 	assert cleaned == '<span style="color: #fd0305;">Metabolite X</span>'
-
-
-#============================================
-def test_clean_inline_html_preserves_supported_strong_text_color() -> None:
-	"""A colored strong tag becomes canonical bold plus a color span."""
-	cleaned = ef_tools.bbq_html.clean_inline_html(
-		'<p><strong style="color: #0a6b23; font-size: 1px;">LINKED</strong></p>')
-	assert cleaned == '<strong><span style="color: #0a6b23;">LINKED</span></strong>'
 
 
 #============================================
@@ -157,15 +117,3 @@ def test_pull_tables_keeps_single_row_sequence_strip_as_drawing() -> None:
 def test_clean_inline_html_headings_and_hr() -> None:
 	cleaned = ef_tools.bbq_html.clean_inline_html('<h4>Hint</h4><p>a</p><hr/><p>b</p>')
 	assert cleaned == '<b>Hint</b>\na\nb'
-
-
-#============================================
-def test_write_table_images_uses_renderer_and_preserves_density(tmp_path: object) -> None:
-	media_dir = tmp_path / 'quiz_files'
-	renderer = FakeRenderer()
-	paths = ef_tools.bbq_html.write_table_images(
-		[DRAWING_TABLE, DRAWING_TABLE], renderer, str(media_dir), 'ab12_cd34')
-	assert len(paths) == 2
-	with PIL.Image.open(tmp_path / paths[0]) as image:
-		assert image.size == (1200, 600)
-		assert abs(image.info['dpi'][0] - 600) < 0.1

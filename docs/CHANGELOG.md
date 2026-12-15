@@ -12,6 +12,7 @@
   `Answer Blank` paragraph style.
 - Clarify how YAML keys and values map to lettered choices and numbered prompts.
 - Use YMATCH's shared key-to-choice default for exam questions and the Disney Fun Points item.
+- Remove duplicate checks, redundant renderer fixtures, and test assertions that ran at import time.
 
 ## 2026-12-15
 

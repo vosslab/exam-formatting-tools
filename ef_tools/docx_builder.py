@@ -376,10 +376,6 @@ def format_date_human(date_str: str) -> str:
 	formatted = dt.strftime('%B %-d, %Y')
 	return formatted
 
-assert format_date_human('2026-04-02') == 'April 2, 2026'
-assert format_date_human('2025-12-25') == 'December 25, 2025'
-assert format_date_human('2026-01-01') == 'January 1, 2026'
-
 
 #============================================
 def setup_header(doc: docx.Document, section: object, date_str: str, styles: dict,

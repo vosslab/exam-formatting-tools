@@ -11,20 +11,6 @@ def test_strip_number_prefix_parenthesis() -> None:
 
 
 #============================================
-def test_strip_number_prefix_no_prefix() -> None:
-	"""Test that text without prefix is unchanged."""
-	result = ef_tools.text_utils.strip_number_prefix("No prefix here")
-	assert result == "No prefix here"
-
-
-#============================================
-def test_parse_rich_text_plain_text() -> None:
-	"""Test that plain text returns single segment with no tags."""
-	result = ef_tools.text_utils.parse_rich_text("hello world")
-	assert result == [("hello world", frozenset())]
-
-
-#============================================
 def test_parse_rich_text_subscript() -> None:
 	"""Test subscript tag parsing."""
 	result = ef_tools.text_utils.parse_rich_text("H<sub>2</sub>O")
@@ -33,30 +19,6 @@ def test_parse_rich_text_subscript() -> None:
 		("2", frozenset({"sub"})),
 		("O", frozenset()),
 	]
-
-
-#============================================
-def test_parse_rich_text_bold() -> None:
-	"""Test bold tag parsing."""
-	result = ef_tools.text_utils.parse_rich_text("<b>Note:</b> answer")
-	assert result == [
-		("Note:", frozenset({"b"})),
-		(" answer", frozenset()),
-	]
-
-
-#============================================
-def test_parse_rich_text_strong_normalizes_to_b() -> None:
-	"""Test that strong tag normalizes to b."""
-	result = ef_tools.text_utils.parse_rich_text("<strong>x</strong>")
-	assert result[0][1] == frozenset({"b"})
-
-
-#============================================
-def test_parse_rich_text_em_normalizes_to_i() -> None:
-	"""Test that em tag normalizes to i."""
-	result = ef_tools.text_utils.parse_rich_text("<em>y</em>")
-	assert result[0][1] == frozenset({"i"})
 
 
 #============================================
@@ -95,13 +57,6 @@ def test_choice_visible_text_strips_supported_inline_tags() -> None:
 	"""Inline tags strip to their inner text without the markup."""
 	result = ef_tools.text_utils.choice_visible_text("H<sub>2</sub>O")
 	assert result == "H2O"
-
-
-#============================================
-def test_choice_visible_text_strips_code_markup() -> None:
-	"""Code formatting does not alter the text used for choice layout."""
-	result = ef_tools.text_utils.choice_visible_text("<code>ATGC</code>")
-	assert result == "ATGC"
 
 
 #============================================

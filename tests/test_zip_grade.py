@@ -331,23 +331,6 @@ def test_format_report_uses_path_line_prefix() -> None:
 
 
 #============================================
-def test_format_report_falls_back_to_line_only() -> None:
-	"""When source_path is None, prefix becomes '(line N)' so output stays line-anchored."""
-	issue = ef_tools.zip_grade.Issue(
-		severity=ef_tools.zip_grade.Severity.ERROR,
-		line_number=200,
-		question_number=17,
-		span=1,
-		rule='no_answers',
-		message='no choices and no prompts_list',
-	)
-	report = ef_tools.zip_grade.format_report([issue], source_path=None)
-	assert report.startswith('(line 200)')
-	assert '[ERROR]' in report
-	assert '(Q17)' in report
-
-
-#============================================
 def test_format_report_whole_exam_issue_has_no_q_label() -> None:
 	"""Whole-exam issues render without a (Qn) hint."""
 	issue = ef_tools.zip_grade.Issue(

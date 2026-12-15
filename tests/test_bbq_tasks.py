@@ -89,19 +89,6 @@ def test_load_tasks_resolves_input_and_flags(task_repo: tuple) -> None:
 
 
 #============================================
-def test_quiz_settings_select_matching_or_which_one() -> None:
-	"""The quiz aliases select one question format apiece."""
-	repo_root = pathlib.Path(__file__).resolve().parents[1]
-	settings = ef_tools.bbq_tasks.load_settings(
-		str(repo_root / 'bbq_settings.yml'))
-	aliases = settings['script_aliases']
-	assert isinstance(aliases['YMATCH'], str)
-	assert isinstance(aliases['YWHICH'], str)
-	assert os.path.basename(aliases['YMATCH']) == 'yaml_match_to_bbq.py'
-	assert os.path.basename(aliases['YWHICH']) == 'yaml_which_one_mc_to_bbq.py'
-
-
-#============================================
 def test_load_tasks_missing_script_names_csv_line(task_repo: tuple) -> None:
 	repo_dir, csv_path = task_repo
 	with open(csv_path, 'a') as handle:

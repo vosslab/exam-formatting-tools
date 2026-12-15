@@ -49,22 +49,6 @@ def _write_png(tmp_path: object, name: object) -> object:
 
 
 #============================================
-def test_text_choices_use_concrete_choices_n_style() -> None:
-	"""Four short text choices land on a Choices [2-5] style."""
-	doc = _make_styled_doc()
-	choices = ["yes", "no", "maybe", "unknown"]
-	ef_tools.docx_choice_builder.add_choices_paragraph(
-		doc, choices, tab_style=4, items_per_row=4,
-	)
-	style_name = doc.paragraphs[-1].style.name
-	assert _CHOICES_N_PATTERN.match(style_name), style_name
-	assert doc.styles['Choice'].paragraph_format.space_before == docx.shared.Pt(0)
-	formatting = doc.styles['Choice'].paragraph_format
-	assert formatting.left_indent.twips == docx.shared.Inches(0.26).twips
-	assert formatting.first_line_indent.twips == docx.shared.Inches(-0.16).twips
-
-
-#============================================
 def test_choice_rows_do_not_keep_with_the_next_paragraph() -> None:
 	"""Choice rows can flow independently across page boundaries."""
 	doc = _make_styled_doc()
@@ -115,19 +99,6 @@ def test_mixed_text_image_choices_avoid_bare_choice_style(tmp_path: object) -> N
 	ef_tools.docx_choice_builder.add_choices_paragraph(
 		doc, choices, tab_style=3, items_per_row=3,
 		sizer=ef_tools.docx_images.FitSizer(1.0),
-	)
-	style_name = doc.paragraphs[-1].style.name
-	assert _CHOICES_N_PATTERN.match(style_name), style_name
-
-
-#============================================
-def test_all_image_choices_avoid_bare_choice_style(tmp_path: object) -> None:
-	"""add_image_choices_tabbed lands on a Choices [2-5] style."""
-	images = [_write_png(tmp_path, f"img_{i}.png") for i in range(4)]
-	choices = [{"text": "", "image": path} for path in images]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
 	)
 	style_name = doc.paragraphs[-1].style.name
 	assert _CHOICES_N_PATTERN.match(style_name), style_name

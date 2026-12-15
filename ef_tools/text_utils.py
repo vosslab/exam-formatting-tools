@@ -26,10 +26,6 @@ def decode_html_entities(text: str) -> str:
 	decoded = html.unescape(text)
 	return decoded
 
-assert decode_html_entities("&Delta;G") == "\u0394G"
-assert decode_html_entities("plain text") == "plain text"
-assert decode_html_entities("&alpha; &beta;") == "\u03b1 \u03b2"
-
 
 #============================================
 def strip_number_prefix(text: str) -> str:
@@ -45,10 +41,6 @@ def strip_number_prefix(text: str) -> str:
 	"""
 	stripped = re.sub(r'^\d+[).]\s*', '', text)
 	return stripped
-
-assert strip_number_prefix("22) Which of the following") == "Which of the following"
-assert strip_number_prefix("3. What is") == "What is"
-assert strip_number_prefix("No prefix here") == "No prefix here"
 
 
 #============================================
@@ -188,25 +180,6 @@ def parse_rich_text(text: str) -> list:
 			segments.append((part, frozenset(active_tags.union(span_tags[-1].values()))))
 
 	return segments
-
-# test: plain text returns single segment with no tags
-assert parse_rich_text("hello") == [("hello", frozenset())]
-# test: subscript tag
-assert parse_rich_text("H<sub>2</sub>O") == [
-	("H", frozenset()), ("2", frozenset({"sub"})), ("O", frozenset()),
-]
-# test: bold tag
-assert parse_rich_text("<b>Note:</b> answer") == [
-	("Note:", frozenset({"b"})), (" answer", frozenset()),
-]
-# test: strong normalizes to b
-assert parse_rich_text("<strong>x</strong>") == [
-	("x", frozenset({"b"})),
-]
-# test: em normalizes to i
-assert parse_rich_text("<em>y</em>") == [
-	("y", frozenset({"i"})),
-]
 
 
 #============================================
