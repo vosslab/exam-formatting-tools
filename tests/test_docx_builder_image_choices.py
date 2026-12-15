@@ -306,6 +306,36 @@ def test_captioned_images_fill_rows_at_existing_print_size(tmp_path: object) -> 
 
 
 #============================================
+def test_half_page_answer_drawings_fit_with_their_labels_and_captions(tmp_path: object) -> None:
+	"""Punnett-square choices pair automatically and share the setup's print scale."""
+	widths = [300, 441, 440, 438, 441]
+	drawings = []
+	for index, width in enumerate(widths):
+		path = tmp_path / f'drawing_{index}.svg'
+		path.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}px" height="174px"/>')
+		drawings.append({'image': str(path), 'html_table': '<table></table>'})
+	captions = ['Three phenotypes in a 9:6:1 ratio.', 'Three phenotypes in a 12:3:1 ratio.',
+		'Three phenotypes in a 10:3:3 ratio.', 'Three phenotypes in a 9:3:4 ratio.']
+	for drawing, caption in zip(drawings[1:], captions, strict=True):
+		drawing['text'] = caption
+	exam = {'sections': [{'questions': [{
+		'statement': [{'text': 'Which cross matches the pathway?'}, drawings[0]],
+		'choices': drawings[1:],
+	}]}]}
+	path = tmp_path / 'exam.docx'
+	converters.yaml_to_exam_docx.build_document(exam, str(path))
+	doc = docx.Document(path)
+	assert [p.text for p in doc.paragraphs if p.style.name == 'Choices 2'] == [
+		'(A)\t(B)', '\t'.join(captions[:2]), '(C)\t(D)', '\t'.join(captions[2:])]
+	scales = [shape.width.inches * 96 / width
+		for shape, width in zip(doc.inline_shapes, widths, strict=True)]
+	assert scales[0] < ef_tools.style_loader.load_styles()['page']['table_image_scale']
+	assert scales == pytest.approx([scales[0]] * len(widths), rel=1e-5)
+	assert [shape.width / shape.height for shape in doc.inline_shapes] == pytest.approx(
+		[width / 174 for width in widths], rel=1e-5)
+
+
+#============================================
 def test_table_images_share_one_inches_per_pixel(tmp_path: object) -> None:
 	"""The relative-precision contract: drawings of different pixel widths
 	must all print at the same inches-per-pixel. Fitting them to a box
@@ -451,7 +481,7 @@ def test_wide_setup_enlargement_respects_print_scale_and_margins(tmp_path: objec
 
 #============================================
 def test_setup_tables_keep_readable_type_and_source_aspect_ratio(tmp_path: object) -> None:
-	"""Captured panels use body type and wide tables avoid headline-sized cells."""
+	"""Captured panels and wide tables avoid headline-sized cells."""
 	capture = tmp_path / 'tables.svg'
 	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="480px" height="200px" '
 		'data-ef-table-fonts="1 12 16"/>')
@@ -461,6 +491,9 @@ def test_setup_tables_keep_readable_type_and_source_aspect_ratio(tmp_path: objec
 	paired = tmp_path / 'paired.svg'
 	paired.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="421px" height="155px" '
 		'data-ef-table-fonts="1 16 16"/>')
+	wrapped = tmp_path / 'wrapped.svg'
+	wrapped.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="789px" height="239px" '
+		'data-ef-table-fonts="0 24 24"/>')
 	path = tmp_path / 'exam.docx'
 	data = {'sections': [{'questions': [
 		{'statement': [{'text': 'Read both tables.'},
@@ -468,14 +501,16 @@ def test_setup_tables_keep_readable_type_and_source_aspect_ratio(tmp_path: objec
 		{'statement': [{'text': 'Read the compact table.'},
 			{'image': str(compact), 'html_table': '<table></table>'}]},
 		{'statement': [{'text': 'Compare the panels.'}, {'image': str(paired)},
-			{'image': str(compact), 'html_table': '<table></table>'}]}]}]}
+			{'image': str(compact), 'html_table': '<table></table>'}]},
+		{'statement': [{'text': 'Read the deletion map.'}, {'image': str(wrapped),
+			'html_table': '<table><tr><td><table></table></td></tr></table>'}]}]}]}
 	converters.yaml_to_exam_docx.build_document(data, str(path))
 	scale = ef_tools.style_loader.load_styles()['page']['table_image_scale']
 	shapes = docx.Document(path).inline_shapes
 	assert [shape.width.inches for shape in shapes] == pytest.approx(
-		[5 * scale, 2, 421 / 96 * scale, 2 * scale])
+		[5 * scale, 2, 421 / 96 * scale, 2 * scale, 789 / 72 * 12 / 24])
 	assert [shape.width / shape.height for shape in shapes] == pytest.approx(
-		[480 / 200, 192 / 36, 421 / 155, 192 / 36], rel=1e-5)
+		[480 / 200, 192 / 36, 421 / 155, 192 / 36, 789 / 239], rel=1e-5)
 	report = tmp_path / 'font-sizes.csv'
 	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 2
 	assert f'1,tables.svg,{9 * scale:.1f},{12 * scale:.1f},below 9 pt' in report.read_text()

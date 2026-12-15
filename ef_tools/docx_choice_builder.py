@@ -183,6 +183,43 @@ def _is_meaningful_alt(choice: object) -> bool:
 
 
 #============================================
+def _choice_label_width(index: int, styles: dict, family: str, has_image: bool) -> float:
+	label = f'({chr(ord("A") + index)})'
+	if not has_image:
+		label += ' '
+	return ef_tools.choice_measurement.text_width(label, family, styles['sizes']['choice'], bold=True)
+
+
+#============================================
+def fit_drawing_choice_pairs(choices: list, sizer: ef_tools.docx_images.DrawingSizer,
+		styles: dict, font_family: str = None) -> ef_tools.docx_images.DrawingSizer:
+	"""Give half-page answer drawings room for their labels at one shared scale."""
+	if len(choices) < 2 or not all(
+			isinstance(choice, dict) and choice.get('html_table') and choice.get('image')
+			for choice in choices):
+		return sizer
+	widths = [sizer.width_inches(choice['image']) for choice in choices]
+	page = styles['page']
+	if max(widths) > (page['width'] - 2 * page['margin']) / 2:
+		return sizer
+	slots = ef_tools.layout.slot_widths(2, styles)
+	family = font_family or styles['fonts']['primary']
+	scale = 1.0
+	for index, (choice, width) in enumerate(zip(choices, widths, strict=True)):
+		slot = slots[index % 2]
+		if _is_meaningful_alt(choice) and ef_tools.choice_measurement.formatted_text_width(
+				ef_tools.layout.choice_text(choice), styles, family) > slot:
+			return sizer
+		budget = slot - _choice_label_width(index, styles, family, True)
+		if budget <= 0:
+			return sizer
+		scale = min(scale, budget / (72 * width))
+	if scale < 1:
+		return ef_tools.docx_images.DrawingSizer(sizer.scale * scale)
+	return sizer
+
+
+#============================================
 def _has_long_image_caption(choices: list) -> bool:
 	"""Identify artwork previously sized with the long-caption print box."""
 	return any(
@@ -287,11 +324,9 @@ def add_image_choices_tabbed(doc: docx.Document, choices: list,
 		family = font_family or styles['fonts']['primary']
 		widths = []
 		for i, (choice, picture) in enumerate(zip(choices, pictures)):
-			label = f'({chr(ord("A") + i)})'
 			text = ef_tools.layout.choice_text(choice)
 			text_width = ef_tools.choice_measurement.formatted_text_width(text, styles, family)
-			label_width = ef_tools.choice_measurement.text_width(
-				label if picture else label + ' ', family, styles['sizes']['choice'], bold=True)
+			label_width = _choice_label_width(i, styles, family, bool(picture))
 			if picture:
 				path = ef_tools.layout.choice_image(choice)
 				width = label_width + 72 * ef_tools.docx_images.rendered_width_inches(path, picture)

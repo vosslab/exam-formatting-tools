@@ -19,6 +19,7 @@ sizes:
   question: 11
   choice: 10
   table_minimum: 9
+  grouped_table_maximum: 12
   header: 8
 
 colors:

@@ -49,3 +49,14 @@ def test_choice_rows_keep_multi_column_choices_together(widths: list, rows: list
 	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
 	preferred, _ = ef_tools.layout.auto_layout_for_choices(widths, styles)
 	assert ef_tools.layout.choice_rows(widths, styles, preferred) == rows
+
+
+#============================================
+@pytest.mark.parametrize('widths,preferred,rows', [
+	([145, 145, 145, 180], 4, [(2, 2), (2, 2)]),
+	([110, 110, 110, 110, 175], 4, [(3, 3), (2, 2)]),
+])
+def test_choice_rows_prefer_balance_over_a_singleton(widths: list, preferred: int, rows: list) -> None:
+	"""Balance rows when a wider final choice prevents a single row."""
+	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
+	assert ef_tools.layout.choice_rows(widths, styles, preferred) == rows

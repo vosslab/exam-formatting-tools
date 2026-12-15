@@ -93,8 +93,9 @@ adaptation determine the slots used by the algorithm.
 
 Automatic layout measures each answer at its printed size and finds the fewest rows
 that fit in the original order. Each row can use one to five slots. A single answer
-can wrap across the full available width. Among equally short arrangements, keep the
-previous uniform grid if it fits (including a partial last row), then prefer fuller
+can wrap across the full available width. Among arrangements with the same row count,
+prefer the most evenly filled rows. If several are equally balanced, keep the previous
+uniform grid when it fits, then prefer fuller
 earlier rows. For example, four short answers followed by a long explanation can use
 a four-column row followed by one full-width paragraph. Move or delete distractors
 during editorial review only.
@@ -115,6 +116,11 @@ The space required by an image answer is the larger of two measurements:
 A text alternative mixed into an image bank uses its label plus formatted text.
 A wide strip can occupy a full row when necessary. Native Word tables follow their
 separate renderer. All shared picture insertion paths explicitly zero image edge distances.
+
+Captured answer drawings that each start within half the printable width can share a row
+when their captions fit. The formatter measures the bold answer letters and shrinks the
+drawings together by just enough to fit the tabs and right margin. The setup and answer
+drawings share the adjusted scale.
 
 An explicit `layout: 2` requests two columns for pedigree and chromosome choices,
 including captioned images. When captured drawing choices are too wide, the converter

@@ -17,8 +17,10 @@ METADATA = 'data-ef-table-fonts'
 def capture_metadata(locator: object) -> str:
 	"""Record grouped layout and the range of visible cell text sizes in CSS pixels."""
 	result = locator.evaluate("""element => {
-		const grouped = !element.matches('table');
-		if (grouped && !element.querySelector('table')) return '';
+		const isTable = element.matches('table');
+		const hasChildTable = element.querySelector('table') !== null;
+		if (!isTable && !hasChildTable) return '';
+		const grouped = !isTable || hasChildTable;
 		const sizes = [];
 		const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
 		for (let node = walker.nextNode(); node; node = walker.nextNode()) {

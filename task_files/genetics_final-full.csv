@@ -38,7 +38,7 @@ genetics,05. Gene Interactions,YMATCH,-c 4,{bp_match}/inheritance/degrees_of_dom
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/monohybrid_degrees_of_dominance.py,,,,dominance-and-phenotypes,genetics_tasks1.csv:53,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/two_gene_dominance_probability.py,,,,dominance-and-phenotypes,genetics_tasks1.csv:54,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_interactions.py,,,,epistasis,genetics_tasks1.csv:57,
-genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,,,epistasis,genetics_tasks1.csv:58,2
+genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,,,epistasis,genetics_tasks1.csv:58,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,,,epistasis,genetics_tasks1.csv:59,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--forward -c 5,,,epistasis,genetics_tasks1.csv:60,
 

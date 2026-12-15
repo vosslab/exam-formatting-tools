@@ -18,6 +18,11 @@
   for generic monospace spans in imported questions.
 - Give each Genetics Final build a separate intermediate directory and publish
   the completed documents, answer key, and table-font report to `generated/`.
+- Report the published Genetics Final PDF path after the build completes.
+- Apply the grouped-table font limit to figures wrapped in presentation tables,
+  including the Genetics Final deletion map.
+- Set the grouped-table type ceiling to 12 pt for legibility in print.
+- Prefer evenly filled rows when automatic choice layouts need the same number of rows.
 - Keep quiz, exam, and handout YAML, captures, and generated inputs under
   `intermediate_files/`. Publish finished documents and keys to `generated/`.
 - Use US Letter by default for Genetics Exam 1 and mark A4 as deprecated.
@@ -33,6 +38,8 @@
 - Correct the documented paths for build inputs, Quiz 3 reproduction, and temporary captures.
 - Automatically pair captured matching diagrams that each fit in half the printable width.
   Reduce their scale together to fit the numbered blanks, including on the Genetics Final.
+- Fit half-page captured answer drawings into two columns when their captions fit.
+  Scale the drawings together to leave room for answer letters, including epistasis tables.
 
 ### Developer Tests and Notes
 

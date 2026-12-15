@@ -127,8 +127,8 @@ The layout algorithm measures complete formatted answers in the installed font a
   authoritative. Diagram choices and multiple setup images keep their comparison scale.
 - Captured table drawings use SVG CSS dimensions or recorded PNG density, multiplied by
   `table_image_scale`. Compact wide tables can use less enlargement to keep cell text close
-  to question text. Grouped table captures use body text as a size ceiling, including captures
-  stored as a plain image block. With `layout: 2`, oversized drawing choices and the setup use one
+  to question text. Grouped table captures use a 12 pt type ceiling, including captures stored
+  as a plain image block. With `layout: 2`, oversized drawing choices and the setup use one
   common reduction factor to fit the 3.30-inch column budget. Other drawing rows that
   exceed their column budget stack at the existing scale.
 - Ordinary image choices fit their column boxes. Wide strips use a separate full-width

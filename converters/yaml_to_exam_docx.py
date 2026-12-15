@@ -18,6 +18,7 @@ import docx
 import docx.shared
 import docx.enum.text
 import docx.enum.table
+import lxml.html
 
 # Local Repo Modules
 import ef_tools.choice_measurement
@@ -249,8 +250,13 @@ def setup_image_sizer(block: dict, image_path: str, styles: dict, drawing_sizer:
 		max_width = min(full_width_fit.max_width, base_width * (2 if can_enlarge else 1))
 		if font_sizes and font_sizes[2]:
 			grouped, smallest_per_inch, largest_per_inch = font_sizes
+			# Older captures mark presentation-table wrappers as single tables.
+			table_html = block.get('html_table')
+			if not grouped and table_html:
+				root = lxml.html.fragment_fromstring(table_html, create_parent=True)
+				grouped = bool(root.xpath('.//table//table'))
 			if grouped:
-				max_width = min(max_width, styles['sizes']['normal'] / largest_per_inch)
+				max_width = min(max_width, styles['sizes']['grouped_table_maximum'] / largest_per_inch)
 			elif can_enlarge and max_width < full_width_fit.max_width:
 				readable_width = styles['sizes']['question'] / largest_per_inch
 				if smallest_per_inch:
@@ -430,18 +436,23 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			# images, rendered source tables, and structured data tables.
 			statement = ef_tools.compact.statement(question.get('statement', []), compact)
 			ef_tools.statement_content.validate(statement)
+			choices = resolve_choice_images(question.get('choices') or [], base_dir)
+			choices_list = resolve_choice_images(question.get('choices_list', []), base_dir)
+			image_choices = choices if 'choices' in question else choices_list
 			shared_image_scale = (
-				has_image_choice(question.get('choices', question.get('choices_list', [])))
+				has_image_choice(image_choices)
 				or sum('image' in block for block in statement) > 1)
 			question_drawing_sizer = drawing_sizer
-			if question.get('layout') in (1, 2):
-				image_choices = resolve_choice_images(
-					question.get('choices', question.get('choices_list', [])), base_dir)
+			layout = question.get('layout')
+			if layout is None and not native_tables:
+				question_drawing_sizer = ef_tools.docx_choice_builder.fit_drawing_choice_pairs(
+					image_choices, drawing_sizer, styles, choice_font)
+			elif layout in (1, 2):
 				widths = [drawing_sizer.width_inches(choice['image'])
 					for choice in image_choices if isinstance(choice, dict)
 					and choice.get('image') and choice.get('html_table')]
 				budget = ef_tools.docx_images.IMAGE_CHOICE_MAX_WIDTH_BY_COLS[2]
-				if question['layout'] == 1:
+				if layout == 1:
 					spacing = styles['spacing']
 					inset = spacing['choice_indent'] + spacing['choice_first_line_indent']
 					font = choice_font or styles['fonts']['primary']
@@ -515,7 +526,6 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			# matching layout matches reference artifacts in ARTIFACTS/:
 			# lettered (A)/(B)/... choices come FIRST as the answer key,
 			# then numbered blanks the student fills in.
-			choices_list = resolve_choice_images(question.get('choices_list', []), base_dir)
 			choice_sizer = pick_sizer(choices_list, question_drawing_sizer, choice_fit)
 			if try_add_native_table_choices(doc, choices_list, native_tables):
 				prev_element = 'choices'
@@ -538,11 +548,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					sizer=pick_sizer(resolved_prompts, question_drawing_sizer, prompt_fit),
 					native_tables=native_tables, two_columns=question.get('layout') == 2)
 				prev_element = 'choices'
-			# choices (image paths resolved against the YAML directory)
-			choices = question.get('choices', None)
-			if choices is not None:
-				choices = resolve_choice_images(choices, base_dir)
-			if choices is not None and len(choices) > 0:
+			if choices:
 				choice_sizer = pick_sizer(choices, question_drawing_sizer, choice_fit)
 				if try_add_native_table_choices(doc, choices, native_tables):
 					prev_element = 'choices'

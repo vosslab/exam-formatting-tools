@@ -290,7 +290,7 @@ are centered without changing cell text alignment.
 A single setup image wider than 23:9 uses at most the printable page width and twice
 its normal print width. Captured tables start from their scaled drawing width and may
 enlarge less to keep compact table text in proportion with question text. Grouped table
-captures use the body-text size as a ceiling. Ordinary SVGs use intrinsic width at 96
+captures use the 12 pt grouped-table type ceiling. Ordinary SVGs use intrinsic width at 96
 pixels per inch for the 200% limit. Images preserve their aspect ratio. Diagram choices
 and multiple setup images retain their comparison scale. An explicit block `width_inches`
 takes precedence. Use the table-font report to review the print sizes.

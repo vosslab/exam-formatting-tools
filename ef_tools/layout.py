@@ -116,21 +116,25 @@ def choice_rows(widths: list, styles: dict, preferred: int) -> list:
 	"""Return (items, style columns) for consecutive rows at existing print sizes."""
 	count = len(widths)
 	slots = {n: slot_widths(n, styles) for n in range(2, min(5, count) + 1)}
-	# Work backward: each possible first row costs one plus its best remaining suffix.
-	cost = [0] * (count + 1)
+	# Minimize row count first, then favor evenly filled rows. With the row count
+	# fixed, a smaller sum of squared row sizes means less variation between rows.
+	cost = [(0, 0)] * (count + 1)
 	take = [1] * count
 	for start in reversed(range(count)):
-		cost[start] = 1 + cost[start + 1]
-		for n in range(2, min(5, count - start) + 1):
-			if cost[start + n] + 1 <= cost[start] and all(
-					width <= limit for width, limit in zip(widths[start:start + n], slots[n])):
-				take[start] = n
-				cost[start] = 1 + cost[start + n]
-	if (1 <= preferred <= min(5, count)
-			and (count + preferred - 1) // preferred == cost[0]
-			and (preferred == 1 or all(width <= slots[preferred][i % preferred]
-				for i, width in enumerate(widths)))):
-		return [(min(preferred, count - i), preferred) for i in range(0, count, preferred)]
+		for n in range(1, min(5, count - start) + 1):
+			remaining_rows, remaining_squares = cost[start + n]
+			candidate = (remaining_rows + 1, remaining_squares + n * n)
+			if n > 1 and (candidate > cost[start] or any(
+					width > limit for width, limit in zip(widths[start:start + n], slots[n]))):
+				continue
+			take[start] = n
+			cost[start] = candidate
+	if 1 <= preferred <= min(5, count):
+		uniform = [(min(preferred, count - i), preferred) for i in range(0, count, preferred)]
+		if ((len(uniform), sum(n * n for n, _ in uniform)) == cost[0]
+				and (preferred == 1 or all(width <= slots[preferred][i % preferred]
+					for i, width in enumerate(widths)))):
+			return uniform
 	rows = []
 	start = 0
 	while start < count:
