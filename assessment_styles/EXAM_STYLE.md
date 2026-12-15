@@ -106,7 +106,7 @@ Matching Prompt is 11pt normal text with a 0.2 inch left indent and a -0.2 inch 
 Choice paragraphs use 10pt text with a 0.26 inch left indent and a -0.16 inch first-line
 indent. Labels start 0.10 inches inside the question edge; wrapped lines hang beneath the answer text.
 The concrete `Choices 2` through `Choices 5` styles inherit the base Choice style and
-receive these Letter tab stops from `layout_tab_stops` (adapted proportionally for A4):
+receive these US Letter tab stops from `layout_tab_stops`:
 
 | Columns | Tab stops in inches |
 | ---: | --- |

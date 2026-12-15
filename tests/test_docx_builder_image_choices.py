@@ -43,13 +43,14 @@ def _write_pngs(tmp_path: object, count: object) -> object:
 
 
 #============================================
-@pytest.mark.parametrize('third_width,expected_counts', [
-	(215, [2, 2, 1]),
-	(420, [1, 1, 1, 1, 1]),
+@pytest.mark.parametrize('third_width,expected_counts,reduce_to_fit', [
+	(215, [2, 2, 1], False),
+	(343, [2, 2, 1], True),
+	(420, [1, 1, 1, 1, 1], False),
 ])
 def test_numbered_matching_drawings_use_one_grid(
-		tmp_path: object, third_width: int, expected_counts: list) -> None:
-	"""A wide drawing makes the whole matching response block one column."""
+		tmp_path: object, third_width: int, expected_counts: list, reduce_to_fit: bool) -> None:
+	"""Drawings around 49% of the printable width pair and make room for blanks."""
 	import PIL.Image
 	widths = [200, 210, third_width, 220, 205]
 	prompts = []
@@ -62,14 +63,20 @@ def test_numbered_matching_drawings_use_one_grid(
 	sizer = ef_tools.docx_images.DrawingSizer(1.0)
 	ef_tools.docx_choice_builder.add_matching_prompts(doc, prompts, 74, styles, sizer)
 	assert [p.text.count('______') for p in doc.paragraphs] == expected_counts
-	assert [s.width for s in doc.inline_shapes] == [sizer.kwargs(p['image'])['width'] for p in prompts]
+	width_ratios = [shape.width / sizer.kwargs(prompt['image'])['width']
+		for shape, prompt in zip(doc.inline_shapes, prompts, strict=True)]
+	assert width_ratios == pytest.approx([width_ratios[0]] * len(prompts), rel=1e-5)
+	if reduce_to_fit:
+		assert width_ratios[0] < 1
+	else:
+		assert width_ratios[0] == 1
 
 
 #============================================
 def test_explicit_matching_grid_scales_captured_drawings_together(tmp_path: object) -> None:
 	"""An explicit two-column layout fits every numbered drawing beside its blank."""
 	import PIL.Image
-	widths = [380, 440, 305, 330, 460]
+	widths = [380, 440, 305, 330, 480]
 	prompts = []
 	for width in widths:
 		path = tmp_path / f"diagram_{width}.png"

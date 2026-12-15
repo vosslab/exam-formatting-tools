@@ -112,16 +112,21 @@ def add_matching_prompts(doc: object, prompts: list, start_number: int, styles: 
 	"""Use the same two columns for every pair, or give every prompt a full row."""
 	column = styles['matching_prompt_tab_stops'][-1]
 	page = styles['page']
+	printable_width = page['width'] - 2 * page['margin']
 	spacing = styles['spacing']
 	left_slot = column - spacing['matching_prompt_indent'] - spacing['matching_prompt_hanging']
-	right_slot = page['width'] - 2 * page['margin'] - column
-	images = [_matching_image(prompt, native_tables) for prompt in prompts] if two_columns else []
-	if len(images) > 1 and all(images) and isinstance(sizer, ef_tools.docx_images.DrawingSizer):
-		# Keep every captured drawing at the same scale, including the final unpaired one.
+	right_slot = printable_width - column
+	widths = []
+	if isinstance(sizer, ef_tools.docx_images.DrawingSizer) and len(prompts) > 1:
+		images = [_matching_image(prompt, native_tables) for prompt in prompts]
+		if all(images):
+			widths = [sizer.width_inches(image) for image in images]
+	if widths and (two_columns or max(widths) <= printable_width / 2):
+		# Drawings that fit in half a line can give up space for their blanks together.
 		slots = (left_slot, right_slot)
 		scale_factors = [
 			_matching_content_width(start_number + i, slots[i % 2], styles)
-			/ sizer.width_inches(image) for i, image in enumerate(images)]
+			/ width for i, width in enumerate(widths)]
 		sizer = ef_tools.docx_images.DrawingSizer(sizer.scale * min(1, *scale_factors))
 		paired = True
 	else:

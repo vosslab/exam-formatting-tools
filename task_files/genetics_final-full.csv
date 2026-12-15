@@ -42,7 +42,7 @@ genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,,,epistasis,genetics_tasks1.csv:59,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--forward -c 5,,,epistasis,genetics_tasks1.csv:60,
 
-genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,2
+genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color,,,pedigrees,genetics_tasks1.csv:74,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive_variations.py,,,,sex-linked-crosses,genetics_tasks1.csv:79,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/poisson_flies.py,,,,sex-linked-crosses,genetics_tasks1.csv:80,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/x_linked_reciprocal_cross.py,,,,sex-linked-crosses,genetics_tasks1.csv:81,

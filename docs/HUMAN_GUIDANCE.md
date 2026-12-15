@@ -12,6 +12,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   overlapping question variants; use full pedigrees in place of autosomal-only pedigrees.
 - Prefer MATCH over WOMC versions of the same content.
 - Only exams use ZipGrade. Exam answer banks have at most five choices, A through E.
+- Use US Letter for assessments. The A4 experiment is retired.
 - Give root-level build scripts descriptive names and organize them by their purpose.
 - Prefer flat shell scripts for assessment generation. Put reusable complexity in common tools.
 - I handle Git and staging myself. Keep agent work focused on the requested files and checks.

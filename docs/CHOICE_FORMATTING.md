@@ -72,9 +72,7 @@ fits = answer_width + gap <= ends[column] - starts[column]
 ```
 
 Every answer must fit its own slot. The check includes the final column, whose slot ends at
-the right text margin, and repeats for subsequent rows. It does not compare only the longest
-answer with a generic column width. A4 uses its adapted tab stops and printable width, while
-fonts and point sizes remain unchanged.
+the right text margin, and repeats for subsequent rows.
 
 The gap is half an em: 5 points at the shipped 10pt choice size. It leaves visible separation
 and prevents an answer from ending exactly at the next tab stop. The same reserve is applied
@@ -125,11 +123,11 @@ prompts and drawing choices keep their relative sizes. The two-column width budg
 3.30 inches; comparisons use the DOCX's integer length units to avoid rounding a fitting
 image into the stacking path. Other column counts keep their existing fit/stack behavior.
 
-Numbered matching prompts use two columns when every complete pair fits, including the numbered
-blanks and the printed widths of text or pictures. One wide prompt in a pair gives the entire
-response block a single column. An odd final prompt can occupy the left column by itself.
-For a matching block made entirely of captured drawings, `layout: 2` keeps that two-column
-grid and reduces all prompt drawings by the same factor as needed to fit beside their blanks.
+Numbered matching prompts use two columns when every complete pair fits. A block of captured
+drawings also pairs automatically when each drawing starts at no more than half the printable
+width. The renderer makes room for numbered blanks by reducing all drawings by the same factor.
+An odd final drawing keeps that scale on its own row. Wider drawings use the usual fit check.
+An explicit `layout: 2` can request the same grid for a wider set of captured drawings.
 
 For newly authored matching content, put short terms in the lettered choice bank and
 longer descriptions next to the numbered blanks. The generic renderer preserves the

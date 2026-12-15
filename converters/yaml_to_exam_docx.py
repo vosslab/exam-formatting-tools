@@ -82,7 +82,7 @@ def parse_args() -> argparse.Namespace:
 	)
 	parser.add_argument(
 		'--paper-size', dest='paper_size', choices=('letter', 'a4'), default='letter',
-		help='Paper size; defaults to US Letter. A4 adapts header and choice tab positions.'
+		help='Paper size. US Letter is the default. A4 is deprecated.'
 	)
 	compact_group = parser.add_mutually_exclusive_group()
 	compact_group.add_argument('--compact', dest='compact', action='store_true',

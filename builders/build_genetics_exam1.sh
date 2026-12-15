@@ -2,10 +2,10 @@
 # Run from the repository root, outside the macOS sandbox.
 source source_me.sh || exit 1
 set -e
-paper_size="${1:-a4}"
+paper_size="${1:-letter}"
 case "$paper_size" in
   a4|letter) ;;
-  *) echo "Usage: bash builders/build_genetics_exam1.sh [a4|letter]" >&2; exit 2 ;;
+  *) echo "Usage: bash builders/build_genetics_exam1.sh [letter|a4] (a4 is deprecated)" >&2; exit 2 ;;
 esac
 
 mkdir -p generated intermediate_files

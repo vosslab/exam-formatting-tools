@@ -85,7 +85,6 @@ whichever is smaller, unless its block specifies
 For example, deletion-map setups can fill the width, while chromosome comparisons keep
 consistent proportions.
 
-The pedigree matching task sets `layout: 2` so its numbered diagrams print two per row.
-The renderer reduces all four drawings by the same factor if needed to fit them beside
-their answer blanks. Other questions use automatic layout. The instructor handles page
-boundaries and final pagination after generation.
+The pedigree diagrams print two per row when each starts at no more than half the printable
+width. The renderer reduces all four drawings by the same factor as needed to fit their
+answer blanks. The instructor handles page boundaries and final pagination after generation.

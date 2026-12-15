@@ -10,7 +10,7 @@
 
 ### Behavior or Interface Changes
 
-- Reduce the Genetics Final task CSV to subject, topic, script, flags, input, and optional layout.
+- Reduce the Genetics Final task CSV to subject, topic, script, flags, and input.
   Detect BBQ text and chain JSON from generator output and read shared setups from chains.
 - Use BPQ-authored table dimensions and font sizes with the exam's usual drawing scale
   and page fitting. Report the resulting text sizes in the table-font report.
@@ -20,6 +20,7 @@
   the completed documents, answer key, and table-font report to `generated/`.
 - Keep quiz, exam, and handout YAML, captures, and generated inputs under
   `intermediate_files/`. Publish finished documents and keys to `generated/`.
+- Use US Letter by default for Genetics Exam 1 and mark A4 as deprecated.
 
 ### Fixes and Maintenance
 
@@ -30,7 +31,8 @@
   compact tables and grouped table captures, including plain image blocks. Keep SVG
   proportions when both width and height bounds are supplied.
 - Correct the documented paths for build inputs, Quiz 3 reproduction, and temporary captures.
-- Restore the two-column pedigree matching layout in the Genetics Final task CSV.
+- Automatically pair captured matching diagrams that each fit in half the printable width.
+  Reduce their scale together to fit the numbered blanks, including on the Genetics Final.
 
 ### Developer Tests and Notes
 
