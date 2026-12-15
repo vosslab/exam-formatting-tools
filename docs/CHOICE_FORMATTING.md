@@ -136,10 +136,9 @@ An odd final drawing keeps that scale on its own row. Wider drawings use the usu
 An explicit `layout: 2` can request the same grid for a wider set of captured drawings.
 
 For newly authored matching content, put short terms in the lettered choice bank and
-longer descriptions next to the numbered blanks. The generic renderer preserves the
-source orientation; reversing a bank also requires reversing its answer mapping. The
-Fun Points builder does this explicitly for Disney's twelve title/clue pairs and prints
-the title bank in two columns.
+longer descriptions next to the numbered blanks. YMATCH makes keys the choices and draws
+one prompt variant per key. Set `keys as choices: false` for banks whose values are the
+intended choices. The Fun Points builder prints the Disney title bank in two columns.
 
 An "actual slot" means the configured DOCX geometry, not a slot measured from a rendered
 LibreOffice page. Pillow and LibreOffice are different layout engines. Font substitution,

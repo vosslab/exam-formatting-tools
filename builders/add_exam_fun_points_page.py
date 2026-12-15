@@ -49,21 +49,26 @@ def format_fun_points_notice(document: docx.Document, paragraph: object) -> None
 		style.base_style = document.styles['Normal']
 		style.font.size = Pt(11)
 		style.font.color.rgb = docx.shared.RGBColor.from_string('FFFFFF')
-		style.paragraph_format.space_before = Pt(6)
-		style.paragraph_format.space_after = Pt(12)
 		style.paragraph_format.keep_together = True
 		properties = style.element.get_or_add_pPr()
 		borders = docx.oxml.OxmlElement('w:pBdr')
 		for side in ('top', 'left', 'bottom', 'right'):
 			border = docx.oxml.OxmlElement('w:' + side)
-			for key, value in {'val': 'single', 'sz': '8', 'space': '6', 'color': '000000'}.items():
+			for key, value in {'val': 'single', 'sz': '8', 'color': '000000'}.items():
 				border.set(docx.oxml.ns.qn('w:' + key), value)
 			borders.append(border)
 		properties.append(borders)
 		shading = docx.oxml.OxmlElement('w:shd')
 		shading.set(docx.oxml.ns.qn('w:fill'), '000000')
 		properties.append(shading)
-	paragraph.style = document.styles[name]
+	style = document.styles[name]
+	style.paragraph_format.space_before = Pt(3)
+	style.paragraph_format.space_after = Pt(4)
+	style.paragraph_format.line_spacing = 1.0
+	for border in style.element.xpath('./w:pPr/w:pBdr/*'):
+		border.set(docx.oxml.ns.qn('w:space'), '3')
+	paragraph.style = style
+	paragraph.paragraph_format.space_after = None
 	for run in paragraph.runs:
 		run.font.size = None
 		run.font.color.rgb = None
@@ -120,27 +125,35 @@ def add_riddle_layout(document: docx.Document, path: Path) -> None:
 	root = ef_tools.svg_media.svg_root(path.read_bytes())
 	text = root.find('.//*[@id="riddle-text"]')[0]
 	viewbox_width = float(root.get('viewBox').split()[2])
-	answer = add_paragraph(document, 'Answer: ' + '_' * 42)
+	answer = add_paragraph(document, 'Single word answer: ' + '_' * 42)
 	answer.paragraph_format.left_indent = round(printable_width * float(text.get('x')) / viewbox_width)
 
 
+def fun_points_matching_style(document: docx.Document) -> str:
+	"""Keep the standard matching indent with compact bonus-page spacing."""
+	name = 'Fun Points Matching Prompt'
+	if name not in document.styles:
+		style = document.styles.add_style(name, docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
+		style.base_style = document.styles['Matching Prompt']
+		style.font.size = Pt(9)
+		style.paragraph_format.space_before = Pt(0)
+		style.paragraph_format.space_after = Pt(1)
+		style.paragraph_format.line_spacing = 1.0
+	return name
+
+
 def add_disney_matching(document: docx.Document, record: dict) -> list:
-	"""Use short movie choices and numbered plot clues, returning the reversed key."""
+	"""Print the Disney bank in the compact Fun Points layout."""
 	question = record['question']
-	titles = question['prompts_list']
-	clues = question['choices_list']
-	letters = [''] * len(clues)
-	for index, letter in enumerate(record['answer']['letters']):
-		letters[ord(letter) - ord('A')] = chr(65 + index)
+	titles = question['choices_list']
+	clues = question['prompts_list']
 	add_paragraph(document, '1. Match the plot clues to the Disney and Pixar movies. '
 		'Get at least nine of twelve correct for the point.', True)
 	ef_tools.docx_choice_builder.add_choices_paragraph(document, titles, 2, 2)
-	for index, clue in enumerate(clues):
-		paragraph = document.add_paragraph()
-		paragraph.paragraph_format.space_after = Pt(1)
-		paragraph.add_run(f'_____ {index + 1}. ').font.size = Pt(9)
-		ef_tools.docx_builder.add_rich_text_runs(paragraph, clue)
-	return letters
+	style = fun_points_matching_style(document)
+	for number, clue in enumerate(clues, 1):
+		ef_tools.docx_builder.add_rich_text_paragraphs(document, style, clue, prefix=f'______ {number}. ')
+	return record['answer']['letters']
 
 
 def add_rotation_row(document: docx.Document, paths: list[Path]) -> None:

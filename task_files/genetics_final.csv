@@ -15,25 +15,25 @@ genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_father_html.py,-
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_killer_html.py,--medium,
 
 genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendel_four_principles.yml
-genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendelian_genetics_terms.yml
+genetics,04. Mendelian Genetics,YMATCH,-c 2,{bp_match}/inheritance/mendelian_genetics_terms.yml
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/punnett_choice.py, -c 5,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/multigene_cross_counts_chain.py,-g 6,
 
-genetics,05. Gene Interactions,YMATCH,-c 4,{bp_match}/inheritance/degrees_of_dominance.yml
+genetics,05. Gene Interactions,YMATCH,-c 2,{bp_match}/inheritance/degrees_of_dominance.yml
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/lethal_allele_survival.py,,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/blood_type_mother.py,,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/two_gene_dominance_probability.py,,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/dihybrid_cross_epistatic_gene_metabolics.py,,
 genetics,05. Gene Interactions,{bp_root}/inheritance-problems/epistasis/epistasis_test_cross.py,--inverse -c 5,
 
-genetics,06. Chromosomal Inheritance,YMATCH,--num-choices 4,{bp_match}/inheritance/meiosis_terms.yml
+genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/meiosis_terms.yml
 genetics,06. Chromosomal Inheritance,YMATCH,-c 4,{bp_match}/inheritance/sex_determination.yml
 genetics,06. Chromosomal Inheritance,YMCS,-c 5,{bp_mcs}/cell_biology/mitosis_and_meiosis.yml
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/dominant_and_X-linked_recessive_variations.py,,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/poisson_flies.py,,
 genetics,06. Chromosomal Inheritance,{bp_root}/inheritance-problems/pedigrees/write_pedigree_pattern_matching.py,--medium --random-color -c 4,
 
-genetics,07. Chi Square Analysis,YMATCH,-c 4,{bp_match}/biostatistics/chi-square_terms.yml
+genetics,07. Chi Square Analysis,YMATCH,-c 2,{bp_match}/biostatistics/chi-square_terms.yml
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-select_hypothesis.py,--mix,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-find_errors.py,,
 genetics,07. Chi Square Analysis,{bp_root}/chi_square/chi2-choose_table.py,--num-choices 5,

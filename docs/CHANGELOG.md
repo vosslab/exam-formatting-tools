@@ -26,6 +26,10 @@
 - Put the Fun Points mental-rotation target and four choices on one row with an arrow.
 - Use the printable width for the Fun Points riddle and place the longer answer line
   beneath the speech bubble.
+- Label the Fun Points riddle blank `Single word answer`.
+- Tighten paragraph spacing, line spacing, and padding in the black Fun Points notice.
+- Use the Disney bank's declared matching orientation and generated answer mapping.
+- Use the default YMATCH orientation for Disney and base its compact clue style on `Matching Prompt`.
 - Keep quiz, exam, and handout YAML, captures, and generated inputs under
   `intermediate_files/`. Publish finished documents and keys to `generated/`.
 - Use US Letter by default for Genetics Exam 1 and mark A4 as deprecated.
