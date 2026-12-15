@@ -1,5 +1,5 @@
-subject,topic,script,flags,input,notes
-genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_two_gene-test_linkage.py,,,
-genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_two_gene-find_distance.py,--num,,
-genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_three_gene-find_one_distance.py,--num,,
-genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_three_gene-distances_plus.py,,,
+subject,topic,script,flags,input
+genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_2_gene-test_linkage.py,,
+genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_2_gene-find_distance.py,--num,
+genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_3_gene-find_one_distance.py,--num,
+genetics,Unordered tetrads,{bp_root}/inheritance-problems/gene_mapping/tetrad_unordered_3_gene-distances_plus.py,,

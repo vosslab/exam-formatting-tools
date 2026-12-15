@@ -59,7 +59,7 @@ def formatted_text_width(text: str, styles: dict, family: str, *, size: float | 
 		if segment == '\n':
 			continue
 		segment = segment.replace('\n', ' ')
-		face = styles['fonts']['monospace'] if 'code' in tags else family
+		face = styles['fonts']['monospace'] if {'code', 'monospace'} & tags else family
 		run_size = 8 if 'small' in tags else size
 		# Writer prints these runs at about 58% in the exam PDF. Round up for editing clients.
 		if 'sub' in tags or 'sup' in tags:

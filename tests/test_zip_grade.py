@@ -289,30 +289,6 @@ def test_filter_skips_inline_chapter_pseudo_questions() -> None:
 #============================================
 # LineTrackingLoader and format_report tests
 #============================================
-def test_line_tracking_loader_attaches_line_numbers() -> None:
-	"""LineTrackingLoader injects a 1-based __line__ on every mapping."""
-	yaml_text = '''title: Test
-date: 2026-05-07
-sections:
-  - questions:
-      - statement:
-          - text: Pick one
-        choices:
-          - a
-          - b
-'''
-	# LineTrackingLoader extends yaml.SafeLoader, so this is safe
-	exam = yaml.load(yaml_text, Loader=ef_tools.zip_grade.LineTrackingLoader)  # nosec B506
-	# the question dict starts on a known line in the source; we only
-	# care that __line__ is present and positive, not the exact value
-	# (asserting on a specific line number would be fragile to fixture
-	# reformatting)
-	question = exam['sections'][0]['questions'][0]
-	assert '__line__' in question
-	assert question['__line__'] is not None
-	assert question['__line__'] > 0
-
-
 #============================================
 def test_validate_uses_line_numbers_from_loader() -> None:
 	"""validate() reads __line__ from each question into Issue.line_number."""

@@ -1,17 +1,15 @@
 # Genetics final selection
 
 The [Genetics Final task list](../task_files/genetics_final.csv) draws from the Biology
-Problems Website genetics task files. The `source` column identifies the originating website
-CSV and line or a Biology Problems supplement. The draft covers topics 01-09 and two easy
-topic 11 tasks, one distance matrix and one topology comparison. It excludes topic 10,
-Population Genetics.
+Problems Website genetics task files and Biology Problems supplements. The draft covers
+Topics 01 through 09 and includes a topology comparison in Topic 11.
+The broader candidate list retains its editorial notes, source references, and choice layouts.
+[genetics_final-full.csv](../task_files/genetics_final-full.csv)
 Section headings use `Topic NN. Title`, such as `Topic 04. Mendelian Genetics`.
 
 The task list uses BPQ's multiple-choice variants for selected free-response website
-tasks and caps printed choice banks at A-E. It omits configurations that emit free
-responses or diagrams the exam converter cannot print in the needed layout.
-Use the medium presets where BPQ offers difficulty levels. The introductory Gene
-Trees items are the exception. Omit rigorous and bonus difficulty presets.
+tasks and caps printed choice banks at A-E. Use the medium presets where BPQ offers
+difficulty levels and keep the introductory Gene Trees comparison.
 The separate Fun Points page offers optional extra credit outside the exam row count.
 It draws Disney matching from BPQ's matching bank and a riddle, a 3D mental-rotation
 question, and a procedural puzzle from BPQ's `problems/bonus-problems/` folder. Procedural
@@ -42,13 +40,14 @@ Run from the repository root, outside the macOS sandbox for LibreOffice export.
 bash builders/build_genetics_final.sh
 ```
 
-Each build invokes the Biology Problems generators and replaces the draft YAML, media,
-DOCX, PDF, and instructor key under `generated/`. The task list fixes the question families
-and topic order. The generators draw the actual questions and choices on each run.
+Each build keeps its YAML and media in a separate directory under `intermediate_files/`,
+then publishes the completed DOCX files, PDF, instructor key, and table-font report to
+`generated/`. The task list fixes the question families and topic order. The generators
+draw the actual questions and choices on each run.
 
-In Topic 08, five questions share a two-point cross, and two share a three-point cross.
-Each group draws its progeny table once. The three-gene unordered tetrad question uses
-the same type of spore and count data as Genetics Quiz 4.
+In Topic 08, the three-point cross and the three-gene unordered tetrads each use BPQ's
+`--short-exam` sequence with one shared table per group. The tetrad questions use the same
+type of spore and count data as Genetics Quiz 4.
 
 All generated DOCX exams embed complete Regular, Bold, Italic and Bold Italic faces for
 Atkinson Hyperlegible Next and Mono, plus Noto Sans for Greek notation. The builder also
@@ -64,11 +63,10 @@ The draft contains extra questions for editorial review. Use the printed questio
 and ranges to identify cuts. A single MC or MA item takes one ZipGrade row. Each prompt in a
 matching block takes one row. The final booklet and instructor key must agree on 100
 numbered rows. See [EXAM_STYLE.md](EXAM_STYLE.md) for scoring and layout.
-Adjacent tasks marked as alternate draws in the CSV are candidates for the same skill.
 
-Keep a copy of the generated YAML, its media directory, and the key when making edits to a
-specific draw. To omit question families from future draws, edit the task list before
-rerunning the builder.
+Keep the YAML and media together in the run directory printed by the builder. Save a copy
+of the corresponding instructor key when editing that draw. To omit question families
+from future draws, edit the task list before rerunning the builder.
 
 ## Cytogenetics candidates
 
@@ -87,8 +85,7 @@ whichever is smaller, unless its block specifies
 For example, deletion-map setups can fill the width, while chromosome comparisons keep
 consistent proportions.
 
-Pedigree and chromosome answer banks request `layout: 2` in the task list. Captured
-chromosome drawings shrink by a common factor across the setup and choices when needed
-for the two-column width budget. Longer chromatids can therefore have smaller lettering.
-The layout preserves the selected data and answer order. The instructor handles page
+The pedigree matching task sets `layout: 2` so its numbered diagrams print two per row.
+The renderer reduces all four drawings by the same factor if needed to fit them beside
+their answer blanks. Other questions use automatic layout. The instructor handles page
 boundaries and final pagination after generation.

@@ -82,30 +82,27 @@ task_files/genetics_final.csv + bbq_settings.yml
     |
     | converters/bbq_tasks_to_exam_yaml.py --exam
     v
-generated/genetics_final.yaml
-generated/genetics_final-key.txt
-generated/genetics_final_files/
+intermediate_files/genetics_final.<run>/
+    genetics_final.yaml
+    genetics_final-key.txt
+    genetics_final_files/
     |
-    | converters/yaml_to_exam_docx.py
+    | Build DOCX, append Fun Points, create the sharing copy, and export the PDF.
     v
-generated/genetics_final.docx
+Completed documents, key, and font report in the run directory
     |
-    | builders/add_exam_fun_points_page.py
-    | converters/make_editable_exam_copy.py
+    | Publish completed files
     v
+generated/genetics_final.{docx,pdf}
 generated/genetics_final_sharable.docx
-    |
-    | converters/docx_to_pdf.sh
-    v
-generated/genetics_final.pdf
+generated/genetics_final-key.txt
+generated/genetics_final-table-fonts.csv
 ```
 
 [../builders/build_genetics_final.sh](../builders/build_genetics_final.sh)
 implements that route and intentionally produces more than 100 scored rows for
-editorial trimming. It removes only the preceding draft DOCX and its associated
-media directory before rebuilding. Assessments, previews, renders, and review
-artifacts belong directly in `generated/`; `_temp/` is only for disposable
-scratch scripts.
+editorial trimming. Each run keeps its YAML and media together under
+`intermediate_files/` and replaces the published files after PDF export succeeds.
 
 The PDF export calls LibreOffice through
 [../converters/docx_to_pdf.sh](../converters/docx_to_pdf.sh). On this macOS

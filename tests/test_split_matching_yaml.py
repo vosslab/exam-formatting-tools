@@ -54,7 +54,7 @@ def test_cli_refreshes_generated_files(tmp_path: object, monkeypatch: object) ->
 	mapping.write_text('{"source":"source.yml","splits":[{"output":"a.yml","pairs":["a"]}]}')
 	monkeypatch.chdir(tmp_path)
 	monkeypatch.setattr(sys, 'argv', ['split_matching_yaml.py', '-i', str(mapping)])
-	output = tmp_path / 'generated' / 'matching_sets' / 'a.yml'
+	output = tmp_path / 'intermediate_files' / 'matching_sets' / 'a.yml'
 	split_matching_yaml.main()
 	assert yaml.safe_load(output.read_text())['matching pairs'] == {'a': ['A']}
 	(tmp_path / 'source.yml').write_text('items to match per question: 1\nmatching pairs:\n  a: [Polished]\n')

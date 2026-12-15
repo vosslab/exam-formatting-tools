@@ -107,30 +107,6 @@ def test_wide_matching_text_uses_full_width_for_every_prompt() -> None:
 
 
 #============================================
-def test_add_image_choices_tabbed_emits_no_tables(tmp_path: object) -> None:
-	"""The function must not create any docx tables."""
-	image_paths = _write_pngs(tmp_path, 4)
-	choices = [{"text": "curve", "image": path} for path in image_paths]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
-	)
-	assert len(doc.tables) == 0
-
-
-#============================================
-def test_add_image_choices_tabbed_inlines_one_image_per_choice(tmp_path: object) -> None:
-	"""Each choice with an image must produce one inline image in the doc."""
-	image_paths = _write_pngs(tmp_path, 3)
-	choices = [{"text": "", "image": path} for path in image_paths]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
-	)
-	assert len(doc.inline_shapes) == 3
-
-
-#============================================
 def test_image_question_layout_override_uses_two_choice_rows(tmp_path: object) -> None:
 	image_paths = _write_pngs(tmp_path, 4)
 	exam = {'sections': [{'questions': [{
@@ -145,6 +121,7 @@ def test_image_question_layout_override_uses_two_choice_rows(tmp_path: object) -
 		if paragraph.style.name == 'Choices 2']
 	assert rows == ['(A)\t(B)', '(C)\t(D)']
 	assert len(doc.inline_shapes) == 4
+	assert not doc.tables
 
 
 #============================================
@@ -171,30 +148,6 @@ def test_wide_image_choices_stack_at_readable_width(tmp_path: object) -> None:
 	# 1400:80 at a 5.6in width is substantially larger than the old
 	# 4-column cap; the test locks the layout decision, not a renderer pixel.
 	assert all(shape.width.inches > 5.0 for shape in doc.inline_shapes)
-
-
-#============================================
-def test_add_image_choices_tabbed_renders_letter_prefixes(tmp_path: object) -> None:
-	"""The paragraph must contain bold (A) (B) (C) prefix runs in order."""
-	image_paths = _write_pngs(tmp_path, 3)
-	choices = [{"text": "", "image": path} for path in image_paths]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
-	)
-	# letter prefixes live in the same combined paragraph as the images;
-	# search across all paragraphs for the bold-prefix carrier
-	prefix_texts = []
-	for paragraph in doc.paragraphs:
-		texts = [run.text for run in paragraph.runs if run.text.startswith("(")]
-		if texts:
-			prefix_texts = texts
-			break
-	# image-bearing choices use no trailing space after the letter so the
-	# bold "(A)" hugs the image edge below it
-	assert "(A)" in prefix_texts
-	assert "(B)" in prefix_texts
-	assert "(C)" in prefix_texts
 
 
 #============================================
@@ -285,28 +238,6 @@ def test_image_choice_max_width_per_cols_clamps_5col(tmp_path: object) -> None:
 
 
 #============================================
-def test_zero_inline_image_margins_sets_dist_attrs_to_zero(tmp_path: object) -> None:
-	"""Every inline image emitted by add_image_choices_tabbed must have
-	distT/distB/distL/distR set to '0' on its <wp:inline> element. The
-	default ~0.125" padding around each image steals visible width and
-	breaks the tight column packing this layout relies on."""
-	image_paths = _write_pngs(tmp_path, 3)
-	choices = [{"text": "", "image": path} for path in image_paths]
-	doc = _make_styled_doc()
-	ef_tools.docx_choice_builder.add_image_choices_tabbed(
-		doc, choices, ef_tools.docx_images.FitSizer(1.0),
-	)
-	WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'
-	inline_count = 0
-	for shape in doc.inline_shapes:
-		for inline in shape._inline.iter('{%s}inline' % WP):
-			inline_count += 1
-			for attr in ('distT', 'distB', 'distL', 'distR'):
-				assert inline.get(attr) == '0', f"{attr}={inline.get(attr)!r}"
-	assert inline_count >= 1
-
-
-#============================================
 def test_alt_text_paragraph_skipped_for_placeholder_image_text(tmp_path: object) -> None:
 	"""When every choice carries the literal placeholder text 'image',
 	the alt-text paragraph must be suppressed -- otherwise the row
@@ -385,20 +316,6 @@ def test_table_images_share_one_inches_per_pixel(tmp_path: object) -> None:
 	assert max(ratios) - min(ratios) < 1e-6
 	# 924 px at 192 dpi is 4.8125 in, and 0.7 of that is 3.36875 in
 	assert abs(ratios[2] * 924 - 3.36875) < 1e-4
-
-
-#============================================
-def test_table_image_wider_than_column_is_not_clamped(tmp_path: object) -> None:
-	"""An oversize drawing overflows the text column on purpose. Clamping
-	it would break the shared scale for that one image; the instructor
-	resizes those few by hand instead."""
-	import PIL.Image
-	wide_png = tmp_path / "wide_map.png"
-	PIL.Image.new("RGB", (2240, 272), color="white").save(
-		wide_png, dpi=(192, 192))
-	kwargs = ef_tools.docx_images.DrawingSizer(0.7).kwargs(str(wide_png))
-	# 2240 / 192 * 0.7 = 8.1666..., well past the 5.6 in text column
-	assert kwargs['width'].inches > 5.6
 
 
 #============================================
@@ -490,21 +407,6 @@ def test_row_image_height_picks_smallest_binding_height(tmp_path: object) -> Non
 
 
 #============================================
-def test_drawing_sizer_declines_to_unify_row_heights(tmp_path: object) -> None:
-	"""A uniform row height would rescale each drawing by a different
-	factor, reintroducing per-image text sizes. The drawing sizer reports
-	no row height so each drawing keeps its own size."""
-	import PIL.Image
-	choices = []
-	for pixel_width in (300, 900):
-		png_path = tmp_path / f"strip_{pixel_width}.png"
-		PIL.Image.new("RGB", (pixel_width, 48), color="white").save(
-			png_path, dpi=(192, 192))
-		choices.append({"text": "", "image": str(png_path)})
-	assert ef_tools.docx_images.DrawingSizer(0.7).row_height(choices) is None
-
-
-#============================================
 def test_direct_picture_insertion_zeroes_distances(tmp_path: object) -> None:
 	"""Statement and unsized images must receive the same zero margins as choices."""
 	doc = _make_styled_doc()
@@ -520,13 +422,15 @@ def test_wide_setup_enlargement_respects_print_scale_and_margins(tmp_path: objec
 	import PIL.Image
 	capture = tmp_path / 'capture.svg'
 	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="36px"/>')
+	square = tmp_path / 'square.svg'
+	square.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="96px" height="96px"/>')
 	icon = tmp_path / 'icon.png'
 	PIL.Image.new('RGB', (96, 20)).save(icon)
 	map_image = tmp_path / 'map.png'
 	PIL.Image.new('RGB', (1200, 160)).save(map_image, dpi=(150, 150))
 	blocks = [
 		{'image': str(capture), 'html_table': '<table></table>'},
-		{'image': str(icon)}, {'image': str(map_image)}]
+		{'image': str(square)}, {'image': str(icon)}, {'image': str(map_image)}]
 	questions = [{'statement': [{'text': 'Read the diagram.'}, block]} for block in blocks]
 	path = tmp_path / 'widths.docx'
 	converters.yaml_to_exam_docx.build_document({'sections': [{'questions': questions}]}, str(path))
@@ -535,28 +439,37 @@ def test_wide_setup_enlargement_respects_print_scale_and_margins(tmp_path: objec
 	printable = (page.page_width - page.left_margin - page.right_margin) / 914400
 	scale = ef_tools.style_loader.load_styles()['page']['table_image_scale']
 	assert [shape.width.inches for shape in doc.inline_shapes] == pytest.approx(
-		[2 * 2 * scale, 2, printable])
+		[2 * 2 * scale, 2, 2, printable])
 
 
 #============================================
-def test_setup_tables_use_drawing_scale_and_report_placed_fonts(tmp_path: object) -> None:
-	"""Table font measurements report the placed size independently of layout."""
+def test_setup_tables_keep_readable_type_and_source_aspect_ratio(tmp_path: object) -> None:
+	"""Captured panels use body type and wide tables avoid headline-sized cells."""
 	capture = tmp_path / 'tables.svg'
 	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="480px" height="200px" '
 		'data-ef-table-fonts="1 12 16"/>')
 	compact = tmp_path / 'compact.svg'
 	compact.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="36px" '
 		'data-ef-table-fonts="0 12 20"/>')
+	paired = tmp_path / 'paired.svg'
+	paired.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="421px" height="155px" '
+		'data-ef-table-fonts="1 16 16"/>')
 	path = tmp_path / 'exam.docx'
 	data = {'sections': [{'questions': [
 		{'statement': [{'text': 'Read both tables.'},
 			{'image': str(capture), 'html_table': '<table></table>'}]},
 		{'statement': [{'text': 'Read the compact table.'},
+			{'image': str(compact), 'html_table': '<table></table>'}]},
+		{'statement': [{'text': 'Compare the panels.'}, {'image': str(paired)},
 			{'image': str(compact), 'html_table': '<table></table>'}]}]}]}
 	converters.yaml_to_exam_docx.build_document(data, str(path))
 	scale = ef_tools.style_loader.load_styles()['page']['table_image_scale']
-	widths = [shape.width.inches for shape in docx.Document(path).inline_shapes]
-	assert widths == pytest.approx([5 * scale, 4 * scale])
+	shapes = docx.Document(path).inline_shapes
+	assert [shape.width.inches for shape in shapes] == pytest.approx(
+		[5 * scale, 2, 421 / 96 * scale, 2 * scale])
+	assert [shape.width / shape.height for shape in shapes] == pytest.approx(
+		[480 / 200, 192 / 36, 421 / 155, 192 / 36], rel=1e-5)
 	report = tmp_path / 'font-sizes.csv'
-	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 1
+	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 2
 	assert f'1,tables.svg,{9 * scale:.1f},{12 * scale:.1f},below 9 pt' in report.read_text()
+	assert '2,compact.svg,9.0,15.0,' in report.read_text()

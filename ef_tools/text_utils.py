@@ -2,7 +2,7 @@
 
 Provides HTML entity decoding, number prefix stripping, and rich text
 parsing for inline HTML tags (sub, sup, b, strong, i, em, code, tt, and
-hex-color spans).
+hex-color and monospace spans).
 """
 
 # Standard Library
@@ -52,9 +52,7 @@ assert strip_number_prefix("No prefix here") == "No prefix here"
 
 
 #============================================
-# regex pattern to match supported inline HTML tags
-# matches the supported inline tags and span wrappers. Color spans are
-# handled separately below so the active tag can carry its hex value.
+# Match supported inline HTML tags and span wrappers with inline styles.
 _RICH_TEXT_TAG_PATTERN = re.compile(
 	r'(<br\s*/?>|</?(?:sub|sup|b|strong|i|em|code|tt|small)>|</?span\b[^>]*>)',
 	re.IGNORECASE,
@@ -91,12 +89,25 @@ def normalize_hex_color(value: str) -> str | None:
 #============================================
 def text_color_from_style(style: str, property_name: str = 'color') -> str | None:
 	"""Read and normalize a CSS hex color declaration in an inline style."""
+	value = _inline_style_value(style, property_name)
+	return normalize_hex_color(value) if value else None
+
+
+#============================================
+def uses_monospace(style: str) -> bool:
+	"""Recognize the generic monospace font family in an inline style."""
+	return _inline_style_value(style, 'font-family').lower() == 'monospace'
+
+
+#============================================
+def _inline_style_value(style: str, property_name: str) -> str:
+	"""Read one property from the semicolon-delimited inline declarations."""
 	for declaration in style.split(';'):
 		name, separator, value = declaration.partition(':')
 		if not separator or name.strip().lower() != property_name:
 			continue
-		return normalize_hex_color(value)
-	return None
+		return value.strip()
+	return ''
 
 
 #============================================
@@ -118,8 +129,7 @@ def parse_rich_text(text: str) -> list:
 	Splits text on supported HTML tags and returns a list of
 	(text, tags) tuples where tags is a frozenset of active formatting
 	tag names. Supported tags: sub, sup, b, strong, i, em, code, tt, and
-	hex-color spans, represented as ``color:#RRGGBB`` or
-	``background-color:#RRGGBB`` in the active tag set.
+	spans with hex colors or a generic monospace family.
 	Tags strong and em are normalized to b and i; tt is normalized to code.
 
 	Does not handle nested tags of the same type or malformed HTML.
@@ -137,26 +147,31 @@ def parse_rich_text(text: str) -> list:
 	segments = []
 	# track currently active tags
 	active_tags = set()
+	span_tags = [{}]
 
 	for part in parts:
 		if not part:
 			continue
 		# check if this part is an HTML tag
 		if re.match(r'^<br\s*/?>$', part, re.IGNORECASE):
-			segments.append(("\n", frozenset(active_tags)))
+			segments.append(("\n", frozenset(active_tags.union(span_tags[-1].values()))))
 			continue
 		if re.match(r'^</span\s*>$', part, re.IGNORECASE):
-			for tag in list(active_tags):
-				if tag.startswith(('color:', 'background-color:')):
-					active_tags.discard(tag)
+			if len(span_tags) > 1:
+				span_tags.pop()
 			continue
 		if re.match(r'^<span\b', part, re.IGNORECASE):
 			style_match = _SPAN_STYLE_RE.search(part)
+			styles = span_tags[-1].copy()
 			if style_match:
+				style = style_match.group(1)
 				for property_name in ('color', 'background-color'):
-					color = text_color_from_style(style_match.group(1), property_name)
+					color = text_color_from_style(style, property_name)
 					if color:
-						active_tags.add(f'{property_name}:{color}')
+						styles[property_name] = f'{property_name}:{color}'
+				if uses_monospace(style):
+					styles['font-family'] = 'monospace'
+			span_tags.append(styles)
 			continue
 		tag_match = re.match(r'^<(/?)(\w+)>$', part)
 		if tag_match:
@@ -170,7 +185,7 @@ def parse_rich_text(text: str) -> list:
 				active_tags.add(canonical)
 		else:
 			# plain text segment -- attach current formatting state
-			segments.append((part, frozenset(active_tags)))
+			segments.append((part, frozenset(active_tags.union(span_tags[-1].values()))))
 
 	return segments
 

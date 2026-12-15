@@ -76,7 +76,7 @@ def main() -> None:
 	# ASVS 1.5.2: YAML input cannot construct arbitrary Python objects.
 	bank = yaml.safe_load(source.read_text(encoding='utf-8'))
 	outputs = split_bank(bank, mapping['splits'])
-	output_dir = pathlib.Path('generated/matching_sets')
+	output_dir = pathlib.Path('intermediate_files/matching_sets')
 	header = '# Generated matching bank; edit the original YAML or JSON mapping, not this file.\n'
 	header += f'# Split mapping: {mapping_path.name}\n'
 	header += f'# Source relative to mapping: {mapping["source"]}\n'

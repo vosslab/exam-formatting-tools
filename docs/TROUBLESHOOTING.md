@@ -19,9 +19,9 @@ Use this guide for failures reported by the converters or by the repository's do
 
 - `yaml_to_exam_docx.py` refuses to replace an existing DOCX. Choose a distinct filename under
   `generated/` when preserving a comparison copy, or intentionally remove the old DOCX first.
-- Assessment builders can replace their own canonical outputs. For example,
-  `build_genetics_final.sh` removes the prior `generated/genetics_final.docx` and media
-  directory before rebuilding. Keep manual edits outside those generated filenames.
+- The Genetics Final builder gives each run its own directory under `intermediate_files/`
+  and replaces its published files in `generated/` after PDF export succeeds. Save manual
+  edits under distinct filenames.
 
 ## No usable questions
 
@@ -48,8 +48,9 @@ Use this guide for failures reported by the converters or by the repository's do
   it outside the sandbox using the repository scripts, including PDF conversion checks.
 - Chromium's `bootstrap_check_in ... Permission denied` can also be a macOS sandbox restriction.
   Distinguish that error from an absent browser installation before changing dependencies.
-- Preserve source documents. Use `_temp/` only for disposable scratch scripts; put generated
-  reproductions, renders, and review artifacts under `generated/`.
+- Preserve source documents. Keep working reproductions and render inputs under
+  `intermediate_files/`, finished review artifacts under `generated/`, and disposable scratch
+  scripts under `_temp/`.
 
 ## Choice wrapping or spacing
 

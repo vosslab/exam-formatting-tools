@@ -8,8 +8,8 @@ This guide covers local validation and maintainer workflows for the Python CLI r
 - Install runtime and development dependencies from [../pip_requirements.txt](../pip_requirements.txt) and [../pip_requirements-dev.txt](../pip_requirements-dev.txt).
 - Install Chromium when running table rendering or the real-generator E2E workflow.
 - Keep disposable scratch scripts under repository-root `_temp/`.
-- Write generated DOCX, YAML, media folders, renders, and review artifacts directly under
-  `generated/`, as described in [FILE_STRUCTURE.md](FILE_STRUCTURE.md).
+- Put completed assessment and review artifacts under `generated/`. Use `intermediate_files/`
+  for build-only YAML and media, as described in [FILE_STRUCTURE.md](FILE_STRUCTURE.md).
 
 ## Test lanes
 
@@ -26,8 +26,8 @@ source source_me.sh && python3 -m pytest tests/test_bbq_parse.py tests/test_bbq_
 source source_me.sh && python3 -m pytest tests/test_markdown_links.py tests/test_ascii_compliance.py tests/test_pyflakes_code_lint.py -q
 ```
 
-The real-generator workflow is intentionally outside the fast pytest lane. The
-synthetic HTML-to-YAML-to-DOCX contract runs in pytest:
+The fast pytest lane covers the synthetic HTML-to-YAML-to-DOCX contract. Run the real-generator
+workflow separately.
 
 ```bash
 source source_me.sh && python3 tests/e2e/e2e_bbq_tasks_quiz.py
@@ -74,15 +74,15 @@ version number. The write path requires a clean committed checkout. Human mainta
 
 Capture the current PDF after inspecting the relevant questions. Page positions can change with
 new question draws; select them from the current PDF rather than reusing older page numbers.
-Keep disposable captures in `generated/` and reviewed documentation images in `docs/screenshots/`.
+Keep disposable captures in `intermediate_files/` and reviewed documentation images in `docs/screenshots/`.
 
 ```bash
-mkdir -p generated/screenshot_docs_review
+mkdir -p intermediate_files/screenshot_docs_review
 page=1
 pdftoppm -f "$page" -l "$page" -png -scale-to 1920 -singlefile \
-    generated/genetics_final.pdf generated/screenshot_docs_review/example
-cwebp -q 90 generated/screenshot_docs_review/example.png \
-    -o generated/screenshot_docs_review/example.webp
+    generated/genetics_final.pdf intermediate_files/screenshot_docs_review/example
+cwebp -q 90 intermediate_files/screenshot_docs_review/example.png \
+    -o intermediate_files/screenshot_docs_review/example.webp
 ```
 
 For a short answer-bank view, capture a document region with `pdftoppm`'s `-x`, `-y`, `-W`, and

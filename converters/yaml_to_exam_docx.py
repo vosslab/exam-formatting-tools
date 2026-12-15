@@ -10,6 +10,7 @@ format (see assessment_styles/YAML_EXAM_FORMAT.md) and styles from assessment_st
 import os
 import sys
 import argparse
+import pathlib
 
 # Pip Modules
 import yaml
@@ -217,6 +218,50 @@ def resolve_choice_images(choices: list, base_dir: str) -> list:
 		else:
 			resolved.append(choice)
 	return resolved
+
+
+#============================================
+def setup_image_sizer(block: dict, image_path: str, styles: dict, drawing_sizer: object,
+		statement_fit: object, full_width_fit: object, shared_image_scale: bool) -> object:
+	"""Fit a setup graphic without stretching it or oversizing table text.
+
+	Args:
+		block: Statement image entry, including any authored width override.
+		image_path: Resolved path to the captured image.
+		styles: Exam styles with target question and table font sizes.
+		drawing_sizer: Baseline scale for captured drawings in this question.
+		statement_fit: Fit box for ordinary images.
+		full_width_fit: Fit box spanning the printable page.
+		shared_image_scale: Whether to suppress wide enlargement for related graphics.
+	"""
+	if 'width_inches' in block:
+		return statement_fit.narrowed(block['width_inches'])
+	pixel_width, pixel_height = ef_tools.docx_images.image_pixel_size(image_path)
+	can_enlarge = not shared_image_scale and pixel_width / pixel_height > 23 / 9
+	extension = pathlib.Path(image_path).suffix.lower()
+	font_sizes = None
+	if extension in ('.png', '.svg'):
+		data = pathlib.Path(image_path).read_bytes()
+		# Measuring at one inch gives the point sizes per inch of placed width.
+		font_sizes = ef_tools.table_fonts.print_font_sizes(data, 1)
+	if block.get('html_table') or font_sizes is not None:
+		base_width = drawing_sizer.width_inches(image_path)
+		max_width = min(full_width_fit.max_width, base_width * (2 if can_enlarge else 1))
+		if font_sizes and font_sizes[2]:
+			grouped, smallest_per_inch, largest_per_inch = font_sizes
+			if grouped:
+				max_width = min(max_width, styles['sizes']['normal'] / largest_per_inch)
+			elif can_enlarge and max_width < full_width_fit.max_width:
+				readable_width = styles['sizes']['question'] / largest_per_inch
+				if smallest_per_inch:
+					readable_width = max(readable_width, styles['sizes']['table_minimum'] / smallest_per_inch)
+				max_width = min(max_width, max(base_width, readable_width))
+		return full_width_fit.narrowed(max_width)
+	if can_enlarge or extension == '.svg':
+		density = ef_tools.docx_images.drawing_resolution(image_path, default_dpi=96)
+		fit = full_width_fit if can_enlarge else statement_fit
+		return fit.narrowed(2 * pixel_width / density)
+	return statement_fit
 
 
 #============================================
@@ -459,18 +504,8 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				if os.path.isfile(resolved_image_path):
 					paragraph = doc.add_paragraph()
 					paragraph.style = doc.styles['Normal']
-					statement_sizer = question_drawing_sizer if table_html else statement_fit
-					width, height = ef_tools.docx_images.image_pixel_size(resolved_image_path)
-					can_enlarge = not shared_image_scale and width / height > 23 / 9
-					if 'width_inches' in block:
-						statement_sizer = statement_fit.narrowed(block['width_inches'])
-					elif can_enlarge:
-						if table_html:
-							base_width = question_drawing_sizer.width_inches(resolved_image_path)
-						else:
-							base_width = width / ef_tools.docx_images.drawing_resolution(
-								resolved_image_path, default_dpi=96)
-						statement_sizer = full_width_fit.narrowed(2 * base_width)
+					statement_sizer = setup_image_sizer(block, resolved_image_path, styles,
+						question_drawing_sizer, statement_fit, full_width_fit, shared_image_scale)
 					if statement_sizer.width_inches(resolved_image_path) > 3:
 						paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 					ef_tools.docx_images.add_picture(

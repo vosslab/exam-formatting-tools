@@ -112,7 +112,7 @@ Which one of the following pH values falls outside the optimal buffering rangeof
 19\. Which one of the following graphs best represents the titration curve when drops of base (NaOH) are added to a solution containing a buffer? The x-axis is drops of base and the y-axis is pH.
 
 **(A)** titration curve **(B)** titration curve **(C)** titration curve **(D)** titration curve\
-   
+
 
 20\. Which one of the following amino acids correspond to the description **'a non-polar amino acid where the side chain is bonded to the backbone amine, resulting in a rigid cyclic structure'** .
 
@@ -122,7 +122,7 @@ Which one of the following pH values falls outside the optimal buffering rangeof
 21\. Which one of the following is the naturally occurring amino acid?
 
 **(A)** image **(B)** image\
- 
+
 
 22\. Which one of the following elements is not found in amino acids?
 
@@ -143,7 +143,7 @@ You answer will consist only two (2) letters, no spaces and no other punctuation
 24\. Which one of the following chemical structures would be the most abundant species at **basic** **pH 13.0** ?
 
 **(A)** alanine with NH3+ on the right and COOH on the left **(B)** alanine with NH2 on the right and COO- on the left **(C)** alanine with NH2 on the right and COOH on the left **(D)** alanine with NH3+ on the right and COO- on the left\
-   
+
 
 25\. What is the net charge of glycine at pH 7?
 
@@ -152,7 +152,7 @@ You answer will consist only two (2) letters, no spaces and no other punctuation
 26\. Histidine has three pKa values of 1.82, 6.00, and 9.17. Which one of the following is the correct protonation state of histidine at **pH 7.5** ?
 
 **(A)** image **(B)** image **(C)** image **(D)** image **(E)** image\
-    
+
 
 27\. The alpha-helix is a right-handed coil in which each backbone N-H group forms a hydrogen bond with the C=O group of an amino acid located a few residues away. The regular pattern of hydrogen bonding stabilizes the helix, preventing it from unraveling.\
 In a long alpha-helix, amino acid **number 8** would form a hydrogen bond with which two other amino acids?\
@@ -436,7 +436,7 @@ You will be incubating the peptide with **chymotrypsin** in a buffered solution 
 80\. Which one of the following curves best describes the activity of an enzyme as a function of pH?
 
 **(A)** right peak **(B)** down to up plot **(C)** left peak **(D)** up to down plot **(E)** middle peak\
-    
+
 
 81\. Use the following information to answer the question below.\
 The figure illustrates the energy states associated with the reaction A + B <-> C + D . Which of the following terms best describe the forward reaction in the figure?
@@ -637,7 +637,7 @@ Cytosine - Guanine\
 Guanine - Uracil Wobble
 
 **(A)** image 324 - image below **(B)** image 468 - image below **(C)** image 654 - image below **(D)** image 702 - image below **(E)** image 512 - image below\
-    
+
 
 113\. According to Chargaff's rules concerning the base pairing composition in double-stranded DNA, consider a sample where the percentage composition of **9% is cytosine** .\
 What are the percentages of the other three bases?
@@ -688,14 +688,14 @@ Guanine\
 Adenine
 
 **(A)** ON - image below **(B)** NX - image below **(C)** XO - image below **(D)** OO - image below **(E)** NO - image below **(F)** XN - image below **(G)** NN - image below **(H)** OX - image below\
-       
+
 
 121\. Find Cytosine and Thymine amongst the many pyrimidine structures below and match them to their name.\
 Cytosine\
 Thymine
 
 **(A)** NOX - image below **(B)** OOM - image below **(C)** OOX - image below **(D)** ONM - image below **(E)** ONX - image below\
-    
+
 
 122\. Which one of the following statements is **FALSE** concerning differences between RNA and DNA ?
 

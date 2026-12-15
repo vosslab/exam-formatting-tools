@@ -47,12 +47,15 @@ def pixel_size(image_path: str) -> tuple:
 
 #============================================
 def add_picture(run: object, image_path: str, **kwargs: object) -> object:
-	"""Embed a generated SVG directly; LibreOffice preserves its vectors."""
+	"""Embed an SVG at its original aspect ratio, fitting any supplied bounds."""
 	width, height = pixel_size(image_path)
 	cx = kwargs.get('width')
 	cy = kwargs.get('height')
 	if cx is None and cy is None:
 		cx = docx.shared.Inches(width / 96)
+	if cx is not None and cy is not None:
+		cx = min(cx, round(cy * width / height))
+		cy = None
 	if cx is None:
 		cx = round(cy * width / height)
 	if cy is None:

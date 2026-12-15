@@ -5,8 +5,9 @@ that can invoke LibreOffice outside the sandbox (`sandbox_permissions="require_e
 using the provided repository scripts. This includes PDF builds/exports and conversion tests.
 
 ## Generated output and scratch files
-Write assessments, previews, renders, and review artifacts directly under `generated/`.
-Reserve `_temp/` for disposable scratch scripts, rather than generated output.
+Write assessment deliverables, previews, and review artifacts directly under `generated/`.
+Use ignored `intermediate_files/` for build inputs and media used only during rendering.
+Reserve `_temp/` for disposable scratch scripts.
 
 # Repository rules
 

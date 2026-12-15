@@ -1,12 +1,11 @@
 """Load BPW-style task CSVs and run the referenced BPQ generators.
 
 BPW is the website that publishes question output from BPQ. The CSV column
-names follow its task runner. An optional local ``choice_font`` column selects a
-manual font override for text choices on one task:
+names follow its task runner:
 
-	subject,topic,script,flags,input,notes,choice_font
-	genetics,dna_structure,{bp_root}/molecular_biology-problems/chargaff_dna_percent.py,,,,IBM Plex Sans Condensed
-	genetics,mendelian,YMATCH,,{bp_match}/inheritance/genetics_terminology.yml,,
+	subject,topic,script,flags,input
+	genetics,dna_structure,{bp_root}/molecular_biology-problems/chargaff_dna_percent.py,,
+	genetics,mendelian,YMATCH,,{bp_match}/inheritance/genetics_terminology.yml
 
 An optional ``layout`` column carries the exam YAML choice-column setting (1-5).
 Leave it blank for automatic layout; use 1 to put each choice on its own line.
@@ -163,8 +162,8 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 	"""Resolve every CSV row into tasks the way the website runner does.
 
 	Returns:
-		List of task dicts, one per resolved script. A non-empty optional
-		``choice_font`` value and optional ``layout`` are carried into each question.
+		List of task dicts, one per resolved script. An optional ``layout``
+		is carried into each question.
 
 	Raises:
 		FileNotFoundError: a resolved script path does not exist.
@@ -185,7 +184,6 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 			flags = (row['flags'] or '').strip()
 			input_value = (row['input'] or '').strip()
 			topic = (row['topic'] or '').strip()
-			choice_font = (row.get('choice_font') or '').strip()
 			# separator row
 			if not script and not flags:
 				continue
@@ -211,8 +209,6 @@ def load_tasks(csv_path: str, settings: dict) -> list:
 					'topic': topic,
 					'label': _task_label(script_path, input_path),
 				}
-				if choice_font:
-					task['choice_font'] = choice_font
 				if layout:
 					task['layout'] = int(layout)
 				tasks.append(task)

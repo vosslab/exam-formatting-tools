@@ -6,7 +6,10 @@ This reference lists the source files accepted by the converters and the artifac
 
 - Cleaned Blackboard HTML uses `.html` or `.htm` and is read by [html_to_exam_yaml.py](../converters/html_to_exam_yaml.py).
 - bptools BBQ text uses `.txt` and is read by [bbq_to_exam_yaml.py](../converters/bbq_to_exam_yaml.py).
-- Website task CSV uses `.csv` with `subject,topic,script,flags,input,notes` and may add local `choice_font` and `layout` columns; [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) resolves aliases from [../bbq_settings.yml](../bbq_settings.yml).
+- BPW task CSV uses `.csv` with `subject,topic,script,flags,input`. Use blank lines between
+  groups. Optional `notes` record editorial decisions. Optional `layout` sets the number of
+  choice columns from 1 to 5. The task converter resolves aliases from the settings file.
+  [bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py) · [bbq_settings.yml](../bbq_settings.yml)
 - Oklahoma exports use `.txt` and are read by [okla_to_exam_yaml.py](../converters/okla_to_exam_yaml.py).
 - Existing exam DOCX files use `.docx` and are read by [docx_to_exam_yaml.py](../converters/docx_to_exam_yaml.py).
 - Exam YAML uses `.yml` or `.yaml` and is read by [yaml_to_exam_docx.py](../converters/yaml_to_exam_docx.py) and [validate_zip_grade_yaml.py](../converters/validate_zip_grade_yaml.py).
@@ -27,8 +30,9 @@ This reference lists the source files accepted by the converters and the artifac
 
 - Image paths in YAML are relative to the YAML file. The DOCX builder resolves them against that file's directory.
 - Generated media stays beside the YAML in `<stem>_files/` so a YAML file and its images can move together.
-- Write assessment artifacts directly under `generated/`; reserve `_temp/` for disposable scratch
-  scripts. Use a distinctive generated filename for a comparison copy.
+- Publish assessment deliverables under `generated/`. Keep build-only YAML and media under
+  `intermediate_files/` and disposable scratch scripts under `_temp/`. Use a distinctive
+  generated filename for a comparison copy.
 - Overwrite policy depends on the command: HTML-to-YAML, YAML-to-DOCX, and filtered-YAML output
   reject existing destinations; shared BBQ YAML writing replaces its output. Assessment builders
   may explicitly remove their prior generated files or media directories before rebuilding.

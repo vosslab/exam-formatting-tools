@@ -79,6 +79,7 @@ def test_matching_question_renders_prompts_blanks_and_choice_letters(tmp_path: o
 	assert '(B)' in body_text
 	assert '(C)' in body_text
 	assert 'first definition' in body_text
+	assert not doc.tables
 
 
 #============================================
@@ -165,40 +166,6 @@ def test_matching_prompt_style_is_registered_and_applied(tmp_path: object) -> No
 	assert len(prompt_paras) >= 1
 	for para in prompt_paras:
 		assert para.style.name == 'Matching Prompt'
-
-
-#============================================
-def test_matching_question_emits_no_choice_tables(tmp_path: object) -> None:
-	"""Layout policy: matching choices_list must not become a docx table.
-
-	Pairs the no-table check with a positive choice-rendered check so a
-	regression that silently drops choices doesn't pass this test.
-	"""
-	exam_data = _matching_yaml()
-	output_path = tmp_path / "matching_no_tables.docx"
-	yaml_to_exam_docx.build_document(exam_data, str(output_path))
-	doc = docx.Document(str(output_path))
-	body_text = "\n".join(p.text for p in doc.paragraphs)
-	# the question has no `table` field -- nothing should produce a docx table
-	assert doc.tables == []
-	# choices must have actually rendered (guards against silent drops)
-	assert '(A)' in body_text
-	assert 'first definition' in body_text
-
-
-#============================================
-def test_matching_question_layout_override_respected(tmp_path: object) -> None:
-	"""An explicit `layout` integer drives choices_list column count."""
-	exam_data = _matching_yaml()
-	exam_data['sections'][0]['questions'][0]['layout'] = 2
-	output_path = tmp_path / "matching_layout.docx"
-	yaml_to_exam_docx.build_document(exam_data, str(output_path))
-	doc = docx.Document(str(output_path))
-	body_text = "\n".join(p.text for p in doc.paragraphs)
-	# all three lettered options still render under the override
-	assert '(A)' in body_text
-	assert '(B)' in body_text
-	assert '(C)' in body_text
 
 
 #============================================

@@ -38,8 +38,10 @@ All Chapter 7 chi-square questions are excluded because they are not on this exa
 - Use medium difficulty where available, retaining different reasoning tasks within a family.
 - Keep four shared-scenario count questions consecutive: each parent's gametes, offspring
   genotypes, then offspring phenotypes. Each question repeats its own heading and table.
-  The builder creates `generated/genetics_exam1_large_cross.json` once and reuses it; remove
-  that JSON explicitly to generate new parents. Both names and genotypes are preserved.
+  Each build draws one parental scenario for the four questions and saves its JSON beside
+  the working exam YAML under `intermediate_files/`. During generation the builder also copies
+  it to `intermediate_files/genetics_exam1_large_cross.json`, which the task CSV reads under
+  the Exam 1 lock. A direct CSV conversion reads the most recently prepared scenario at that path.
 
 ## Overlap decisions
 
@@ -140,7 +142,7 @@ Specific consolidation decisions:
   The generator's default batch mode cycles through interactions for even coverage.
 
 The two broad terminology banks use disjoint YAML files generated locally in
-`generated/matching_sets/`. The build recipe runs
+`intermediate_files/matching_sets/`. The build recipe runs
 [split_matching_yaml.py](../tools/split_matching_yaml.py) from JSON maps before drawing questions:
 
 - [genetics_terminology_split.json](../task_files/matching_sets/genetics_terminology_split.json)

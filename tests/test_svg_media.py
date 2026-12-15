@@ -59,3 +59,8 @@ def test_svg_fit_uses_the_same_aspect_ratio_as_raster_images(tmp_path: object) -
 	image.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="96px"/>')
 	sizer = ef_tools.docx_images.FitSizer(3, max_height=1)
 	assert sizer.width_inches(str(image)) == pytest.approx(2)
+	document = docx.Document()
+	inline = ef_tools.svg_media.add_picture(document.add_paragraph().add_run(), str(image),
+		width=docx.shared.Inches(3), height=docx.shared.Inches(1))
+	assert inline.extent.cx.inches == 2
+	assert inline.extent.cy.inches == 1

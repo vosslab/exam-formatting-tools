@@ -24,6 +24,7 @@ site/
 # ADD YOUR CUSTOM IGNORES BELOW
 # Propagation preserves this section.
 _temp/
+/intermediate_files/
 *.pdf
 ARTIFACTS/
 images/

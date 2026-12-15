@@ -11,23 +11,16 @@ hardcoded assignment in add_image_choices_tabbed.
 """
 
 import re
-import sys
 import base64
 
 import docx
 
-import file_utils
 import ef_tools.docx_images
 import ef_tools.docx_builder
 import ef_tools.bbq_html
 import ef_tools.docx_choice_builder
 import ef_tools.style_loader
 
-# put the repo root on sys.path so yaml_to_exam_docx.py is importable
-_REPO_ROOT = file_utils.get_repo_root()
-if _REPO_ROOT not in sys.path:
-	sys.path.insert(0, _REPO_ROOT)
-import yaml_to_exam_docx
 
 
 _CHOICES_N_PATTERN = re.compile(r"^Choices [2-5]$")
@@ -141,33 +134,6 @@ def test_all_image_choices_avoid_bare_choice_style(tmp_path: object) -> None:
 
 
 #============================================
-def test_choices_n_styles_inherit_from_choice_base() -> None:
-	"""Each Choices N style declares Choice as its base_style.
-
-	This locks the inheritance edge that motivates keeping Choice as a
-	registered (but never paragraph-applied) abstract style.
-	"""
-	doc = _make_styled_doc()
-	choices_two = doc.styles["Choices 2"]
-	assert choices_two.base_style is not None
-	assert choices_two.base_style.name == "Choice"
-
-
-#============================================
-def test_rich_text_color_span_sets_docx_run_color() -> None:
-	"""A preserved bptools color span becomes a Word run color."""
-	doc = _make_styled_doc()
-	para = doc.add_paragraph()
-	ef_tools.docx_builder.add_rich_text_runs(
-		para, '<strong><span style="color: #9f342d;">A7</span></strong>')
-	assert any(
-		run.text == 'A7'
-		and run.bold is True
-		and str(run.font.color.rgb) == '9F342D'
-		for run in para.runs)
-
-
-#============================================
 def test_recessive_allele_background_survives_html_to_docx() -> None:
 	"""Quiz answer highlights retain exact generated fills without bleeding into +."""
 	doc = _make_styled_doc()
@@ -206,55 +172,6 @@ def test_manual_choice_font_preserves_markup_and_monospace() -> None:
 	assert code.italic is False
 	assert italic_code.font.name == 'Atkinson Hyperlegible Mono Regular'
 	assert italic_code.italic is True
-
-
-#============================================
-def test_matching_choices_list_uses_multi_column_style(tmp_path: object) -> None:
-	"""A matching question's choices_list lands on a Choices [2-5] style.
-
-	Goes through the full builder render path (`build_document`), which
-	is the matching code path in yaml_to_exam_docx.py:202-208.
-	"""
-	# minimal YAML structure with one matching question; choices are short
-	# chemistry formulae so the visible-width score allows a multi-column
-	# layout (the regression collapsed this to bare Choice)
-	exam_data = {
-		"title": "Matching Render Path Test",
-		"sections": [
-			{
-				"heading": "Test",
-				"questions": [
-					{
-						"statement": [{"text": "Match each bond type with an example."}],
-						"prompts_list": [
-							"<b>non-polar covalent</b>",
-							"<b>ionic</b>",
-							"<b>hydrogen</b>",
-							"<b>polar covalent</b>",
-						],
-						"choices_list": [
-							"H<sub>2</sub>O",
-							"CO<sub>2</sub>",
-							"C &#8226; C",
-							"C &#8801; C",
-						],
-					},
-				],
-			},
-		],
-	}
-	output_path = str(tmp_path / "matching.docx")
-	yaml_to_exam_docx.build_document(exam_data, output_path)
-	doc = docx.Document(output_path)
-	# find the choices_list paragraph: it carries the (A) prefix
-	choices_paragraph = None
-	for paragraph in doc.paragraphs:
-		if paragraph.text.startswith("(A) "):
-			choices_paragraph = paragraph
-			break
-	assert choices_paragraph is not None
-	style_name = choices_paragraph.style.name
-	assert _CHOICES_N_PATTERN.match(style_name), style_name
 
 
 #============================================

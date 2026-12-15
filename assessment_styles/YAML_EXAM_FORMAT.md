@@ -123,8 +123,8 @@ Choices are plain text strings. The builder generates bold **(A) (B) (C) (D) (E)
 Set `choice_font` on an individual question when text-only answers need a
 narrower face. This is a manual instructor decision; the default remains the
 configured Atkinson Hyperlegible Next face. The named font must be installed
-where the DOCX is rendered or opened. Inline `<code>`/`<tt>` keeps the
-configured monospace face. Text baked into choice images or preserved tables
+where the DOCX is rendered or opened. Spans with `font-family: monospace` and
+inline `<code>`/`<tt>` use the configured monospace face. Text baked into choice images or preserved tables
 keeps its source appearance.
 
 ```yaml
@@ -287,12 +287,13 @@ use their recorded resolution. Both start with `table_image_scale` from
 [exam_styles.yaml](exam_styles.yaml). Setup images and native tables wider than 3 inches
 are centered without changing cell text alignment.
 
-A single setup image wider than 23:9 uses the smaller of the printable page width
-and twice its normal print width. Captured tables start from their scaled drawing width.
-Ordinary images use their intrinsic width (96 pixels per inch when density is absent).
-Questions containing diagram choices or multiple setup images retain their comparison scale. An explicit block `width_inches` takes precedence.
-Set generated table dimensions and font sizes in the BPQ source. Use the table-font report
-to review the resulting print sizes.
+A single setup image wider than 23:9 uses at most the printable page width and twice
+its normal print width. Captured tables start from their scaled drawing width and may
+enlarge less to keep compact table text in proportion with question text. Grouped table
+captures use the body-text size as a ceiling. Ordinary SVGs use intrinsic width at 96
+pixels per inch for the 200% limit. Images preserve their aspect ratio. Diagram choices
+and multiple setup images retain their comparison scale. An explicit block `width_inches`
+takes precedence. Use the table-font report to review the print sizes.
 For captured drawings with `layout: 2`, oversized choices and the setup share a common
 reduction factor. Other drawing choice rows can stack when they exceed their column budget.
 Ordinary images use configured fit boxes and strip-height limits.

@@ -72,15 +72,14 @@ These settings apply to both exams and quizzes.
 | Chapter Heading | 13pt | bold, purple | Topic or chapter headings |
 | Header | 8pt | normal | Page number, date, and student line |
 
-Regular text, headings, choices, and page headers use Atkinson Hyperlegible Next. Inline `<code>` and
-`<tt>` text uses the Regular face of Atkinson Hyperlegible Mono to make upright-face selection
-explicit in the DOCX. The DOCX embeds complete static faces of both Atkinson families and the Noto Sans fallback,
+Regular text, headings, choices, and page headers use Atkinson Hyperlegible Next. Generic
+monospace spans and inline `<code>` and `<tt>` text use the Regular face of Atkinson
+Hyperlegible Mono. The DOCX embeds complete static faces of both Atkinson families and the Noto Sans fallback,
 including regular, bold, italic, and bold italic, so later editing can use additional characters.
 Installing the fonts locally is still useful for consistent editor behavior; the Genetics Final
-sharing copy includes Mac installation instructions. For text-only choices that need a narrower face, an
-instructor can set `choice_font: IBM Plex Sans Condensed` on that question in exam YAML or the task
-CSV. This is a manual override and leaves other questions on Atkinson Hyperlegible Next. Page
-margins are 0.6 inches, and the header distance is 0.3 inches.
+sharing copy includes Mac installation instructions. An instructor can set `choice_font` on an
+individual question in exam YAML.
+Page margins are 0.6 inches, and the header distance is 0.3 inches.
 Greek notation uses the `Exam Symbols` character style with Noto Sans as its glyph fallback.
 
 ### Question styles
@@ -123,11 +122,13 @@ The layout algorithm measures complete formatted answers in the installed font a
 - Ordinary setup images normally use the configured 5.6-inch fit box. Setup images and
   tables wider than 3 inches are centered; cell text keeps its existing alignment.
 - A single setup graphic wider than 23:9 uses the smaller of twice its normal print width
-  and the printable page width. Explicit block
-  `width_inches` remains authoritative. Diagram choices and multiple setup images keep
-  their comparison scale instead of stretching individual images.
+  and the printable page width. Setup SVGs also respect the 200% limit in the ordinary
+  image box. Both dimensions scale together. Explicit block `width_inches` remains
+  authoritative. Diagram choices and multiple setup images keep their comparison scale.
 - Captured table drawings use SVG CSS dimensions or recorded PNG density, multiplied by
-  `table_image_scale`. With `layout: 2`, oversized drawing choices and the setup use one
+  `table_image_scale`. Compact wide tables can use less enlargement to keep cell text close
+  to question text. Grouped table captures use body text as a size ceiling, including captures
+  stored as a plain image block. With `layout: 2`, oversized drawing choices and the setup use one
   common reduction factor to fit the 3.30-inch column budget. Other drawing rows that
   exceed their column budget stack at the existing scale.
 - Ordinary image choices fit their column boxes. Wide strips use a separate full-width

@@ -136,9 +136,8 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 				records = [record]
 			for part_number, record in enumerate(records, start=1):
 				question = record['question']
-				for field in ('choice_font', 'layout'):
-					if field in task:
-						question[field] = task[field]
+				if 'layout' in task:
+					question['layout'] = task['layout']
 				try:
 					ef_tools.bbq_parse.render_record_tables(
 						record, renderer, media_dir, record['answer']['code'])

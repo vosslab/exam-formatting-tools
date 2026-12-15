@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
-# Run from the repository root. Each build replaces the quiz artifacts.
+# Run from the repository root, outside the macOS sandbox.
 source source_me.sh || exit 1
 set -e
 
 export PATH="${VIRTUAL_ENV:+$VIRTUAL_ENV/bin:}$PATH"
-OUTPUT_DIR="${1:-generated}"
-python3 builders/make_genetics_quiz4.py -o "$OUTPUT_DIR/genetics_quiz4.yaml"
-rm -f -- "$OUTPUT_DIR/genetics_quiz4.docx"
-python3 converters/yaml_to_exam_docx.py -i "$OUTPUT_DIR/genetics_quiz4.yaml" \
-	-o "$OUTPUT_DIR/genetics_quiz4.docx"
-bash converters/docx_to_pdf.sh "$OUTPUT_DIR/genetics_quiz4.docx" "$OUTPUT_DIR" 300
+output_dir="${1:-generated}"
+
+mkdir -p "$output_dir" intermediate_files
+build_dir="$(mktemp -d intermediate_files/genetics_quiz4.XXXXXX)"
+stem="$build_dir/genetics_quiz4"
+printf 'Working files are in %s\n' "$build_dir"
+
+python3 builders/make_genetics_quiz4.py -o "$stem.yaml"
+python3 converters/yaml_to_exam_docx.py -i "$stem.yaml" -o "$stem.docx"
+bash converters/docx_to_pdf.sh "$stem.docx" "$build_dir" 300
+lockf -k intermediate_files/.genetics_quiz4.lock mv -f -- \
+	"$stem.docx" "$stem.pdf" "$stem-key.txt" "$output_dir/"
+printf 'Wrote Genetics Quiz 4 to %s\n' "$output_dir"

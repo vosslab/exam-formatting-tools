@@ -54,9 +54,9 @@ def test_task_csv_aliases_reach_exam_yaml_and_docx(
 	which_script.write_text('# synthetic generator')
 	task_csv = tmp_path / 'tasks.csv'
 	task_csv.write_text(
-		'subject,topic,script,flags,input,notes,choice_font,layout\n'
-		'genetics,genetic_disorders,YMATCH,,,,,\n'
-		'genetics,genetic_disorders,YWHICH,,,,IBM Plex Sans Condensed,1\n',
+		'subject,topic,script,flags,input,layout\n'
+		'genetics,genetic_disorders,YMATCH,,,\n'
+		'genetics,genetic_disorders,YWHICH,,,1\n',
 		encoding='utf-8')
 	settings_path = tmp_path / 'settings.yml'
 	settings_path.write_text(yaml.safe_dump({
@@ -87,7 +87,7 @@ def test_task_csv_aliases_reach_exam_yaml_and_docx(
 	assert exam_data['total_points'] == 2.5
 	assert questions[0]['prompts_list'] == ['First prompt', 'Second prompt']
 	assert questions[1]['choices'] == ['Correct choice', 'Other choice']
-	assert questions[1]['choice_font'] == 'IBM Plex Sans Condensed'
+	assert questions[1]['layout'] == 1
 	docx_path = tmp_path / 'quiz.docx'
 	yaml_to_exam_docx.build_document(exam_data, str(docx_path), base_dir=str(tmp_path))
 	assert any('Match the terms.' in paragraph.text for paragraph in docx.Document(docx_path).paragraphs)
@@ -139,11 +139,14 @@ def test_saved_bbq_handout_marks_document_type() -> None:
 def test_chain_preserves_setup_and_keyed_parts(
 		tmp_path: pathlib.Path, monkeypatch: object, setup_table: str) -> None:
 	"""An explicit setup and ordered answer bank reach print as one keyed section."""
+	genotype = (
+		'<span style="font-family: monospace;">'
+		'<span style="color: #004d00;">AB</span>cd</span>')
 	chain = {
 		'setup_html': '<p>Shared evidence.</p>' + setup_table + '<p>Read all of the evidence.</p>',
 		'parts': [
 			{'kind': 'MC', 'stem_html': '<p>Choose one.</p>',
-				'choices_html': ['First', 'Second'], 'answer_indices': [1]},
+				'choices_html': [genotype, 'Second'], 'answer_indices': [1]},
 			{'kind': 'MATCH', 'stem_html': '<p>Match these.</p>',
 				'choices_html': [
 					'Option A', '<table><tr><td>Distractor diagram</td></tr></table>', 'Option C'],
@@ -189,7 +192,7 @@ def test_chain_preserves_setup_and_keyed_parts(
 		assert (tmp_path / setup[2]['image']).is_file()
 		assert setup[3] == {'text': 'Read all of the evidence.'}
 	mc, match, ma = sections[1]['questions']
-	assert mc['choices'] == ['First', 'Second']
+	assert mc['choices'] == [genotype, 'Second']
 	assert ma['choices'] == ['One', 'Two', 'Three']
 	assert match['prompts_list'] == ['Prompt one', 'Prompt two', 'Prompt three']
 	assert match['choices_list'][::2] == ['Option A', 'Option C']
@@ -206,10 +209,16 @@ def test_chain_preserves_setup_and_keyed_parts(
 		'1. A', '2. B', 'Q3-5. 3=C 4=A 5=C', '6. A,C', '7. A']
 	docx_path = tmp_path / 'exam.docx'
 	assert yaml_to_exam_docx.build_document(exam, str(docx_path), base_dir=str(tmp_path)) == 7
-	paragraphs = [paragraph.text for paragraph in docx.Document(docx_path).paragraphs]
+	document = docx.Document(docx_path)
+	paragraphs = [paragraph.text for paragraph in document.paragraphs]
 	assert paragraphs.count('Shared evidence.') == 1
 	assert '2. Choose one.' in paragraphs
 	assert '7. After?' in paragraphs
+	runs = {run.text: run for paragraph in document.paragraphs for run in paragraph.runs
+		if run.text in ('AB', 'cd', 'Second')}
+	assert runs['AB'].font.name == runs['cd'].font.name == 'Atkinson Hyperlegible Mono Regular'
+	assert str(runs['AB'].font.color.rgb) == '004D00'
+	assert runs['Second'].font.name is None
 
 
 #============================================

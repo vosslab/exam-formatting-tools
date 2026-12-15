@@ -432,15 +432,15 @@ def add_rich_text_runs(para: object, text: str,
 	tags by creating separate runs with appropriate font properties.
 	HTML entities are decoded first, then rich text tags are parsed.
 
-	Font size, bold, and italic come from the paragraph style and markup. A
-	code tag sets the configured monospace face; upright code resets the slant
+	Font size, bold, and italic come from the paragraph style and markup.
+	Monospace spans and code use the configured monospace face. Upright code resets the slant
 	only when the paragraph itself is not italic, avoiding LibreOffice carrying
 	an earlier italic code face into later upright runs.
 
 	Args:
 		para: The paragraph to add runs to.
 		text: Text that may contain HTML entities and inline tags.
-		font_family: Optional face override for non-code runs.
+		font_family: Optional face override for proportional runs.
 	"""
 	# decode HTML entities first, then parse rich text tags
 	decoded = ef_tools.text_utils.decode_html_entities(text)
@@ -458,12 +458,11 @@ def add_rich_text_runs(para: object, text: str,
 		is_greek = _GREEK_RUN.fullmatch(flat_text) is not None
 		if is_greek:
 			run.style = para.part.styles['Exam Symbols']
-		elif font_family and 'code' not in tags:
+		elif {'code', 'monospace'} & tags:
+			set_run_font_from_style(run, para.part.styles['Exam Code'])
+		elif font_family:
 			run.font.name = font_family
 		if 'code' in tags:
-			if not is_greek:
-				code_style = para.part.styles['Exam Code']
-				set_run_font_from_style(run, code_style)
 			if 'i' not in tags:
 				style = para.style
 				inherited_italic = False

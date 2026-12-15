@@ -20,6 +20,7 @@ exam-formatting-tools/
 +- docs/
 +- ef_tools/
 +- generated/
++- intermediate_files/
 +- past-exams/
 +- task_files/
 +- tests/
@@ -35,7 +36,8 @@ exam-formatting-tools/
 | [../builders/](../builders/) | Course- and assessment-specific assembly recipes |
 | [../converters/](../converters/) | General-purpose CLI converters, validators, and exports |
 | [../ef_tools/](../ef_tools/) | Shared Python parsing, rendering, layout, media, and font modules |
-| `generated/` | Local assessment YAML, DOCX, PDF, keys, media, and review output |
+| `generated/` | Local assessment deliverables and review output |
+| `intermediate_files/` | Ignored build workspaces for YAML, media, and generated inputs |
 | [../past-exams/](../past-exams/) | Tracked Markdown collection of the current corrected past-exam texts |
 | [../task_files/](../task_files/) | Task CSV selections and matching-set maps |
 | [../tests/](../tests/) | Unit, integration, repository, and explicit E2E checks |
@@ -73,7 +75,7 @@ puzzles, matching data, and the riddle-train SVG.
 
 `task_files/matching_sets/` contains local JSON maps used by
 [../tools/split_matching_yaml.py](../tools/split_matching_yaml.py). Its generated
-matching YAML belongs in `generated/matching_sets/`.
+matching YAML belongs in `intermediate_files/matching_sets/`.
 
 ### `past-exams/`
 
@@ -92,10 +94,11 @@ documentation, and calibration helpers and is not in the normal build path.
 
 ## Generated artifacts
 
-`generated/` is Git-ignored. Write every generated assessment, preview, render,
-and review artifact there. A build normally produces a YAML file, `-key.txt`
-answer key, DOCX, PDF, optional editable-sharing DOCX, and a `<stem>_files/`
-media directory beside the YAML.
+`generated/` is Git-ignored. Builders publish finished DOCX and PDF files,
+instructor answer keys, and review reports here. Keep the working YAML and its
+`<stem>_files/` media directory together in the build's `intermediate_files/`
+subdirectory. Generated matching banks and other build inputs also live in
+`intermediate_files/`.
 
 `_temp/` is reserved for disposable scratch scripts, not staged exams or
 rendered outputs. `ARTIFACTS/` is an ignored local reference collection for

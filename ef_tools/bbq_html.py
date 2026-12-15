@@ -42,13 +42,16 @@ _SPACE_RUN_RE = re.compile(r'[ \t]+')
 _BLANK_LINE_RE = re.compile(r'\n\s*\n+')
 _SPACE_AROUND_NEWLINE_RE = re.compile(r' *\n *')
 #============================================
-def _color_style(element: lxml.html.HtmlElement) -> str | None:
-	"""Preserve printable hex foreground and background colors only."""
+def _inline_style(element: lxml.html.HtmlElement) -> str | None:
+	"""Preserve printable hex colors and the generic monospace family."""
+	style = element.get("style", "")
 	declarations = []
 	for name in ("color", "background-color"):
-		value = ef_tools.text_utils.text_color_from_style(element.get("style", ""), name)
+		value = ef_tools.text_utils.text_color_from_style(style, name)
 		if value:
 			declarations.append(f"{name}: {value};")
+	if ef_tools.text_utils.uses_monospace(style):
+		declarations.append('font-family: monospace;')
 	return " ".join(declarations) or None
 
 
@@ -199,7 +202,7 @@ def _emit(element: lxml.html.HtmlElement, parts: list) -> None:
 		if not is_rendered_image_ref(element.get('src', '')):
 			raise ValueError('unsupported image markup in answer choice')
 		return
-	color_style = _color_style(element) if tag in ('span', 'strong') else None
+	inline_style = _inline_style(element) if tag in ('span', 'strong') else None
 	if tag in HEADING_TAGS:
 		parts.append('\n<b>')
 	elif tag in BLOCK_TAGS:
@@ -210,10 +213,10 @@ def _emit(element: lxml.html.HtmlElement, parts: list) -> None:
 		parts.append('\n')
 	elif tag in INLINE_KEEP_TAGS:
 		parts.append(f'<{tag}>')
-		if color_style is not None:
-			parts.append(f'<span style="{color_style}">')
-	elif color_style is not None:
-		parts.append(f'<span style="{color_style}">')
+		if inline_style is not None:
+			parts.append(f'<span style="{inline_style}">')
+	elif inline_style is not None:
+		parts.append(f'<span style="{inline_style}">')
 	elif tag in UNWRAP_TAGS:
 		pass
 	else:
@@ -229,10 +232,10 @@ def _emit(element: lxml.html.HtmlElement, parts: list) -> None:
 	elif tag in BLOCK_TAGS:
 		parts.append('\n')
 	elif tag in INLINE_KEEP_TAGS:
-		if color_style is not None:
+		if inline_style is not None:
 			parts.append('</span>')
 		parts.append(f'</{tag}>')
-	elif color_style is not None:
+	elif inline_style is not None:
 		parts.append('</span>')
 
 
@@ -242,9 +245,8 @@ def clean_inline_html(html: str) -> str:
 
 	Block tags become newlines (the DOCX builder turns each newline into a
 	paragraph), `<h1>`-`<h6>` become bold lines, `<hr>` a line break, `<li>`
-	a dash bullet, non-color styling wrappers are dropped, HTML comments
-	vanish, and sub/sup/b/strong/i/em/code/tt plus hex text-color spans are
-	kept.
+	a dash bullet, and HTML comments vanish. Inline sub/sup/b/strong/i/em/code/tt
+	and spans with hex colors or a generic monospace family are kept.
 	Any other tag raises ValueError.
 
 	Args:
@@ -319,7 +321,7 @@ def _emit_statement(element: lxml.html.HtmlElement, statement: list,
 		_append_statement_text_block(statement, parts)
 		statement.append({'html_table': outer_html(element)})
 		return
-	color_style = _color_style(element) if tag in ('span', 'strong') else None
+	inline_style = _inline_style(element) if tag in ('span', 'strong') else None
 	active_wrappers = wrappers
 	if tag in HEADING_TAGS:
 		_append_wrapped_text(parts, '\n', wrappers)
@@ -332,10 +334,10 @@ def _emit_statement(element: lxml.html.HtmlElement, statement: list,
 		_append_wrapped_text(parts, '\n', wrappers)
 	elif tag in INLINE_KEEP_TAGS:
 		active_wrappers += ((f'<{tag}>', f'</{tag}>'),)
-		if color_style is not None:
-			active_wrappers += ((f'<span style="{color_style}">', '</span>'),)
-	elif color_style is not None:
-		active_wrappers += ((f'<span style="{color_style}">', '</span>'),)
+		if inline_style is not None:
+			active_wrappers += ((f'<span style="{inline_style}">', '</span>'),)
+	elif inline_style is not None:
+		active_wrappers += ((f'<span style="{inline_style}">', '</span>'),)
 	elif tag in UNWRAP_TAGS:
 		pass
 	else:

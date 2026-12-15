@@ -39,8 +39,8 @@ Install the dependencies in [docs/INSTALL.md](docs/INSTALL.md), then create and 
 
 ```bash
 source source_me.sh
-mkdir -p generated
-cat > generated/readme_example.yaml <<'YAML'
+mkdir -p generated intermediate_files
+cat > intermediate_files/readme_example.yaml <<'YAML'
 title: Example assessment
 sections:
   - questions:
@@ -53,7 +53,7 @@ sections:
           - "16"
 YAML
 python3 converters/yaml_to_exam_docx.py \
-    -i generated/readme_example.yaml \
+    -i intermediate_files/readme_example.yaml \
     -o generated/readme_example.docx
 bash converters/docx_to_pdf.sh \
     generated/readme_example.docx generated 150
@@ -69,25 +69,26 @@ Choose the starting point that matches the content you already maintain:
 | --- | --- | --- |
 | Cleaned Blackboard HTML | `html_to_exam_yaml.py` | YAML with question media |
 | bptools BBQ text | `bbq_to_exam_yaml.py` | YAML, answer key, and SVG/PNG table media |
-| Website task CSV | `bbq_tasks_to_exam_yaml.py` | One generated question per task |
+| Website task CSV | `bbq_tasks_to_exam_yaml.py` | Generated questions and shared-setup groups |
 | Existing exam DOCX | `docx_to_exam_yaml.py` | Reusable YAML source |
 | Exam YAML | `yaml_to_exam_docx.py` | Printable styled DOCX |
 
 For a quiz generated from your own `tasks.csv`, follow the task-CSV contract in [docs/USAGE.md](docs/USAGE.md) and use the repository copy of [bbq_settings.yml](bbq_settings.yml):
 
 ```bash
+mkdir -p generated intermediate_files
 source source_me.sh && python3 converters/bbq_tasks_to_exam_yaml.py -q -t "Example quiz" \
     -i tasks.csv \
-    -o generated/example_quiz.yaml
+    -o intermediate_files/example_quiz.yaml
 source source_me.sh && python3 converters/yaml_to_exam_docx.py \
-    -i generated/example_quiz.yaml
+    -i intermediate_files/example_quiz.yaml -o generated/example_quiz.docx
 ```
 
-Each resolved task contributes one question when a usable candidate is generated. Exam mode keeps only questions that satisfy the ZipGrade A-E rules; skipped tasks are reported on stderr. See [docs/USAGE.md](docs/USAGE.md) for answer keys, alternative input formats, and filtering details.
+Each resolved task contributes a usable question or a complete shared-setup group. Exam mode applies the ZipGrade A-E rules and reports skipped tasks on stderr. See [docs/USAGE.md](docs/USAGE.md) for answer keys, alternative input formats, and filtering details.
 
 ## Genetics Final: generated draft and Fun Points
 
-[`builders/build_genetics_final.sh`](builders/build_genetics_final.sh) draws a fresh, deliberately over-100-question Genetics Final review draft from Biology Problems Website tasks every time it runs. It writes the YAML, media, DOCX, PDF, instructor key, and an editable sharing copy directly under `generated/`; use the review draft to select the 100 ZipGrade rows for the finished form. The course-specific scope and editorial workflow are in [assessment_styles/GENETICS_FINAL.md](assessment_styles/GENETICS_FINAL.md).
+[`builders/build_genetics_final.sh`](builders/build_genetics_final.sh) draws a fresh, deliberately over-100-question Genetics Final review draft from Biology Problems Website tasks every time it runs. It keeps working YAML and media under `intermediate_files/` and publishes the DOCX files, PDF, instructor key, and font report to `generated/`. Use the review draft to select the 100 ZipGrade rows for the finished form. The course-specific scope and editorial workflow are in [assessment_styles/GENETICS_FINAL.md](assessment_styles/GENETICS_FINAL.md).
 
 The builder appends a regenerated Fun Points page outside the ZipGrade score: twelve Disney matches with short lettered movie titles and longer numbered clues, a riddle in an editable steam-locomotive SVG, a four-choice mental-rotation item, and a short-answer procedural puzzle. Its high-contrast white-on-black notice makes the one-point maximum unmistakable.
 

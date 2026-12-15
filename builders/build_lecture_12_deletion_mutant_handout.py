@@ -13,7 +13,6 @@ import argparse
 import datetime
 import pathlib
 import tempfile
-import shutil
 import itertools
 import subprocess
 
@@ -188,30 +187,26 @@ def main() -> None:
 	"""Build and verify the duplex PDF before replacing the finished files."""
 	args = parse_args()
 	settings = ef_tools.bbq_tasks.load_settings('bbq_settings.yml')
-	temp_root = pathlib.Path('_temp').resolve()
-	temp_root.mkdir(exist_ok=True)
-	with tempfile.TemporaryDirectory(prefix='lecture_12_', dir=temp_root) as work:
-		stage = pathlib.Path(work)
-		# Keep BPQ subprocess files and Chromium capture sources together with the staged output.
-		tempfile.tempdir = work
-		yaml_path = stage / f'{STEM}.yaml'
-		docx_path = stage / f'{STEM}.docx'
-		pdf_path = stage / f'{STEM}.pdf'
-		key_path = stage / f'{STEM}-key.txt'
-		write_source(draw_versions(settings), yaml_path, key_path)
-		subprocess.run([sys.executable, 'converters/yaml_to_exam_docx.py', '--duplex-cut',
-			'-i', str(yaml_path), '-o', str(docx_path)], check=True)
-		subprocess.run(['bash', 'converters/docx_to_pdf.sh', str(docx_path), work, '300'], check=True)
-		info = subprocess.check_output(['pdfinfo', str(pdf_path)], text=True)
-		if re.search(r'^Pages:\s+2$', info, re.MULTILINE) is None:
-			raise ValueError('Expected two PDF pages for long-edge duplex printing')
-		args.output_dir.mkdir(parents=True, exist_ok=True)
-		media = f'{STEM}_files'
-		shutil.copytree(stage / media, args.output_dir / media, dirs_exist_ok=True)
-		for artifact in (yaml_path, docx_path, pdf_path, key_path):
-			output = args.output_dir / artifact.name
-			os.replace(artifact, output)
-			print(f'Wrote {output}')
+	intermediate = pathlib.Path('intermediate_files')
+	intermediate.mkdir(exist_ok=True)
+	stage = pathlib.Path(tempfile.mkdtemp(prefix=f'{STEM}.', dir=intermediate))
+	print(f'Working files are in {stage}')
+	yaml_path = stage / f'{STEM}.yaml'
+	docx_path = stage / f'{STEM}.docx'
+	pdf_path = stage / f'{STEM}.pdf'
+	key_path = stage / f'{STEM}-key.txt'
+	write_source(draw_versions(settings), yaml_path, key_path)
+	subprocess.run([sys.executable, 'converters/yaml_to_exam_docx.py', '--duplex-cut',
+		'-i', str(yaml_path), '-o', str(docx_path)], check=True)
+	subprocess.run(['bash', 'converters/docx_to_pdf.sh', str(docx_path), str(stage), '300'], check=True)
+	info = subprocess.check_output(['pdfinfo', str(pdf_path)], text=True)
+	if re.search(r'^Pages:\s+2$', info, re.MULTILINE) is None:
+		raise ValueError('Expected two PDF pages for long-edge duplex printing')
+	args.output_dir.mkdir(parents=True, exist_ok=True)
+	for artifact in (docx_path, pdf_path, key_path):
+		output = args.output_dir / artifact.name
+		os.replace(artifact, output)
+		print(f'Wrote {output}')
 
 
 if __name__ == '__main__':

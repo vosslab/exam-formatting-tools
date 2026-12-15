@@ -10,10 +10,32 @@
 
 ### Behavior or Interface Changes
 
-- Reduce the Genetics Final task CSV to subject, topic, script, flags, and input.
+- Reduce the Genetics Final task CSV to subject, topic, script, flags, input, and optional layout.
   Detect BBQ text and chain JSON from generator output and read shared setups from chains.
 - Use BPQ-authored table dimensions and font sizes with the exam's usual drawing scale
   and page fitting. Report the resulting text sizes in the table-font report.
+- Remove the `choice_font` task CSV column. Use the configured monospace face
+  for generic monospace spans in imported questions.
+- Give each Genetics Final build a separate intermediate directory and publish
+  the completed documents, answer key, and table-font report to `generated/`.
+- Keep quiz, exam, and handout YAML, captures, and generated inputs under
+  `intermediate_files/`. Publish finished documents and keys to `generated/`.
+
+### Fixes and Maintenance
+
+- Remove unused `notes` columns from seven task CSVs and use blank lines as separators.
+- Update three gene-mapping handout CSVs to use the renamed BPQ generators.
+- Document the simplified task CSV format and current Genetics Final selection.
+- Limit automatic setup SVG enlargement to 200% and restore font-aware sizing for
+  compact tables and grouped table captures, including plain image blocks. Keep SVG
+  proportions when both width and height bounds are supplied.
+- Correct the documented paths for build inputs, Quiz 3 reproduction, and temporary captures.
+- Restore the two-column pedigree matching layout in the Genetics Final task CSV.
+
+### Developer Tests and Notes
+
+- Remove overlapping pytest cases for choice rows, image sizing internals, rich-text parsing,
+  and ZipGrade line metadata. Keep coverage of rendered choices, aspect ratios, and validator diagnostics.
 
 ## 2026-12-10
 

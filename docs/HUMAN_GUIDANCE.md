@@ -71,9 +71,7 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
   overrides in local JSON mappings; regenerate the local split YAML rather than editing it.
   Check upstream updates before reuse. Follow [SPLITTING_MATCHING_BANKS.md](SPLITTING_MATCHING_BANKS.md).
 
-- Keep assessment files directly under `generated/`, using distinctive assessment filenames.
-  Shared folders such as `generated/matching_sets/` are fine; avoid a folder per assessment
-  or handout. Keep shell builders flat and let Python handle processing logic.
-- Write generated assessment files directly to `generated/`; keep build output paths there
-  throughout generation, rather than staging exams in `_temp/` and moving them afterward.
-- Rebuild generated outputs in place. Replace the previous generated files directly.
+- Keep assessment deliverables directly under `generated/`, using distinctive assessment
+  filenames. Keep shell builders flat and let Python handle processing logic.
+- I think of `generated/` as the final content. Keep intermediate build files such as
+  captured SVGs in ignored `intermediate_files/`.

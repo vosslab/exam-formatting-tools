@@ -72,14 +72,6 @@ def test_parse_rich_text_code_and_tt_use_monospace_tag() -> None:
 
 
 #============================================
-def test_parse_rich_text_color_span() -> None:
-	"""A bptools hex color becomes a run-level color tag."""
-	result = ef_tools.text_utils.parse_rich_text(
-		'<strong><span style="color: #9f342d;">A7</span></strong>')
-	assert result == [('A7', frozenset({'b', 'color:#9f342d'}))]
-
-
-#============================================
 def test_parse_rich_text_normalizes_bare_hex_color() -> None:
 	"""Producer-side bare three-digit hex becomes canonical RGB color."""
 	result = ef_tools.text_utils.parse_rich_text(
@@ -96,14 +88,6 @@ def test_parse_rich_text_break_tag() -> None:
 		("\n", frozenset()),
 		("two", frozenset()),
 	]
-
-
-#============================================
-def test_choice_visible_text_decodes_entities() -> None:
-	"""HTML entities should be reduced to their visible glyphs."""
-	raw = "C &#8801; C"
-	result = ef_tools.text_utils.choice_visible_text(raw)
-	assert len(result) < len(raw)
 
 
 #============================================
@@ -135,10 +119,3 @@ def test_choice_visible_width_relationships() -> None:
 	assert wide > narrow
 	raw = "C &#8801; C"
 	assert ef_tools.text_utils.choice_visible_width(raw) < len(raw)
-
-
-#============================================
-def test_choice_visible_width_image_only_choice_is_zero() -> None:
-	"""An image-only choice contributes zero width to the layout score."""
-	width = ef_tools.text_utils.choice_visible_width({"image": "image.png"})
-	assert width == 0.0

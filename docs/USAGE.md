@@ -1,8 +1,9 @@
 # Usage
 
-Use this repository to convert question sources into editable, styled DOCX assessments. Put every
-generated assessment, preview, and review artifact under `generated/`; reserve `_temp/` for
-disposable helper scripts only.
+Use this repository to convert question sources into editable, styled DOCX assessments. Builders
+publish documents, answer keys, previews, and review reports under `generated/`. They print the
+location of the working YAML and media under `intermediate_files/`. Use `_temp/` for disposable
+helper scripts.
 
 ## Quick start
 
@@ -33,24 +34,23 @@ Run the dedicated builder from the repository root to create a fresh randomized 
 bash builders/build_genetics_final.sh
 ```
 
-The builder writes these canonical artifacts directly to `generated/`:
+The builder publishes the completed artifacts to `generated/`.
 
-- `genetics_final.yaml`: generated question source.
 - `genetics_final.docx`: editable student booklet with a Fun Points page.
 - `genetics_final_sharable.docx`: editable colleague-sharing copy with a removable Mac font
   installation note.
 - `genetics_final.pdf`: PDF export of the student booklet.
 - `genetics_final-table-fonts.csv`: smallest and largest captured table text at its print size.
   Entries below 9 pt are flagged for review.
-- `genetics_final-key.txt` and `genetics_final_files/`: answer key and generated media.
+- `genetics_final-key.txt`: instructor answer key.
 
-Both DOCX files have fully embedded fonts and are editable. This recipe refreshes its prior DOCX
-and media artifacts so a second run creates a new exam; do not use it to preserve manual edits.
-Make the final editorial selection after generation and retain exactly 100 ZipGrade rows.
+Both DOCX files have fully embedded fonts and are editable. The builder prints the location of
+its working YAML and media under `intermediate_files/`. Each run gets its own directory. Save
+manual edits under a distinct filename before rebuilding. Make the final editorial selection
+after generation and retain exactly 100 ZipGrade rows.
 
-The current task list deliberately covers medium-difficulty Topics 01 through 09 and two easy
-Topic 11 gene-tree tasks. It omits Topic 10. A recent draw had 153 main-question rows, which is a
-useful editorial pool rather than a fixed count or an exam requirement.
+The current task list covers Topics 01 through 09 and includes a topology comparison in Topic 11.
+The number of answer rows in a draft depends on the selected tasks and generated questions.
 
 ## Fun Points page
 
@@ -87,13 +87,14 @@ the sharing copy before printing if it is not wanted.
 Convert saved BBQ text into YAML and an answer key:
 
 ```bash
-mkdir -p generated
+mkdir -p intermediate_files
 source source_me.sh && python3 converters/bbq_to_exam_yaml.py \
-    -i questions.txt -o generated/questions.yml
+    -i questions.txt -o intermediate_files/questions.yml
 ```
 
 Build a task-CSV exam with the columns `subject,topic,script,flags,input`. Use the
 `flags` column for generator options and `input` for the optional source file.
+Add `notes` for editorial comments or `layout` for a fixed number of choice columns.
 The converter detects the format from the file each generator writes. A BBQ text
 file supplies one usable question. A chain JSON file supplies one complete group
 with a shared setup. Exam mode skips BBQ generators that cannot supply a question
@@ -101,7 +102,7 @@ compatible with ZipGrade's A-E choices.
 
 ```bash
 source source_me.sh && python3 converters/bbq_tasks_to_exam_yaml.py --exam \
-    --title "Example exam" -i tasks.csv -o generated/example_exam.yml
+    --title "Example exam" -i tasks.csv -o intermediate_files/example_exam.yml
 ```
 
 See [../assessment_styles/YAML_EXAM_FORMAT.md](../assessment_styles/YAML_EXAM_FORMAT.md) for the
@@ -110,9 +111,9 @@ YAML schema and [CHOICE_FORMATTING.md](CHOICE_FORMATTING.md) for choice layout.
 ### Shared-setup question chains
 
 Point `script` at a generator that writes chain JSON. The converter uses the first complete
-chain from the output, places the setup once, keeps the parts in order, and keys one response
-per matching prompt. Matching prompts may reuse a letter. The same A-E limits apply in exam
-mode, and an incompatible chain stops the build with a task-level error. [BPQ chain authoring guide](https://github.com/vosslab/biology-problems/blob/main/docs/QUESTION_CHAIN_FORMAT.md)
+chain from the output and places the setup once. Parts stay in order, and matching prompts
+may reuse a letter. The same A-E limits apply in exam mode, and an incompatible chain stops
+the build with a task-level error. [BPQ chain authoring guide](https://github.com/vosslab/biology-problems/blob/main/docs/QUESTION_CHAIN_FORMAT.md)
 
 ## ZipGrade check
 
@@ -121,7 +122,7 @@ and choices that may be manually simplified; it does not alter the original file
 
 ```bash
 source source_me.sh && python3 converters/validate_zip_grade_yaml.py \
-    -i generated/example_exam.yml
+    -i intermediate_files/example_exam.yml
 ```
 
 Use `yaml_to_exam_docx.py --zip-grade` only when a filtered review DOCX is useful. It excludes

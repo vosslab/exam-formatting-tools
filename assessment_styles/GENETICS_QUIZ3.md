@@ -23,7 +23,8 @@ estimate.
 
 ## Generate next year's version
 
-The active quiz uses `generated/genetics_quiz3.*` files. From the repository root:
+The builder publishes `genetics_quiz3.docx`, `genetics_quiz3.pdf`, and the answer key under
+`generated/`. From the repository root:
 
 ```bash
 bash builders/build_genetics_quiz3.sh
@@ -44,24 +45,22 @@ DOCX/PDF converters:
 
 ```bash
 source source_me.sh && python3 builders/make_genetics_quiz3.py \
-    -o generated/genetics_quiz3.yaml -d 2027-11-02
+    -o intermediate_files/genetics_quiz3.yaml -d 2027-11-02
 ```
 
-Outputs stay together: `genetics_quiz3.yaml`, `genetics_quiz3_setup.json`, `genetics_quiz3-key.txt`,
-`genetics_quiz3_files/`, `genetics_quiz3.docx`, and `genetics_quiz3.pdf`. The builder refuses to overwrite existing generation artifacts.
-When replacing the quiz, save any manual edits before removing that version's prefixed files
-and media folder. To keep multiple versions, invoke the Python authoring step directly with a
-distinct `-o` filename, then run the DOCX/PDF converters for that filename. Generated course files
-remain ignored by Git.
+The builder keeps the YAML, setup JSON, and media together in the printed build directory under
+`intermediate_files/`. It refuses to overwrite published quiz files. To keep multiple versions,
+invoke the Python authoring step with a distinct `-o` filename and render the DOCX and PDF.
 
 ## Reproduce a saved version
 
 The setup JSON preserves counts, gene phase, order, distances, and source artwork. The saved
-YAML preserves the final question and choice order. Rebuild from YAML to retain the exact quiz:
+YAML preserves the final question and choice order. Use the build directory printed by the
+builder to reproduce the exact quiz.
 
 ```bash
 source source_me.sh && python3 converters/yaml_to_exam_docx.py \
-    -i generated/genetics_quiz3.yaml -o generated/genetics_quiz3_review.docx \
+    -i PATH_TO_BUILD_DIRECTORY/genetics_quiz3.yaml -o generated/genetics_quiz3_review.docx \
     --page-break-sections --keep-questions-together
 bash converters/docx_to_pdf.sh generated/genetics_quiz3_review.docx generated 300
 ```
