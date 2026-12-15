@@ -108,9 +108,25 @@ statement paragraph containing the standard printed answer blank receives double
 spacing for student writing; NUM, FIB, and other statement paragraphs keep their
 normal style spacing.
 
+Author short-answer questions directly in the exam YAML under a final `Short Answer` section.
+Set `question_type: FIB` on each question in that section. The DOCX builder restarts numbering
+at 1 and starts a new page when the section follows selected-response questions. ZipGrade skips
+these questions. The builder adds a styled answer line unless the statement already contains
+a blank of five or more underscores, so an authored inline blank stays with its text.
+
+```yaml
+sections:
+  - heading: Short Answer
+    questions:
+      - question_type: FIB
+        statement:
+          - text: Name the process that makes a protein from an mRNA template.
+```
+
 ### Question numbering
 
-Questions are auto-numbered sequentially starting at 1, across all sections. The text label remains
+Questions are auto-numbered sequentially starting at 1. A Short Answer section restarts at 1.
+The text label remains
 `##.` (period after number); DOCX output draws a 2pt rectangular outline around that label. Matching
 question ranges such as `Q1-3.` use the same outline. Matching prompt numbers such as `______ 1.` remain
 unboxed.

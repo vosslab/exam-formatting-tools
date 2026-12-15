@@ -369,11 +369,20 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 	hide_single_handout_section = document_type == 'handout' and len(sections) == 1
 	for section_index, section_data in enumerate(sections):
 		first_section_paragraph = len(doc.paragraphs)
+		questions = section_data.get('questions', [])
+		short_answer_section = document_type == 'exam' and any(
+			question.get('question_type') == 'FIB' for question in questions)
+		if short_answer_section:
+			if any(question.get('question_type') != 'FIB' for question in questions):
+				raise ValueError('Put FIB questions in their own Short Answer section')
+			question_counter = 1
 		# major section heading (Heading 2 level)
-		heading = section_data.get('heading', '')
+		heading = section_data.get('heading', 'Short Answer' if short_answer_section else '')
 		if heading and not hide_single_handout_section:
 			para = doc.add_paragraph()
 			para.style = doc.styles['Exam Heading 2']
+			if short_answer_section and section_index:
+				para.paragraph_format.page_break_before = True
 			ef_tools.docx_builder.add_rich_text_runs(para, heading)
 			prev_element = 'chapter'
 		# chapter heading (purple, level 3)
@@ -384,7 +393,6 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 			ef_tools.docx_builder.add_rich_text_runs(para, chapter)
 			prev_element = 'chapter'
 		# questions
-		questions = section_data.get('questions', [])
 		if section_data.get('setup'):
 			questions = [{'statement': section_data['setup'], 'shared_setup': True}] + questions
 		for question in questions:
@@ -463,6 +471,9 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					question_drawing_sizer = ef_tools.docx_images.DrawingSizer(
 						drawing_sizer.scale * budget / max(widths))
 			fib_plus_writing = question.get('question_type') == 'FIB_PLUS'
+			needs_answer_blank = short_answer_section and not shared_setup and not any(
+				'_____' in ef_tools.text_utils.choice_visible_text(block['text'])
+				for block in statement if 'text' in block)
 			heading_written = False
 			for block in statement:
 				if 'text' in block:
@@ -523,6 +534,10 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 						paragraph.add_run(), resolved_image_path,
 						**statement_sizer.kwargs(resolved_image_path))
 					prev_element = 'image'
+			if needs_answer_blank:
+				ef_tools.docx_builder.add_rich_text_paragraphs(
+					doc, 'Answer Blank', f'Answer: {ef_tools.bbq_parse.HANDOUT_BLANK}')
+				prev_element = 'question'
 			# matching layout matches reference artifacts in ARTIFACTS/:
 			# lettered (A)/(B)/... choices come FIRST as the answer key,
 			# then numbered blanks the student fills in.
@@ -564,7 +579,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				else:
 					add_text_choices(doc, question, choices, styles)
 					prev_element = 'choices'
-			if keep_questions_together or duplex_cut:
+			if keep_questions_together or duplex_cut or needs_answer_blank:
 				ef_tools.docx_builder.keep_question_together(doc, first_question_block)
 			# increment question counter
 			question_counter += question_span

@@ -8,6 +8,7 @@ import builders.add_exam_fun_points_page
 import ef_tools.bbq_parse
 import ef_tools.docx_builder
 import ef_tools.style_loader
+import ef_tools.zip_grade
 import yaml_to_exam_docx
 
 
@@ -51,6 +52,33 @@ def test_bonus_illustrations_keep_distinct_source_files(tmp_path: object) -> Non
 	assert paths[0] != paths[1]
 	assert '>riddle<' in paths[0].read_text()
 	assert '>rotation<' in paths[1].read_text()
+
+
+#============================================
+def test_authored_short_answers_restart_numbering_on_their_own_page(tmp_path: object) -> None:
+	exam = {'sections': [
+		{'questions': [
+			{'statement': [{'text': 'Choose a starting material.'}], 'choices': ['DNA', 'RNA']},
+			{'statement': [{'text': 'Choose a product.'}], 'choices': ['Protein', 'Lipid']},
+		]},
+		{'heading': 'Short Answer', 'questions': [
+			{'question_type': 'FIB', 'statement': [{'text': 'Name the process.'}]},
+			{'question_type': 'FIB', 'statement': [{'text': 'Number of alleles: _____'}]},
+		]},
+	]}
+	path = tmp_path / 'short_answer.docx'
+	yaml_to_exam_docx.build_document(exam, str(path))
+	document = docx.Document(path)
+	labels = [run.text for p in document.paragraphs for run in p.runs
+		if run.style.name == 'Question Number']
+	assert labels == ['1.', '2.', '1.', '2.']
+	heading = next(p for p in document.paragraphs if p.text == 'Short Answer')
+	assert heading.paragraph_format.page_break_before
+	assert [p.text for p in document.paragraphs if p.style.name == 'Answer Blank'] == [
+		'Answer: ____________________']
+	assert any('Number of alleles: _____' in p.text for p in document.paragraphs)
+	assert ef_tools.zip_grade.validate(exam) == []
+	assert ef_tools.zip_grade.filtered_total_rows(exam) == 2
 
 
 #============================================

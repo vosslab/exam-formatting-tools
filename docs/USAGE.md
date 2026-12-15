@@ -117,6 +117,10 @@ the build with a task-level error. [BPQ chain authoring guide](https://github.co
 
 ## ZipGrade check
 
+Author manually graded short answers in their own section in the exam YAML before building
+the DOCX. See [../assessment_styles/YAML_EXAM_FORMAT.md](../assessment_styles/YAML_EXAM_FORMAT.md)
+for the `FIB` example. Short answers restart numbering and are skipped by ZipGrade.
+
 Check a chosen final YAML before formatting it. The validator reports both incompatible questions
 and choices that may be manually simplified; it does not alter the original file.
 

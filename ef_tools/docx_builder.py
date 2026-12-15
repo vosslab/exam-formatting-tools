@@ -184,6 +184,12 @@ def setup_styles(doc: docx.Document, styles: dict) -> None:
 	qf.paragraph_format.space_after = docx.shared.Inches(spacing['question_space_after'])
 	qf.paragraph_format.keep_with_next = True
 
+	answer_blank = doc.styles.add_style('Answer Blank', docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
+	answer_blank.base_style = qf
+	answer_blank.font.bold = False
+	answer_blank.font.italic = False
+	answer_blank.paragraph_format.keep_with_next = False
+
 	for base in (qh, qf):
 		writing = doc.styles.add_style(
 			base.name + ' Writing', docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)

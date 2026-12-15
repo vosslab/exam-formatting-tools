@@ -165,6 +165,9 @@ Paragraph styles own reusable spacing, tabs, indentation, and writing-line spaci
 Choice Label and Exam Boilerplate character styles supply repeated label and first-page typography.
 Table Text and Table Heading control native-table paragraphs. Question Heading Writing and
 Question Follow Writing supply double spacing only for FIB_PLUS paragraphs containing writing blanks.
+Answer Blank styles the standalone response line for a FIB short answer. The prompt uses the
+regular question styles and boxed number. The Short Answer section begins at 1 on its own page
+when it follows the selected-response section.
 Scientific markup, explicit choice fonts, image baseline offsets, and question pagination remain
 content-dependent formatting. The calibrated code-face handling remains explicit for LibreOffice.
 Every inserted SVG or raster image has explicit zero edge distances; artwork-internal whitespace

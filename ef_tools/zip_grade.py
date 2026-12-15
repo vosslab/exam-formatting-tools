@@ -181,8 +181,7 @@ def classify_question(question: dict) -> tuple:
 def _iter_questions(exam_data: dict) -> object:
 	"""Yield (section_index, question_index, question) for real questions.
 
-	Skips inline-chapter pseudo-questions (a dict with 'chapter' but no
-	'statement'), matching the skip rule in yaml_to_exam_docx.py:169-175.
+	Skips inline chapter headings and manually graded FIB short answers.
 	"""
 	sections = exam_data.get('sections', [])
 	for section_index, section_data in enumerate(sections):
@@ -190,6 +189,8 @@ def _iter_questions(exam_data: dict) -> object:
 		for question_index, question in enumerate(questions):
 			# inline chapter heading is not a real question
 			if 'chapter' in question and 'statement' not in question:
+				continue
+			if question.get('question_type') == 'FIB':
 				continue
 			yield section_index, question_index, question
 
