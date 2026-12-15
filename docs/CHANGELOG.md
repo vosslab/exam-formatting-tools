@@ -23,6 +23,9 @@
   including the Genetics Final deletion map.
 - Set the grouped-table type ceiling to 12 pt for legibility in print.
 - Prefer evenly filled rows when automatic choice layouts need the same number of rows.
+- Put the Fun Points mental-rotation target and four choices on one row with an arrow.
+- Use the printable width for the Fun Points riddle and place the longer answer line
+  beneath the speech bubble.
 - Keep quiz, exam, and handout YAML, captures, and generated inputs under
   `intermediate_files/`. Publish finished documents and keys to `generated/`.
 - Use US Letter by default for Genetics Exam 1 and mark A4 as deprecated.

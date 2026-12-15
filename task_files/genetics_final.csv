@@ -48,16 +48,12 @@ genetics,09. Chromosomal Disorders,YMATCH,-c 4,{bp_match}/inheritance/chromosome
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_banding.py,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_proximity.py,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_karyotype.py,,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_disorder_karyotypes.py,--notation-to-description,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_rearrangement_karyotypes.py,,
-genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_band_label_parts.py,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_aneuploidy_vs_polyploidy.py,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_nondisjunction_from_gamete_counts.py,,
 genetics,09. Chromosomal Disorders,{bp_root}/inheritance-problems/cytogenetic_notation/cyto_gamete_fusion_zygote_count.py,,
-genetics,09. Chromosomal Alterations,YMATCH,-c 4,{bp_match}/inheritance/chromosome_alterations_basic.yml
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/chromosome_alterations_visual.py,--matching,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,-c 4,
 
-genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,--same -l 4 -c 4,
+genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,-l 4 -c 4,

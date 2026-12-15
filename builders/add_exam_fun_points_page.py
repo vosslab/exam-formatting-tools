@@ -16,6 +16,7 @@ import ef_tools.bbq_tasks
 import ef_tools.docx_choice_builder
 import ef_tools.docx_builder
 import ef_tools.docx_images
+import ef_tools.svg_media
 
 
 def generate_record(script: str, arguments: list, pythonpath: str) -> dict:
@@ -98,6 +99,31 @@ def add_generated_question(document: docx.Document, heading: str, record: dict,
 		add_paragraph(document, 'Answer (A-D): ______')
 
 
+def add_riddle(document: docx.Document, record: dict, media_dir: Path) -> None:
+	"""Resolve the generated riddle artwork and add it to the exam."""
+	ef_tools.bbq_parse.render_record_tables(
+		record, None, str(media_dir), f"fun_{record['answer']['code']}")
+	image, = [block['image'] for block in record['question']['statement'] if 'image' in block]
+	add_riddle_layout(document, media_dir.parent / image)
+
+
+def add_riddle_layout(document: docx.Document, path: Path) -> None:
+	"""Print the full-width riddle with an editable answer line under the bubble."""
+	heading = add_paragraph(document, '2. Solve the Riddle. The answer is a single word.', True)
+	heading.paragraph_format.keep_with_next = True
+	section = document.sections[-1]
+	printable_width = section.page_width - section.left_margin - section.right_margin
+	artwork = document.add_paragraph()
+	artwork.paragraph_format.space_after = Pt(0)
+	artwork.paragraph_format.keep_with_next = True
+	ef_tools.docx_images.add_picture(artwork.add_run(), str(path), width=printable_width)
+	root = ef_tools.svg_media.svg_root(path.read_bytes())
+	text = root.find('.//*[@id="riddle-text"]')[0]
+	viewbox_width = float(root.get('viewBox').split()[2])
+	answer = add_paragraph(document, 'Answer: ' + '_' * 42)
+	answer.paragraph_format.left_indent = round(printable_width * float(text.get('x')) / viewbox_width)
+
+
 def add_disney_matching(document: docx.Document, record: dict) -> list:
 	"""Use short movie choices and numbered plot clues, returning the reversed key."""
 	question = record['question']
@@ -115,6 +141,61 @@ def add_disney_matching(document: docx.Document, record: dict) -> list:
 		paragraph.add_run(f'_____ {index + 1}. ').font.size = Pt(9)
 		ef_tools.docx_builder.add_rich_text_runs(paragraph, clue)
 	return letters
+
+
+def add_rotation_row(document: docx.Document, paths: list[Path]) -> None:
+	"""Use centered tabs for five pictures and the arrow, with aligned choice labels."""
+	section = document.sections[-1]
+	printable_width = section.page_width - section.left_margin - section.right_margin
+	arrow_width = Inches(0.38)
+	cell_width = (printable_width - arrow_width) // 5
+	sizes = [ef_tools.docx_images.image_pixel_size(path) for path in paths]
+	scale = min((cell_width - Inches(0.18)) / max(w for w, _ in sizes),
+		Inches(0.88) / max(h for _, h in sizes))
+	style = document.styles.add_style('Mental Rotation Choices', docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
+	style.base_style = document.styles['Choices 5']
+	formatting = style.paragraph_format
+	formatting.left_indent = formatting.first_line_indent = Pt(0)
+	tabs = formatting.tab_stops
+	alignment = docx.enum.text.WD_TAB_ALIGNMENT
+	for stop in style.base_style.paragraph_format.tab_stops:
+		tabs.add_tab_stop(stop.position, alignment.CLEAR)
+	stops = [cell_width // 2, cell_width + arrow_width // 2]
+	stops.extend(arrow_width + (2 * index + 1) * cell_width // 2 for index in range(1, 5))
+	for stop in stops:
+		tabs.add_tab_stop(stop, alignment.CENTER)
+
+	images = document.add_paragraph(style=style)
+	images.paragraph_format.keep_with_next = True
+	labels = document.add_paragraph(style=style)
+	for index, (path, (width, _height)) in enumerate(zip(paths, sizes, strict=True)):
+		if index == 1:
+			arrow = images.add_run('\t\u2192')
+			arrow.font.size = Pt(15)
+			rise = docx.oxml.OxmlElement('w:position')
+			height_pt = max(h for _, h in sizes) * scale / Pt(1)
+			rise.set(docx.oxml.ns.qn('w:val'), str(round(height_pt - 10)))
+			arrow._r.get_or_add_rPr().append(rise)
+			labels.add_run('\t')
+		images.add_run('\t')
+		ef_tools.docx_images.add_picture(images.add_run(), str(path), width=round(width * scale))
+		label = 'Target' if index == 0 else f'({chr(ord("A") + index - 1)})'
+		labels.add_run('\t' + label).bold = True
+
+
+def add_mental_rotation(document: docx.Document, record: dict, media_dir: Path) -> None:
+	"""Print the directions and circleable choices together."""
+	ef_tools.bbq_parse.render_record_tables(
+		record, None, str(media_dir), f"fun_{record['answer']['code']}")
+	question = record['question']
+	add_paragraph(document, '3. Mental rotation.', True).paragraph_format.keep_with_next = True
+	target, = [block['image'] for block in question['statement'] if 'image' in block]
+	for block in question['statement']:
+		if 'text' in block:
+			add_paragraph(document, block['text'] + ' Circle your answer.').paragraph_format.keep_with_next = True
+	paths = [media_dir.parent / target]
+	paths.extend(media_dir.parent / choice['image'] for choice in question['choices'])
+	add_rotation_row(document, paths)
 
 
 def main() -> None:
@@ -146,8 +227,8 @@ def main() -> None:
 	disney_letters = add_disney_matching(document, record)
 
 	media_dir = args.document.parent / (args.document.stem + '_files')
-	add_generated_question(document, '2. Solve the riddle.', riddle, media_dir)
-	add_generated_question(document, '3. Mental rotation.', rotation, media_dir)
+	add_riddle(document, riddle, media_dir)
+	add_mental_rotation(document, rotation, media_dir)
 	add_generated_question(document, '4. Procedural puzzle.', procedural, media_dir)
 	document.save(args.document)
 

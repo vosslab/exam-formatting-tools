@@ -25,8 +25,10 @@ in the editable `Fun Points Notice` paragraph style: white 11-point text on a pa
 - Disney has 12 matches. Short movie titles form the lettered A-L bank in `Choices 2`;
   longer plot clues have numbered blanks. Nine correct matches earn the Disney point,
   preserving the earlier 75-percent threshold. This bank is outside the ZipGrade A-E limit.
-- Mental rotation has one reference image in the setup and four separate lettered images
-  in a `Choices 4` row. All five objects use the same cube scale.
+- The riddle uses the printable width, with a one-word answer line under the speech bubble.
+- Mental rotation places the labeled target, an arrow, and the four lettered choices
+  on one row using a style based on `Choices 5`. Students circle a choice letter.
+  All five tightly cropped objects use the same cube scale.
 - The procedural item has one answer prompt and blank. Its YAML/NUM key remains separate
   from the printed question.
 The DOCX, PDF, and instructor key include the page. The YAML contains the genetics
