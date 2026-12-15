@@ -19,8 +19,10 @@ def test_fun_points_preserve_emphasis_verse_and_one_answer_blank(tmp_path: objec
 			f'{kind}\t<p>First <strong>clue</strong>,<br/>second clue?</p>\t{answer}',
 			handout=True)
 		document = docx.Document()
+		ef_tools.docx_builder.setup_styles(document, ef_tools.style_loader.load_styles())
 		builders.add_exam_fun_points_page.add_generated_question(
-			document, '4. Procedural puzzle.', record, tmp_path)
+			document, 4, 'Procedural puzzle.', record, tmp_path)
+		assert document.paragraphs[0].runs[0].style.name == 'Question Number'
 		text = '\n'.join(paragraph.text for paragraph in document.paragraphs)
 		assert 'First clue,\nsecond clue?' in text
 		assert '<strong>' not in text
@@ -33,6 +35,7 @@ def test_fun_points_preserve_emphasis_verse_and_one_answer_blank(tmp_path: objec
 def test_bonus_illustrations_keep_distinct_source_files(tmp_path: object) -> None:
 	"""A riddle image must survive saving the mental-rotation image beside it."""
 	document = docx.Document()
+	ef_tools.docx_builder.setup_styles(document, ef_tools.style_loader.load_styles())
 	paths = []
 	for code, label in (('1111_2222', 'riddle'), ('3333_4444', 'rotation')):
 		svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="24px" '
@@ -42,7 +45,7 @@ def test_bonus_illustrations_keep_distinct_source_files(tmp_path: object) -> Non
 			f'FIB\t<p>{code}</p><p><img src="data:image/svg+xml;base64,{encoded}"/></p>'
 			'<p>Answer the question.</p>\tsolution', handout=True)
 		builders.add_exam_fun_points_page.add_generated_question(
-			document, label, record, tmp_path / 'files')
+			document, len(paths) + 1, label, record, tmp_path / 'files')
 		image = next(block['image'] for block in record['question']['statement'] if 'image' in block)
 		paths.append(tmp_path / image)
 	assert paths[0] != paths[1]

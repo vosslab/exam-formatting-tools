@@ -18,6 +18,7 @@ def test_disney_titles_are_choices_and_key_maps_numbered_clues() -> None:
 	letters = builders.add_exam_fun_points_page.add_disney_matching(document, record)
 	assert letters == list('BCDEFGHIJA')
 	assert 'Get at least 8 of 10 correct' in document.paragraphs[0].text
+	assert document.paragraphs[0].runs[0].style.name == 'Question Number'
 	assert '(at least 8 of 10)' in builders.add_exam_fun_points_page.format_disney_key(letters)
 	choices = [p.text for p in document.paragraphs if p.style.name == 'Choices 2']
 	assert len(choices) == 5

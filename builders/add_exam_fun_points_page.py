@@ -30,7 +30,7 @@ def generate_record(script: str, arguments: list, pythonpath: str) -> dict:
 	return record
 
 
-def add_paragraph(document: docx.Document, text: str, bold: bool = False) -> object:
+def add_paragraph(document: docx.Document, text: str) -> object:
 	paragraph = document.add_paragraph()
 	paragraph.paragraph_format.space_after = Pt(3)
 	for index, line in enumerate(text.split('\n')):
@@ -38,8 +38,16 @@ def add_paragraph(document: docx.Document, text: str, bold: bool = False) -> obj
 			paragraph.add_run().add_break()
 		ef_tools.docx_builder.add_rich_text_runs(paragraph, line)
 	for run in paragraph.runs:
-		if bold:
-			run.bold = True
+		run.font.size = Pt(9)
+	return paragraph
+
+
+def add_bonus_heading(document: docx.Document, number: int, text: str) -> object:
+	paragraph = ef_tools.docx_builder.add_rich_text_paragraphs(
+		document, 'Normal', text, prefix=f'{number}. ', boxed_prefix=True)
+	paragraph.paragraph_format.space_after = Pt(3)
+	for run in paragraph.runs[1:]:
+		run.bold = True
 		run.font.size = Pt(9)
 	return paragraph
 
@@ -77,10 +85,10 @@ def format_fun_points_notice(document: docx.Document, paragraph: object) -> None
 		run.font.color.rgb = None
 
 
-def add_generated_question(document: docx.Document, heading: str, record: dict,
+def add_generated_question(document: docx.Document, number: int, heading: str, record: dict,
 		media_dir: Path) -> None:
 	"""Print a BPQ bonus item with an answer blank and native SVG artwork."""
-	add_paragraph(document, heading, True)
+	add_bonus_heading(document, number, heading)
 	ef_tools.bbq_parse.render_record_tables(
 		record, None, str(media_dir), f"fun_{record['answer']['code']}")
 	choices = record['question'].get('choices', [])
@@ -117,7 +125,7 @@ def add_riddle(document: docx.Document, record: dict, media_dir: Path) -> None:
 
 def add_riddle_layout(document: docx.Document, path: Path) -> None:
 	"""Print the full-width riddle with an editable answer line under the bubble."""
-	heading = add_paragraph(document, '2. Solve the Riddle. The answer is a single word.', True)
+	heading = add_bonus_heading(document, 2, 'Solve the Riddle. The answer is a single word.')
 	heading.paragraph_format.keep_with_next = True
 	section = document.sections[-1]
 	printable_width = section.page_width - section.left_margin - section.right_margin
@@ -149,8 +157,8 @@ def add_disney_matching(document: docx.Document, record: dict) -> list:
 	question = record['question']
 	titles = question['choices_list']
 	clues = question['prompts_list']
-	add_paragraph(document, '1. Match the plot clues to the Disney and Pixar movies. '
-		f'Get at least {DISNEY_REQUIRED_CORRECT} of {DISNEY_MATCH_COUNT} correct for the point.', True)
+	add_bonus_heading(document, 1, 'Match the plot clues to the Disney and Pixar movies. '
+		f'Get at least {DISNEY_REQUIRED_CORRECT} of {DISNEY_MATCH_COUNT} correct for the point.')
 	ef_tools.docx_choice_builder.add_choices_paragraph(document, titles, 2, 2)
 	style = fun_points_matching_style(document)
 	for number, clue in enumerate(clues, 1):
@@ -208,7 +216,7 @@ def add_mental_rotation(document: docx.Document, record: dict, media_dir: Path) 
 	ef_tools.bbq_parse.render_record_tables(
 		record, None, str(media_dir), f"fun_{record['answer']['code']}")
 	question = record['question']
-	add_paragraph(document, '3. Mental rotation.', True).paragraph_format.keep_with_next = True
+	add_bonus_heading(document, 3, 'Mental rotation.').paragraph_format.keep_with_next = True
 	target, = [block['image'] for block in question['statement'] if 'image' in block]
 	for block in question['statement']:
 		if 'text' in block:
@@ -250,7 +258,7 @@ def main() -> None:
 	media_dir = args.document.parent / (args.document.stem + '_files')
 	add_riddle(document, riddle, media_dir)
 	add_mental_rotation(document, rotation, media_dir)
-	add_generated_question(document, '4. Procedural puzzle.', procedural, media_dir)
+	add_generated_question(document, 4, 'Procedural puzzle.', procedural, media_dir)
 	document.save(args.document)
 
 	with args.key.open('a') as handle:
