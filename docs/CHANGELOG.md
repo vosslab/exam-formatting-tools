@@ -1,5 +1,20 @@
 # Changelog
 
+## 2027-01-04
+
+### Fixes and Maintenance
+
+- Use BPQ's shared `--short-exam` flag for the three-gene tetrad chain on the Genetics Final.
+
+## 2026-12-15
+
+### Behavior or Interface Changes
+
+- Reduce the Genetics Final task CSV to subject, topic, script, flags, and input.
+  Detect BBQ text and chain JSON from generator output and read shared setups from chains.
+- Use BPQ-authored table dimensions and font sizes with the exam's usual drawing scale
+  and page fitting. Report the resulting text sizes in the table-font report.
+
 ## 2026-12-10
 
 ### Additions and New Features

@@ -50,7 +50,7 @@ def _validate_part(part: object, location: str) -> None:
 
 #============================================
 def load_chain(path: str, label: str) -> dict:
-	"""Read a UTF-8 version 1 artifact containing exactly one complete chain."""
+	"""Read the first complete chain in a UTF-8 version 1 artifact."""
 	try:
 		with open(path, encoding='utf-8') as handle:
 			artifact = json.load(handle)
@@ -62,8 +62,8 @@ def load_chain(path: str, label: str) -> dict:
 	if type(version) is not int or version != 1:
 		raise ValueError(f"{label}: schema_version must be 1")
 	chains = artifact.get('chains')
-	if not isinstance(chains, list) or len(chains) != 1 or not isinstance(chains[0], dict):
-		raise ValueError(f"{label}: chains must be an array containing exactly one chain object")
+	if not isinstance(chains, list) or not chains or not isinstance(chains[0], dict):
+		raise ValueError(f"{label}: chains must be a nonempty array of chain objects")
 	chain = chains[0]
 	_validate_html(chain.get('setup_html'), f"{label}: setup_html")
 	parts = chain.get('parts')

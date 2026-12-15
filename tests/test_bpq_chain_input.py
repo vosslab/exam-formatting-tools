@@ -1,4 +1,4 @@
-"""Protect chain CSV selection and the generator transport boundary."""
+"""Protect chain JSON detection and the generator transport boundary."""
 
 # Standard Library
 import json
@@ -34,57 +34,39 @@ def _artifact() -> dict:
 
 
 #============================================
-@pytest.mark.parametrize('generator_format,group_size,error', [
-	('', '2', ''),
-	('chain', '', ''),
-	('json', '', 'unknown generator_format'),
-	('chain', '2', 'generator_format chain cannot use group_size'),
+@pytest.mark.parametrize('output_names', [
+	[],
+	['bpq-draw-chains.json'],
+	['bpq-draw-chains.json', 'bbq-draw-questions.txt'],
 ])
-def test_csv_chain_selection(tmp_path: pathlib.Path, generator_format: str,
-		group_size: str, error: str) -> None:
-	"""Validate the CSV marker while preserving legacy numeric groups."""
-	(tmp_path / 'draw.py').touch()
-	csv_path = tmp_path / 'tasks.csv'
-	csv_path.write_text('subject,topic,script,flags,input,notes,group_size,generator_format\n'
-		f'genetics,test,draw.py,,,,{group_size},{generator_format}\n', encoding='utf-8')
-	settings = {'paths': {'bp_root': str(tmp_path)}, 'script_aliases': {}}
-	if error:
-		with pytest.raises(ValueError, match=f'tasks.csv:2: {error}'):
-			ef_tools.bbq_tasks.load_tasks(str(csv_path), settings)
-	else:
-		task, = ef_tools.bbq_tasks.load_tasks(str(csv_path), settings)
-		assert task.get('generator_format', '') == generator_format
-		assert task.get('group_size') == (int(group_size) if group_size else None)
-
-
-#============================================
-@pytest.mark.parametrize('output_count', [0, 1, 2])
-def test_generate_chain_reads_one_draw(monkeypatch: pytest.MonkeyPatch, output_count: int) -> None:
-	"""Read just one chain artifact and keep the draw's UTF-8 HTML and answer order."""
+def test_generate_candidate_detects_chain_output(
+		monkeypatch: pytest.MonkeyPatch, output_names: list[str]) -> None:
+	"""Detect a chain by its output file and use one complete draw from the batch."""
 	artifact = _artifact()
+	selected_chain = artifact['chains'][0]
+	artifact['chains'].append({**selected_chain, 'setup_html': '<p>Another draw.</p>'})
 
 	def fake_run(command: list, **kwargs: object) -> types.SimpleNamespace:
-		assert command[1:] == ['draw.py', '--example', '-d', '1', '-x', '1']
+		assert command[1:3] == ['draw.py', '--example']
 		assert kwargs['env']['PYTHONPATH'] == '/bpq:/qpm'
 		workdir = pathlib.Path(kwargs['cwd'])
-		for index in range(output_count):
-			(workdir / f'bpq-{index}-chains.json').write_text(
-				json.dumps(artifact, ensure_ascii=False), encoding='utf-8')
+		for name in output_names:
+			(workdir / name).write_text(json.dumps(artifact, ensure_ascii=False), encoding='utf-8')
 		return types.SimpleNamespace(returncode=0)
 
 	monkeypatch.setattr(ef_tools.bbq_tasks.subprocess, 'run', fake_run)
 	task = {'script': 'draw.py', 'args': ['--example'], 'label': 'example draw'}
-	if output_count == 1:
-		assert ef_tools.bbq_tasks.generate_chain(task, '/bpq:/qpm') == artifact['chains'][0]
+	if len(output_names) == 1:
+		assert ef_tools.bbq_tasks.generate_candidate(task, '/bpq:/qpm') == selected_chain
 	else:
-		with pytest.raises(RuntimeError, match=r'example draw: expected one bpq-\*-chains\.json'):
-			ef_tools.bbq_tasks.generate_chain(task, '/bpq:/qpm')
+		with pytest.raises(RuntimeError, match=r'example draw: expected one .* file'):
+			ef_tools.bbq_tasks.generate_candidate(task, '/bpq:/qpm')
 
 
 #============================================
 @pytest.mark.parametrize('area,field,value,location', [
 	('root', 'schema_version', 2, 'schema_version'),
-	('root', 'chains', [{}, {}], 'chains'),
+	('root', 'chains', [], 'chains'),
 	('part', 'answer_indices', [0, 2], 'part 2: answer_indices'),
 	('part', 'answer_indices', [1], 'part 2: MATCH'),
 	('mc', 'answer_indices', [0, 1], 'part 1: MC'),

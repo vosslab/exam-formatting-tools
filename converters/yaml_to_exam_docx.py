@@ -10,7 +10,6 @@ format (see assessment_styles/YAML_EXAM_FORMAT.md) and styles from assessment_st
 import os
 import sys
 import argparse
-import pathlib
 
 # Pip Modules
 import yaml
@@ -472,32 +471,6 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 							base_width = width / ef_tools.docx_images.drawing_resolution(
 								resolved_image_path, default_dpi=96)
 						statement_sizer = full_width_fit.narrowed(2 * base_width)
-					if ('width_inches' not in block
-							and resolved_image_path.lower().endswith(('.svg', '.png'))):
-						fit_width = statement_sizer.width_inches(resolved_image_path)
-						table_fonts = ef_tools.table_fonts.print_font_sizes(
-							pathlib.Path(resolved_image_path).read_bytes(), fit_width)
-						if table_fonts and table_fonts[0] and table_fonts[2]:
-							# Paired tables should look like body text at their placed width.
-							statement_sizer = statement_fit.narrowed(
-								fit_width * styles['sizes']['normal'] / table_fonts[2])
-						elif (table_html and table_fonts and can_enlarge and table_fonts[2]
-								and fit_width < full_width_fit.max_width):
-							# Keep small labels readable when reducing enlargement.
-							limit = fit_width * max(
-								styles['sizes']['question'] / table_fonts[2],
-								styles['sizes']['table_minimum'] / table_fonts[1])
-							statement_sizer = statement_sizer.narrowed(max(base_width, limit))
-						if block.get('data_table') and table_fonts and table_fonts[1]:
-							placed_width = statement_sizer.width_inches(resolved_image_path)
-							minimum = styles['sizes']['data_table_minimum']
-							smallest = table_fonts[1] * placed_width / fit_width
-							target_width = ef_tools.table_fonts.data_table_width(
-								placed_width, full_width_fit.max_width, smallest, minimum)
-							if target_width > placed_width:
-								statement_sizer = ef_tools.docx_images.FitSizer(target_width)
-							if round(smallest * target_width / placed_width, 1) < minimum:
-								print(f"Data table falls below {minimum:g} pt: {resolved_image_path}", file=sys.stderr)
 					if statement_sizer.width_inches(resolved_image_path) > 3:
 						paragraph.alignment = docx.enum.text.WD_ALIGN_PARAGRAPH.CENTER
 					ef_tools.docx_images.add_picture(

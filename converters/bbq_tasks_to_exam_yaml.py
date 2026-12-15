@@ -43,7 +43,7 @@ def parse_args() -> argparse.Namespace:
 	)
 	parser.add_argument(
 		'-i', '--input', dest='input_file', required=True,
-		help="Task CSV (subject,topic,script,flags,input,notes)"
+		help="Task CSV (subject,topic,script,flags,input)"
 	)
 	parser.add_argument(
 		'-s', '--settings', dest='settings_file', default=DEFAULT_SETTINGS_FILE,
@@ -121,23 +121,18 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 	with ef_tools.html_renderer.HtmlRenderer() as renderer:
 		for index, task in enumerate(tasks, start=1):
 			print(f"[{index}/{len(tasks)}] {task['label']}", file=sys.stderr)
-			group_size = task.get('group_size')
-			is_chain = task.get('generator_format') == 'chain'
+			record, reason = ef_tools.bbq_tasks.generate_question(
+				task, pythonpath, reject_fn, math_renderer=renderer, handout=handout)
+			if record is None:
+				skipped.append(reason)
+				continue
+			chain = record.get('chain')
+			is_chain = chain is not None
 			if is_chain:
-				chain = ef_tools.bbq_tasks.generate_chain(task, pythonpath)
 				base_url = pathlib.Path(task['script']).parent.as_uri() + '/'
 				chain_code, setup_record, records = ef_tools.bbq_parse.parse_chain(
 					chain, task['label'], reject_fn, renderer, base_url)
-			elif group_size:
-				records = ef_tools.bbq_tasks.generate_group(
-					task, pythonpath, reject_fn, renderer, handout=handout)
 			else:
-				kwargs = {'handout': True} if handout else {}
-				record, reason = ef_tools.bbq_tasks.generate_question(
-					task, pythonpath, reject_fn, math_renderer=renderer, **kwargs)
-				if record is None:
-					skipped.append(reason)
-					continue
 				records = [record]
 			for part_number, record in enumerate(records, start=1):
 				question = record['question']
@@ -159,19 +154,6 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 				except (OSError, ValueError, RuntimeError) as exc:
 					raise ValueError(f"{task['label']}: setup: {exc}") from exc
 				setup = setup_record['question']['statement']
-			elif group_size:
-				first = records[0]['question']
-				setup, stem = first['statement'][:-1], first['statement'][-1:]
-				if not setup or 'image' not in setup[-1] or not stem[0].get('text'):
-					raise ValueError(f"{task['label']}: group setup must end with a visual before the first stem")
-				first['statement'] = stem
-			if task.get('data_table_images'):
-				statement = setup or records[0]['question']['statement']
-				images = [block for block in statement if 'image' in block]
-				for position in task['data_table_images']:
-					if position > len(images):
-						raise ValueError(f"{task['label']}: data table image {position} is missing")
-					images[position - 1]['data_table'] = True
 			new_topic = task['topic'] != current_topic
 			if new_topic or not sections or setup or 'setup' in sections[-1]:
 				section = {'questions': []}
@@ -183,6 +165,7 @@ def collect_questions(tasks: list, pythonpath: str, reject_fn: object, media_dir
 				start = ef_tools.question_utils.count_total_questions(sections) + 1
 				stop = start + sum(ef_tools.question_utils.question_span(r['question']) for r in records) - 1
 				sections[-1]['setup'] = [{'text': f'<strong>Questions {start}&ndash;{stop}</strong>'}, *setup]
+				print(f"  Chain JSON: {len(records)} parts, answer rows {start}-{stop}", file=sys.stderr)
 			for record in records:
 				sections[-1]['questions'].append(record['question'])
 				answers.append(record['answer'])

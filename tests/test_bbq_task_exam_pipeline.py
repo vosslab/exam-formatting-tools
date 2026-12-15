@@ -1,8 +1,10 @@
 """Protect synthetic BBQ-to-YAML workflows without QPM rendering."""
 
 import io
+import json
 import pathlib
 import sys
+import types
 
 import docx
 import PIL.Image
@@ -67,7 +69,7 @@ def test_task_csv_aliases_reach_exam_yaml_and_docx(
 			'MC\t<p>Which statement is correct?</p>\tCorrect choice\tCorrect\tOther choice\tIncorrect'),
 	}
 	def fake_generate_question(task: dict, pythonpath: str, reject_fn: object,
-			math_renderer: object = None) -> tuple:
+			math_renderer: object = None, handout: bool = False) -> tuple:
 		return ef_tools.bbq_parse.parse_bbq_line(lines[pathlib.Path(task['script']).name], math_renderer), ''
 	renderer = FakeRenderer()
 	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer,
@@ -99,7 +101,7 @@ def test_both_bbq_entry_points_use_native_renderer_for_visual_media(
 		'\t<table><tr><td>diagram</td></tr></table>\tCorrect\tOther\tIncorrect')
 	renderer = FakeRenderer()
 	def fake_generate_question(task: dict, pythonpath: str, reject_fn: object,
-			math_renderer: object = None) -> tuple:
+			math_renderer: object = None, handout: bool = False) -> tuple:
 		return ef_tools.bbq_parse.parse_bbq_line(line, math_renderer), ''
 	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer,
 		'HtmlRenderer', lambda: renderer)
@@ -133,51 +135,6 @@ def test_saved_bbq_handout_marks_document_type() -> None:
 
 
 #============================================
-def test_shared_setup_prints_once_and_does_not_consume_an_answer_row(
-		tmp_path: pathlib.Path, monkeypatch: object) -> None:
-	"""Keep one setup and all its scored parts in their exported order."""
-	generator = tmp_path / 'cross.py'
-	generator.touch()
-	csv_path = tmp_path / 'tasks.csv'
-	csv_path.write_text(
-		'subject,topic,script,flags,input,notes,group_size\n'
-		'genetics,08. Gene Mapping,cross.py,,,,2\n'
-		'genetics,08. Gene Mapping,cross.py,,,,\n')
-	settings = {'paths': {'bp_root': str(tmp_path)}, 'script_aliases': {}}
-	tasks = ef_tools.bbq_tasks.load_tasks(str(csv_path), settings)
-	def generate_lines(task: dict, pythonpath: str, count: int) -> list:
-		if 'group_size' in task:
-			assert count == 2
-			return [
-				'MC\t<p>Shared cross.</p><table><tr><td>Counts</td></tr></table><p>First part?</p>'
-				'\tFirst answer\tCorrect\tOther answer\tIncorrect',
-				'MC\t<p>Second part?</p>\tOther answer\tIncorrect\tSecond answer\tCorrect',
-			]
-		return ['MC\t<p>Unrelated?</p>\tOther answer\tIncorrect\tThird answer\tCorrect']
-
-	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_lines', generate_lines)
-	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
-	sections, answers, sources, skipped = bbq_tasks_to_exam_yaml.collect_questions(
-		tasks, '', bbq_tasks_to_exam_yaml.reject_exam, str(tmp_path / 'exam_files'))
-	assert not skipped
-	assert sections[0]['setup'][0] == {'text': '<strong>Questions 1&ndash;2</strong>'}
-	assert len(sections[0]['questions']) == 2
-	assert 'setup' not in sections[1]
-	assert ''.join(answers[0]['letters']) == 'A'
-	yaml_path = tmp_path / 'exam.yml'
-	exam = {'title': 'Cross exam', 'sections': sections}
-	bbq_tasks_to_exam_yaml.write_outputs(exam, answers, sources, str(yaml_path))
-	key = (tmp_path / 'exam-key.txt').read_text()
-	assert [line.split()[:2] for line in key.splitlines()] == [['1.', 'A'], ['2.', 'B'], ['3.', 'B']]
-	docx_path = tmp_path / 'exam.docx'
-	assert yaml_to_exam_docx.build_document(exam, str(docx_path), base_dir=str(tmp_path)) == 3
-	document = docx.Document(docx_path)
-	assert len(document.inline_shapes) == 1
-	text = [paragraph.text for paragraph in document.paragraphs]
-	assert [line for line in text if line.endswith('part?')] == ['1. First part?', '2. Second part?']
-
-
-#============================================
 @pytest.mark.parametrize('setup_table', ['', '<table><tr><td>Shared data.</td></tr></table>'])
 def test_chain_preserves_setup_and_keyed_parts(
 		tmp_path: pathlib.Path, monkeypatch: object, setup_table: str) -> None:
@@ -195,29 +152,41 @@ def test_chain_preserves_setup_and_keyed_parts(
 				'choices_html': ['One', 'Two', 'Three'], 'answer_indices': [0, 2]},
 		],
 	}
-	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	settings = {'paths': {'bp_root': str(tmp_path)}, 'script_aliases': {}}
+	for script in ('before.py', 'cross.py', 'after.py'):
+		(tmp_path / script).touch()
+	csv_path = tmp_path / 'tasks.csv'
+	csv_path.write_text(
+		'subject,topic,script,flags,input\n'
+		'genetics,crosses,before.py,,\n'
+		'genetics,crosses,cross.py,,\n'
+		'genetics,crosses,after.py,,\n', encoding='utf-8')
+
+	def fake_run(command: list, *, cwd: str, **kwargs: object) -> types.SimpleNamespace:
+		script = pathlib.Path(command[1]).stem
+		if script == 'cross':
+			artifact = {'schema_version': 1, 'chains': [chain]}
+			(pathlib.Path(cwd) / 'bpq-cross-chains.json').write_text(
+				json.dumps(artifact), encoding='utf-8')
+		else:
+			(pathlib.Path(cwd) / f'bbq-{script}-questions.txt').write_text(
+				f'MC\t<p>{script.title()}?</p>\tYes\tCorrect\tNo\tIncorrect', encoding='utf-8')
+		return types.SimpleNamespace(returncode=0)
+
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'subprocess', types.SimpleNamespace(run=fake_run))
 	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
-	def generate_lines(task: dict, pythonpath: str, count: int) -> list:
-		return [f"MC\t<p>{task['label']}?</p>\tYes\tCorrect\tNo\tIncorrect"]
-	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_lines', generate_lines)
-	chain_task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
-		'generator_format': 'chain', 'topic': 'crosses'}
-	if setup_table:
-		chain_task['data_table_images'] = [1]
-	tasks = [{'label': 'Before', 'topic': 'crosses'}, chain_task,
-		{'label': 'After', 'topic': 'crosses'}]
+	tasks = ef_tools.bbq_tasks.load_tasks(str(csv_path), settings)
 	sections, answers, sources, skipped = bbq_tasks_to_exam_yaml.collect_questions(
 		tasks, '', bbq_tasks_to_exam_yaml.reject_exam, str(tmp_path / 'exam_files'))
 	assert not skipped
 	assert [len(section['questions']) for section in sections] == [1, 3, 1]
-	assert sources == ['Before', 'chain.py', 'chain.py', 'chain.py', 'After']
+	assert sources == ['before.py', 'cross.py', 'cross.py', 'cross.py', 'after.py']
 	setup = sections[1]['setup']
 	assert setup[0] == {'text': '<strong>Questions 2&ndash;6</strong>'}
 	assert [line for block in setup[1:] for line in block.get('text', '').splitlines()] == [
 		'Shared evidence.', 'Read all of the evidence.']
 	if setup_table:
 		assert (tmp_path / setup[2]['image']).is_file()
-		assert setup[2]['data_table'] is True
 		assert setup[3] == {'text': 'Read all of the evidence.'}
 	mc, match, ma = sections[1]['questions']
 	assert mc['choices'] == ['First', 'Second']
@@ -257,10 +226,10 @@ def test_chain_part_failure_writes_no_group_media(
 				'answer_indices': [0]},
 		],
 	}
-	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_question',
+		lambda *args, **kwargs: ({'chain': chain}, ''))
 	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
-	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
-		'generator_format': 'chain', 'topic': 'crosses'}
+	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'), 'topic': 'crosses'}
 	media_path = tmp_path / 'exam_files'
 	with pytest.raises(ValueError, match=r'chain\.py: part 2: .*ZipGrade'):
 		bbq_tasks_to_exam_yaml.collect_questions(
@@ -296,10 +265,10 @@ def test_chain_setup_failure_names_task_and_field(tmp_path: pathlib.Path, monkey
 		'parts': [{'kind': 'MC', 'stem_html': 'Question?', 'choices_html': ['One', 'Two'],
 			'answer_indices': [0]}],
 	}
-	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_chain', lambda task, pythonpath: chain)
+	monkeypatch.setattr(ef_tools.bbq_tasks, 'generate_question',
+		lambda *args, **kwargs: ({'chain': chain}, ''))
 	monkeypatch.setattr(bbq_tasks_to_exam_yaml.ef_tools.html_renderer, 'HtmlRenderer', FakeRenderer)
-	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'),
-		'generator_format': 'chain', 'topic': 'crosses'}
+	task = {'label': 'chain.py', 'script': str(tmp_path / 'chain.py'), 'topic': 'crosses'}
 	media_path = tmp_path / 'exam_files'
 	with pytest.raises(ValueError, match=rf'^chain\.py: setup: {error}'):
 		bbq_tasks_to_exam_yaml.collect_questions(

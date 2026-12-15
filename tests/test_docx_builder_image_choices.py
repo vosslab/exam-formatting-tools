@@ -539,28 +539,24 @@ def test_wide_setup_enlargement_respects_print_scale_and_margins(tmp_path: objec
 
 
 #============================================
-def test_paired_setup_tables_use_body_size_and_report_placed_fonts(tmp_path: object) -> None:
-	"""Table font checks use the size in the Word document after layout."""
+def test_setup_tables_use_drawing_scale_and_report_placed_fonts(tmp_path: object) -> None:
+	"""Table font measurements report the placed size independently of layout."""
 	capture = tmp_path / 'tables.svg'
-	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="480px" height="180px" '
+	capture.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="480px" height="200px" '
 		'data-ef-table-fonts="1 12 16"/>')
 	compact = tmp_path / 'compact.svg'
 	compact.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="192px" height="36px" '
 		'data-ef-table-fonts="0 12 20"/>')
 	path = tmp_path / 'exam.docx'
 	data = {'sections': [{'questions': [
-		{'statement': [{'text': 'Read both tables.'}, {'image': str(capture)}]},
+		{'statement': [{'text': 'Read both tables.'},
+			{'image': str(capture), 'html_table': '<table></table>'}]},
 		{'statement': [{'text': 'Read the compact table.'},
-			{'image': str(compact), 'html_table': '<table></table>'}]},
-		{'statement': [{'text': 'Read the data tables.'},
-			{'image': str(capture), 'data_table': True}]}]}]}
+			{'image': str(compact), 'html_table': '<table></table>'}]}]}]}
 	converters.yaml_to_exam_docx.build_document(data, str(path))
-	sizes = ef_tools.style_loader.load_styles()['sizes']
-	normal_size = sizes['normal']
-	data_minimum = sizes['data_table_minimum']
+	scale = ef_tools.style_loader.load_styles()['page']['table_image_scale']
 	widths = [shape.width.inches for shape in docx.Document(path).inline_shapes]
-	assert widths == pytest.approx([480 * normal_size / (16 * 72), 2,
-		480 * data_minimum / (12 * 72)])
+	assert widths == pytest.approx([5 * scale, 4 * scale])
 	report = tmp_path / 'font-sizes.csv'
 	assert ef_tools.table_fonts.write_report(str(path), str(report), 9) == 1
-	assert f'1,tables.svg,{normal_size * 12 / 16:.1f},{normal_size:.1f},below 9 pt' in report.read_text()
+	assert f'1,tables.svg,{9 * scale:.1f},{12 * scale:.1f},below 9 pt' in report.read_text()

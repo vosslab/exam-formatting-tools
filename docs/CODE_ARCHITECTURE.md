@@ -26,15 +26,15 @@ builder is the current complete assessment example. Python commands use
 
 [../converters/bbq_tasks_to_exam_yaml.py](../converters/bbq_tasks_to_exam_yaml.py)
 reads a task CSV, resolves the BPQ aliases in
-[../bbq_settings.yml](../bbq_settings.yml), runs generators, parses BBQ, and
+[../bbq_settings.yml](../bbq_settings.yml), runs generators, detects BBQ text or
+chain JSON from the output file, and
 writes canonical YAML, an answer key, and captured media. In `--exam` mode it
 uses [../ef_tools/zip_grade.py](../ef_tools/zip_grade.py) to retain only
 ZipGrade A-E-compatible questions.
 
 [../task_files/genetics_final.csv](../task_files/genetics_final.csv) is the
-selection for the Genetics Final. Its topic strings become explicit `Topic NN.`
-headings, and a `layout` column can request a choice layout for an individual
-question.
+five-column selection for the Genetics Final. Its topic strings become explicit
+`Topic NN.` headings. BPQ owns the generated question content and authored table styling.
 
 ### DOCX rendering
 
