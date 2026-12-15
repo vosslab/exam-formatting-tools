@@ -15,7 +15,7 @@ genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_father_html.py,-
 genetics,03. DNA Profiling,{bp_root}/dna_profiling-problems/who_killer_html.py,--medium,
 
 genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendel_four_principles.yml
-genetics,04. Mendelian Genetics,YMATCH,-c 2,{bp_match}/inheritance/mendelian_genetics_terms.yml
+genetics,04. Mendelian Genetics,YMATCH,-c 4,{bp_match}/inheritance/mendelian_genetics_terms.yml
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/punnett_choice.py, -c 5,
 genetics,04. Mendelian Genetics,{bp_root}/inheritance-problems/large_crosses/multigene_cross_counts_chain.py,-g 6,
 
@@ -55,5 +55,6 @@ genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_v
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/deletion_gene_mapping.py,--medium --random --mc -c 5,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/unequal_crossover_duplication_meiosis.py,,
 genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/letter_translocation_visual.py,-c 4,
+genetics,09. Chromosomal Alterations,{bp_root}/inheritance-problems/chromosome_visuals/translocation_meiosis_gametes.py,-c 5,
 
 genetics,11. Gene Trees,{bp_root}/inheritance-problems/phylogenetic_trees/gene_tree_matches_plus.py,-l 4 -c 4,
