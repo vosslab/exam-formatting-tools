@@ -22,7 +22,6 @@ import lxml.html
 
 # Local Repo Modules
 import ef_tools.choice_measurement
-import ef_tools.layout
 import ef_tools.zip_grade
 import ef_tools.text_utils
 import ef_tools.cli_checks
@@ -135,25 +134,6 @@ def apply_zip_grade_filter(exam_data: dict, source_path: str) -> dict:
 			f"won't fit on a {ef_tools.zip_grade.MAX_TOTAL_ROWS}-row ZipGrade form.")
 		print(warning, file=sys.stderr)
 	return filtered
-
-
-#============================================
-def add_text_choices(doc: object, question: dict, choices: list, styles: dict) -> None:
-	"""Emit ordered rows using the instructor grid or the measured row widths."""
-	font = question.get('choice_font')
-	columns = question.get('layout')
-	if columns is not None:
-		ef_tools.docx_choice_builder.add_choices_paragraph(
-			doc, choices, columns, columns, font_family=font)
-		return
-	widths = ef_tools.choice_measurement.choice_widths(choices, styles, font)
-	preferred, _ = ef_tools.layout.auto_layout_for_choices(widths, styles)
-	rows = ef_tools.layout.choice_rows(widths, styles, preferred)
-	start = 0
-	for count, columns in rows:
-		ef_tools.docx_choice_builder.add_choices_paragraph(
-			doc, choices[start:start + count], columns, columns, font_family=font, start=start)
-		start += count
 
 
 #============================================
@@ -554,7 +534,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 				)
 				prev_element = 'choices'
 			elif choices_list:
-				add_text_choices(doc, question, choices_list, styles)
+				ef_tools.docx_choice_builder.add_text_choices(doc, question, choices_list, styles)
 				prev_element = 'choices'
 			if prompts_list:
 				resolved_prompts = resolve_choice_images(prompts_list, base_dir)
@@ -577,7 +557,7 @@ def build_document(exam_data: dict, output_path: str, base_dir: str = '.',
 					)
 					prev_element = 'choices'
 				else:
-					add_text_choices(doc, question, choices, styles)
+					ef_tools.docx_choice_builder.add_text_choices(doc, question, choices, styles)
 					prev_element = 'choices'
 			if keep_questions_together or duplex_cut or needs_answer_blank:
 				ef_tools.docx_builder.keep_question_together(doc, first_question_block)

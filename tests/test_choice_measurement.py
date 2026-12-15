@@ -2,9 +2,9 @@
 
 import docx
 import ef_tools.docx_builder
+import ef_tools.docx_choice_builder
 import ef_tools.choice_measurement
 import ef_tools.style_loader
-import yaml_to_exam_docx
 
 
 #============================================
@@ -37,7 +37,7 @@ def test_explicit_layout_bypasses_measurement() -> None:
 	document = docx.Document()
 	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
 	ef_tools.docx_builder.setup_styles(document, styles)
-	yaml_to_exam_docx.add_text_choices(document, {'layout': 1}, ['short', 'short'], {})
+	ef_tools.docx_choice_builder.add_text_choices(document, {'layout': 1}, ['short', 'short'], {})
 	assert [p.text for p in document.paragraphs] == ['(A) short', '(B) short']
 
 
@@ -47,7 +47,8 @@ def test_long_final_option_uses_its_own_row() -> None:
 	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
 	ef_tools.docx_builder.setup_styles(document, styles)
 	long_answer = 'A longer explanation for the final alternative. ' * 2
-	yaml_to_exam_docx.add_text_choices(document, {}, ['one', 'two', 'three', 'four', long_answer], styles)
+	ef_tools.docx_choice_builder.add_text_choices(
+		document, {}, ['one', 'two', 'three', 'four', long_answer], styles)
 	assert [p.text for p in document.paragraphs] == [
 		'(A) one\t(B) two\t(C) three\t(D) four', '(E) ' + long_answer]
 	assert document.paragraphs[0].style.name == 'Choices 4'
@@ -66,7 +67,7 @@ def test_lone_pair_in_vertical_bank_uses_one_shared_left_edge() -> None:
 		'variants of a gene, for example A or a',
 		'the manifestation of DNA as all observable traits',
 	]
-	yaml_to_exam_docx.add_text_choices(document, {}, choices, styles)
+	ef_tools.docx_choice_builder.add_text_choices(document, {}, choices, styles)
 	assert [p.text for p in document.paragraphs] == [
 		f'({letter}) {choice}' for letter, choice in zip('ABCDE', choices)]
 

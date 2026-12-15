@@ -44,6 +44,9 @@
 
 ### Fixes and Maintenance
 
+- Render Disney Fun Points choices and numbered clues with the shared exam matching layout.
+- Print the train riddle at about 11 pt and use the answer line in its SVG.
+- Set the Fun Points scoring notice to 10.5 pt.
 - Remove unused `notes` columns from seven task CSVs and use blank lines as separators.
 - Update three gene-mapping handout CSVs to use the renamed BPQ generators.
 - Document the simplified task CSV format and current Genetics Final selection.

@@ -16,7 +16,7 @@ import ef_tools.bbq_tasks
 import ef_tools.docx_choice_builder
 import ef_tools.docx_builder
 import ef_tools.docx_images
-import ef_tools.svg_media
+import ef_tools.style_loader
 
 DISNEY_MATCH_COUNT = 10
 DISNEY_REQUIRED_CORRECT = 8
@@ -58,7 +58,6 @@ def format_fun_points_notice(document: docx.Document, paragraph: object) -> None
 	if name not in document.styles:
 		style = document.styles.add_style(name, docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
 		style.base_style = document.styles['Normal']
-		style.font.size = Pt(11)
 		style.font.color.rgb = docx.shared.RGBColor.from_string('FFFFFF')
 		style.paragraph_format.keep_together = True
 		properties = style.element.get_or_add_pPr()
@@ -73,6 +72,7 @@ def format_fun_points_notice(document: docx.Document, paragraph: object) -> None
 		shading.set(docx.oxml.ns.qn('w:fill'), '000000')
 		properties.append(shading)
 	style = document.styles[name]
+	style.font.size = Pt(10.5)
 	style.paragraph_format.space_before = Pt(3)
 	style.paragraph_format.space_after = Pt(4)
 	style.paragraph_format.line_spacing = 1.0
@@ -124,45 +124,23 @@ def add_riddle(document: docx.Document, record: dict, media_dir: Path) -> None:
 
 
 def add_riddle_layout(document: docx.Document, path: Path) -> None:
-	"""Print the full-width riddle with an editable answer line under the bubble."""
+	"""Print the full-width riddle artwork with its answer line."""
 	heading = add_bonus_heading(document, 2, 'Solve the Riddle. The answer is a single word.')
 	heading.paragraph_format.keep_with_next = True
 	section = document.sections[-1]
 	printable_width = section.page_width - section.left_margin - section.right_margin
 	artwork = document.add_paragraph()
 	artwork.paragraph_format.space_after = Pt(0)
-	artwork.paragraph_format.keep_with_next = True
 	ef_tools.docx_images.add_picture(artwork.add_run(), str(path), width=printable_width)
-	root = ef_tools.svg_media.svg_root(path.read_bytes())
-	text = root.find('.//*[@id="riddle-text"]')[0]
-	viewbox_width = float(root.get('viewBox').split()[2])
-	answer = add_paragraph(document, 'Single word answer: ' + '_' * 42)
-	answer.paragraph_format.left_indent = round(printable_width * float(text.get('x')) / viewbox_width)
 
 
-def fun_points_matching_style(document: docx.Document) -> str:
-	"""Use the exam's matching line spacing at the bonus page's text size."""
-	name = 'Fun Points Matching Prompt'
-	if name not in document.styles:
-		style = document.styles.add_style(name, docx.enum.style.WD_STYLE_TYPE.PARAGRAPH)
-		style.base_style = document.styles['Matching Prompt']
-		style.font.size = Pt(9)
-		style.paragraph_format.space_before = Pt(0)
-		style.paragraph_format.space_after = Pt(1)
-	return name
-
-
-def add_disney_matching(document: docx.Document, record: dict) -> list:
+def add_disney_matching(document: docx.Document, record: dict, styles: dict) -> list:
 	"""Print the Disney titles as choices and return their letters in clue order."""
 	question = record['question']
-	titles = question['choices_list']
-	clues = question['prompts_list']
 	add_bonus_heading(document, 1, 'Match the plot clues to the Disney and Pixar movies. '
 		f'Get at least {DISNEY_REQUIRED_CORRECT} of {DISNEY_MATCH_COUNT} correct for the point.')
-	ef_tools.docx_choice_builder.add_choices_paragraph(document, titles, 2, 2)
-	style = fun_points_matching_style(document)
-	for number, clue in enumerate(clues, 1):
-		ef_tools.docx_builder.add_rich_text_paragraphs(document, style, clue, prefix=f'______ {number}. ')
+	ef_tools.docx_choice_builder.add_text_choices(document, question, question['choices_list'], styles)
+	ef_tools.docx_choice_builder.add_matching_prompts(document, question['prompts_list'], 1, styles)
 	return record['answer']['letters']
 
 
@@ -239,7 +217,7 @@ def main() -> None:
 		['-c', str(DISNEY_MATCH_COUNT), '-y', paths['bp_match'] + '/bonus_content/disney_movies.yml'],
 		pythonpath)
 	bonus_root = paths['bp_root'] + '/bonus-problems/'
-	riddle = generate_record(bonus_root + 'riddles.py', [], pythonpath)
+	riddle = generate_record(bonus_root + 'riddles.py', ['--answer-line'], pythonpath)
 	rotation = generate_record(bonus_root + 'mental_rotation.py', [], pythonpath)
 	procedural = generate_record(bonus_root + 'procedural_puzzles.py', [], pythonpath)
 
@@ -253,7 +231,8 @@ def main() -> None:
 		'away time or mental power from answering questions on the rest of the exam that counts.')
 	format_fun_points_notice(document, notice)
 
-	disney_letters = add_disney_matching(document, record)
+	styles = ef_tools.style_loader.for_paper_size(ef_tools.style_loader.load_styles(), 'letter')
+	disney_letters = add_disney_matching(document, record, styles)
 
 	media_dir = args.document.parent / (args.document.stem + '_files')
 	add_riddle(document, riddle, media_dir)

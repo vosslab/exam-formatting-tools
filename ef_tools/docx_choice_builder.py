@@ -389,6 +389,24 @@ def _add_image_choice_row(doc: docx.Document, choices: list, style_name: str,
 
 
 #============================================
+def add_text_choices(doc: object, question: dict, choices: list, styles: dict) -> None:
+	"""Emit ordered rows using the instructor grid or the measured row widths."""
+	font = question.get('choice_font')
+	columns = question.get('layout')
+	if columns is not None:
+		add_choices_paragraph(doc, choices, columns, columns, font_family=font)
+		return
+	widths = ef_tools.choice_measurement.choice_widths(choices, styles, font)
+	preferred, _ = ef_tools.layout.auto_layout_for_choices(widths, styles)
+	rows = ef_tools.layout.choice_rows(widths, styles, preferred)
+	start = 0
+	for count, columns in rows:
+		add_choices_paragraph(
+			doc, choices[start:start + count], columns, columns, font_family=font, start=start)
+		start += count
+
+
+#============================================
 def add_choices_paragraph(doc: docx.Document, choices: list,
 		tab_style: int, items_per_row: int, sizer: object = None,
 		font_family: str = None, start: int = 0) -> None:
